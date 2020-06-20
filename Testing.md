@@ -56,7 +56,7 @@ export SQ_TEST_SRC__SAKILA_MS17=192.168.30.137
 ```
 
 ## Start Sakila containers
-There is a `mage` target to start a Sakila container for each database/version.
+There is a `mage` target to locally start a Sakila container for each database/version. Note that this requires a significantly beefy machine with lots of RAM.
 
 ```sh
 # Remove any existing containers
