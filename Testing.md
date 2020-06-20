@@ -39,7 +39,7 @@ Note that for each of the external databases, there is a matching envar. For exa
 
 Importantly: **When running `sq` tests, if the envar for a source is not populated, any test that uses that source is skipped.**
 
-Thus, to run _all_ of the `sq` tests, there must be available instances of all of the Sakila database/versions. These databases could be run locally, or on a remote server. For local dev/test, it is typical to export these envars in `.bashrc`/`.zshrc` or similar. For example:
+Thus, to run _all_ of the `sq` tests, there must be available instances of all of the Sakila database/versions. These databases could be run locally, or on a remote server. For local dev/test, it is typical to export these envars in `.bashrc`/`.zshrc` or similar. For example (in this case, the Docker containers are running on a remote server):
 
 ```sh
 # MySQL
@@ -64,6 +64,22 @@ There is a `mage` target to start a Sakila container for each database/version.
 
 # Start all containers
 > mage sakila:startall
+Starting all containers...
+'src' the following:
+***
+export SQ_TEST_SRC__SAKILA_MY56=localhost:33066
+export SQ_TEST_SRC__SAKILA_MY57=localhost:33067
+export SQ_TEST_SRC__SAKILA_MY8=localhost:33068
+export SQ_TEST_SRC__SAKILA_PG9=localhost:54329
+export SQ_TEST_SRC__SAKILA_PG10=localhost:54330
+export SQ_TEST_SRC__SAKILA_PG11=localhost:54331
+export SQ_TEST_SRC__SAKILA_PG12=localhost:54332
+export SQ_TEST_SRC__SAKILA_MS17=localhost:14337
+***
 
-> mage sakila:startall
+Starting container sakiladb-mysql-8 for sakiladb/mysql:8
+Starting container sakiladb-postgres-9 for sakiladb/postgres:9
+Starting container sakiladb-postgres-12 for sakiladb/postgres:12
+Starting container sakiladb-mysql-5.6 for sakiladb/mysql:5.6
+[...]
 ```
