@@ -34,3 +34,8 @@ sources:
         header:
           - "true"
 ```
+
+Note that for each of the external databases, there is a matching envar. For example, `@sakila_pg9` has its `location` field populated with envar `SQ_TEST_SRC__SAKILA_PG9`. The envar is simply the `host` (meaning `hostname:port`) part of the SQL connection string for that source.
+
+**When running `sq` tests, if the envar for a source is not populated, that test is skipped.**
+
