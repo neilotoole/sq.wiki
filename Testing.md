@@ -37,5 +37,22 @@ sources:
 
 Note that for each of the external databases, there is a matching envar. For example, `@sakila_pg9` has its `location` field populated with envar `SQ_TEST_SRC__SAKILA_PG9`. The envar is simply the `host` (meaning `hostname:port`) part of the connection string for that source.
 
-Thus, importantly: **When running `sq` tests, if the envar for a source is not populated, any test that uses that source is skipped.**
+Importantly: **When running `sq` tests, if the envar for a source is not populated, any test that uses that source is skipped.**
+
+Thus, to run _all_ of the `sq` tests, there must be available instances of all of the Sakila database/versions. These databases could be run locally, or on a remote server. For local dev/test, it is typical to export these envars in `.bashrc`/`.zshrc` or similar. For example:
+
+```sh
+# MySQL
+export SQ_TEST_SRC__SAKILA_MY56=192.168.30.129
+export SQ_TEST_SRC__SAKILA_MY57=192.168.30.131
+export SQ_TEST_SRC__SAKILA_MY8=192.168.30.132
+# Postgres
+export SQ_TEST_SRC__SAKILA_PG9=192.168.30.133
+export SQ_TEST_SRC__SAKILA_PG10=192.168.30.134
+export SQ_TEST_SRC__SAKILA_PG11=192.168.30.135
+export SQ_TEST_SRC__SAKILA_PG12=192.168.30.136
+# MSSQL
+export SQ_TEST_SRC__SAKILA_MS17=192.168.30.137
+```
+
 
