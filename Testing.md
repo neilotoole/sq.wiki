@@ -1,4 +1,4 @@
-## Testing
+## Introduction
 
 `sq` is a much more difficult beast to test than a typical Go project. `sq` is all about integrating data sources, and that means databases. Much of the test code is testing of interaction with actual databases instances via that database's Go driver. This is not something that can or should be mocked. We must test against the real thing.
 
