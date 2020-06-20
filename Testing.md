@@ -37,7 +37,7 @@ sources:
 
 Note that for each of the external databases, there is a matching envar. For example, `@sakila_pg9` has its `location` field populated with envar `SQ_TEST_SRC__SAKILA_PG9`. The envar is simply the `host` (meaning `hostname:port`) part of the connection string for that source.
 
-> **Note:** In the `yaml` snippet above, for local file-based sources such as `@sakila_sl3` with `location: sqlite3://${SQ_ROOT}/drivers/sqlite3/testdata/sakila.db`, you can see above a variable `${SQ_ROOT}`. It is not necessary to explicitly set this variable as an envar: the `sq` test framework calculates it automatically.
+> **Note:** In the `yaml` snippet above, for local file-based sources such as `@sakila_sl3` with `location: sqlite3://${SQ_ROOT}/drivers/sqlite3/testdata/sakila.db`, you'll notice a variable `${SQ_ROOT}`. It is not necessary to explicitly set this variable as an envar: the `sq` test framework calculates it automatically.
 
 Importantly: **When running `sq` tests, if the envar for a source is not populated, any test that uses that source is skipped.**
 
