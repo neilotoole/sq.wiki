@@ -55,4 +55,15 @@ export SQ_TEST_SRC__SAKILA_PG12=192.168.30.136
 export SQ_TEST_SRC__SAKILA_MS17=192.168.30.137
 ```
 
+## Start Sakila containers
+There is a `mage` target to start a Sakila container for each database/version.
 
+```sh
+# Remove any existing containers
+> mage sakila:removeall
+
+# Start all containers
+> mage sakila:startall
+
+> mage sakila:startall
+```
