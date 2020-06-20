@@ -7,7 +7,7 @@ The `sq` test code generally tests against a version of the [Sakila](https://dev
 
 For file-based sources, the `sq` repo includes the Sakila data files. For example, there's a [sakila.db](https://github.com/neilotoole/sq/blob/dev/drivers/sqlite3/testdata/sakila.db) file for SQLite, and a [sakila.xlsx](https://github.com/neilotoole/sq/blob/dev/drivers/xlsx/testdata/sakila.xlsx) file for Excel. For typical SQL database sources (Postgres, SQL Server, MySQL), the Sakila databases have been wrapped up into Docker images in a sister project named `sakiladb`. See the [GitHub](https://github.com/sakiladb) and [DockerHub](https://hub.docker.com/u/sakiladb) repos.
 
-To run all of the `sq` tests, there must be an available Sakila database instance for each database/version. The full set of sources that the test code uses can be found in [testh/testdata/sources.sq.yml](https://github.com/neilotoole/sq/blob/dev/testh/testdata/sources.sq.yml). That file looks something like:
+To run all of the `sq` tests, there must be an available Sakila database instance for each database/version. The full set of sources that the test code uses can be found in [testh/testdata/sources.sq.yml](https://github.com/neilotoole/sq/blob/dev/testh/testdata/sources.sq.yml). That file looks something like (truncated version shown):
 
 ```yaml
 sources:
