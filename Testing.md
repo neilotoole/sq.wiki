@@ -66,7 +66,7 @@ There is a `mage` target to locally start a Sakila container for each database/v
 > mage sakila:startall
 Starting all containers...
 'src' the following:
-***
+===
 export SQ_TEST_SRC__SAKILA_MY56=localhost:33066
 export SQ_TEST_SRC__SAKILA_MY57=localhost:33067
 export SQ_TEST_SRC__SAKILA_MY8=localhost:33068
@@ -75,7 +75,7 @@ export SQ_TEST_SRC__SAKILA_PG10=localhost:54330
 export SQ_TEST_SRC__SAKILA_PG11=localhost:54331
 export SQ_TEST_SRC__SAKILA_PG12=localhost:54332
 export SQ_TEST_SRC__SAKILA_MS17=localhost:14337
-***
+===
 
 Starting container sakiladb-mysql-8 for sakiladb/mysql:8
 Starting container sakiladb-postgres-9 for sakiladb/postgres:9
