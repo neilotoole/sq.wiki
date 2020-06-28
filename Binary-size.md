@@ -1,4 +1,10 @@
-Using [goweight](http://github.com/jondot/goweight):
+`sq` weighs in at about `34MB`:
+```sh
+> du -k `which sq` | cut -f1
+33880
+```
+
+Using [goweight](http://github.com/jondot/goweight) we can get a breakdown:
 
 ```sh
 > goweight
