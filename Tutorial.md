@@ -1,13 +1,13 @@
 This tutorial walks through sq's features. First, read the [overview](Overview).
 
-If you haven't installed `sq`, see [here](https://github.com/neilotoole/sq-preview/wiki#installation). If you've already installed `sq`, check that you're on a recent version like so:
+If you haven't installed `sq`, see [here](Home#installation). If you've already installed `sq`, check that you're on a recent version like so:
 
 ```
 $ sq version
 sq 0.5.1                #11a3769       2020-02-24T19:43:22Z
 ```
 
-If your version is older than that, please [upgrade](https://github.com/neilotoole/sq-preview/wiki#installation). Then start with `sq help`. 
+If your version is older than that, please [upgrade](Home#installation). Then start with `sq help`. 
 
 
 ### Basics
