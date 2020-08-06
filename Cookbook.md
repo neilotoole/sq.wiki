@@ -1,0 +1,47 @@
+This cookbook demonstrates how to perform various tasks using `sq`.
+
+- If not otherwise specified, assume the `@sakila_sl3` data source is present. See [here](https://github.com/neilotoole/sq-preview/wiki/Sakila#sqlite3) to add that source.
+- The snippets were created on macOS (using `zsh`).
+- Some of these examples require [jq](https://stedolan.github.io/jq/).
+
+
+## Export all tables to CSV
+
+With `@sakila_sl3` as the active source:
+
+```sh
+$ sq inspect -j | jq -r '.tables[] | .name' | xargs -I % sq .% --csv --output %.csv
+
+$ ls
+actor.csv    category.csv  country.csv   film.csv        film_category.csv  inventory.csv  payment.csv  staff.csv
+address.csv  city.csv      customer.csv  film_actor.csv  film_text.csv      language.csv   rental.csv   store.csv
+```
+
+The above snippet will:
+- invoke `sq inspect` on the active source (`@sakila_sl3`) and output in JSON
+- pipe that JSON to `jq`, and filter for just the table names
+- pipe those table names to `xargs`
+- `xargs` invokes `sq .% --csv --output %.csv` for each table name (e.g. `sq .actor --csv --output actor.csv`)
+- thus the content of each table is output in CSV format to an individual `.csv` file.
+
+## List name of each table in a source
+
+```sh
+$ sq inspect @sakila_sl3 -j | jq -r '.tables[] | .name'
+actor
+address
+category
+city
+country
+[...]
+```
+
+## List name of each column in a table
+
+```sh
+$ sq inspect -j @sakila_sl3.actor | jq -r '.columns[] | .name'
+actor_id
+first_name
+last_name
+last_update
+``` 
