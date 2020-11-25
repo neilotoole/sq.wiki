@@ -2,8 +2,6 @@
 
 This wiki is the documentation source for the preview releases of `sq`.
 
-> **Caution:** `sq` is still in pre-release. Amongst other issues, expect poor performance with large datasets. Expect to [file bugs](#issues).
-
 Read the [overview](Overview) and [tutorial](Tutorial).
 
 ## Installation
