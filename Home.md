@@ -24,7 +24,7 @@ brew upgrade sq
 Requires [scoop](http://scoop.sh).
 
 ```sh
-scoop bucket add sq https://github.com/neilotoole/sq-preview
+scoop bucket add sq https://github.com/neilotoole/sq
 scoop install sq
 ```
 
@@ -37,14 +37,14 @@ scoop upgrade sq
 
 ### deb
 
-The `deb` package is not currently published to a repository, so we'll need to directly reference the packages as published in [releases](https://github.com/neilotoole/sq-preview/releases).
+The `deb` package is not currently published to a repository, so we'll need to directly reference the packages as published in [releases](https://github.com/neilotoole/sq/releases).
 
-Download the `.deb` file (replace `v0.5.24` below with the appropriate version) and then install.
+Download the `.deb` file (replace `v0.14.5` below with the appropriate version) and then install.
 
 ```shell script
-$ curl -fsSLO https://github.com/neilotoole/sq-preview/releases/download/v0.5.24/sq-0.5.24-linux-amd64.deb
-$ sudo apt install -y ./sq-0.5.24-linux-amd64.deb
-$ rm ./sq-0.5.24-linux-amd64.deb
+$ curl -fsSLO https://github.com/neilotoole/sq/releases/download/v0.14.5/sq-0.14.5-linux-amd64.deb
+$ sudo apt install -y ./sq-0.14.5-linux-amd64.deb
+$ rm ./sq-0.14.5-linux-amd64.deb
 ```
 
 ### rpm
@@ -55,13 +55,13 @@ As per `deb`, the `rpm` is not published to a repository, so directly reference 
 Via `yum`:
 
 ```shell script
-$ yum localinstall -y https://github.com/neilotoole/sq-preview/releases/download/v0.5.24/sq-0.5.24-linux-amd64.rpm
+$ yum localinstall -y https://github.com/neilotoole/sq-preview/releases/download/v0.14.5/sq-0.14.5-linux-amd64.rpm
 ```
 
 Via `rpm`:
 
 ```shell script
-$ sudo rpm -i https://github.com/neilotoole/sq-preview/releases/download/v0.5.24/sq-0.5.24-linux-amd64.rpm
+$ sudo rpm -i https://github.com/neilotoole/sq-preview/releases/download/v0.14.5/sq-0.14.5-linux-amd64.rpm
 ```
 
 ### tarball
@@ -75,7 +75,7 @@ You can check the `sq` version like this:
 
 ```sh
 $ sq --version
-sq 0.5.4                #dc8ddba0       2020-03-04T04:07:21Z
+sq 0.14.5    #4faf1608    2020-12-30T19:38:47Z
 ```
 
 ## Getting Started
@@ -94,7 +94,7 @@ will create `sq.log` in the current dir. That `sq.log` file should be submitted 
 
 
 ## Config
-By default, `sq` stores its config in `~/.config/sq/sq.yml`. 
+By default, `sq` stores its config in `~/.config/sq/sq.yml`.
 
 ### Logging
 By default, `sq` debug logging is disabled. For one-time logging, this will
