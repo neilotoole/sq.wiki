@@ -97,7 +97,7 @@ sq 0.14.5    #4faf1608    2020-12-30T19:38:47Z
 ```
 
 ## Getting Started
-After `sq` is installed, `sq help` and see the examples. And read the [overview](Overview) and [tutorial](Tutorial).
+After `sq` is installed, `sq help` and see the examples. And also see [tutorial](Tutorial).
 
 <a id="issues"></a>
 ## Issues
