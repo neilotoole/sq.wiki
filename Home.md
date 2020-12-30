@@ -49,23 +49,23 @@ $ rm ./sq-0.14.5-linux-amd64.deb
 
 ### rpm
 
-As per `deb`, the `rpm` is not published to a repository, so directly reference the package as published in [releases](https://github.com/neilotoole/sq-preview/releases).
+As per `deb`, the `rpm` is not published to a repository, so directly reference the package as published in [releases](https://github.com/neilotoole/sq/releases).
 
 
 Via `yum`:
 
 ```shell script
-$ yum localinstall -y https://github.com/neilotoole/sq-preview/releases/download/v0.14.5/sq-0.14.5-linux-amd64.rpm
+$ yum localinstall -y https://github.com/neilotoole/sq/releases/download/v0.14.5/sq-0.14.5-linux-amd64.rpm
 ```
 
 Via `rpm`:
 
 ```shell script
-$ sudo rpm -i https://github.com/neilotoole/sq-preview/releases/download/v0.14.5/sq-0.14.5-linux-amd64.rpm
+$ sudo rpm -i https://github.com/neilotoole/sq/releases/download/v0.14.5/sq-0.14.5-linux-amd64.rpm
 ```
 
 ### tarball
-Download the appropriate `.tar.gz` or `.zip` file from GitHub [releases](https://github.com/neilotoole/sq-preview/releases), and extract the binary from the archive.
+Download the appropriate `.tar.gz` or `.zip` file from GitHub [releases](https://github.com/neilotoole/sq/releases), and extract the binary from the archive.
 
 
 
@@ -84,7 +84,7 @@ After `sq` is installed, `sq help` and see the examples. And read the [overview]
 <a id="issues"></a>
 ## Issues
 
-File any bug reports or other issues [here](https://github.com/neilotoole/sq-preview/issues).
+File any bug reports or other issues [here](https://github.com/neilotoole/sq/issues).
 When filing a bug report, submit a log file. For example, this:
 
 ```sh
