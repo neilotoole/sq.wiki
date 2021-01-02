@@ -23,7 +23,23 @@ In essence, `sq` treats every source as if it were a SQL database. It provides a
 Next, read the [tutorial](Tutorial).
 
 ## Install
-`sq` can be installed via package managers for various platforms.
+`sq` can be installed from source, or via package managers for various platforms.
+
+### From source
+
+From the `sq` project dir:
+
+```shell script
+$ go install
+```
+
+The simple go install does not populate the binary with build info that
+is output via the `sq version` command. To do so, use [mage](https://magefile.org/).
+
+```shell script
+$ brew install mage
+$ mage install
+```
 
 ### brew
 Requires [brew](http://brew.sh).
