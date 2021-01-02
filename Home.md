@@ -22,7 +22,7 @@ In essence, `sq` treats every source as if it were a SQL database. It provides a
 
 Next, read the [tutorial](Tutorial).
 
-## Installation
+## Install
 `sq` can be installed via package managers for various platforms.
 
 ### brew
