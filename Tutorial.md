@@ -229,7 +229,7 @@ Now that we've added multiple sources, let's see what `sq ls` has to say:
 ```
 $ sq ls
 @xl_demo*    xlsx  xl_demo.xlsx
-@csv_demo  csv   person.csv
+@csv_demo    csv   person.csv
 ```
 
 Note that `@xl_demo` is the active source (it has an asterisk beside it). We can do this with `@csv_demo`:
