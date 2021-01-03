@@ -9,7 +9,7 @@
 - `source` is a specific data source such as a database instance, or Excel or CSV file etc.. A `source` has a:
   - `type`: such as `postgres`, `sqlserver`, `csv`, or `xlsx`; effectively `type` means the _source driver type_.
   - `location`: the location of the _source_, such as `postgres://sakila:****@localhost/sakila` or `/Users/neilotoole/sq/xl_demo.xlsx`.
-  - `handle`: which is how `sq` refers to that particular _source_, e.g. `@sakila_pg` or `@xl_demo`.
+  - `handle`: which is how `sq` refers to that particular _source_, e.g. `@sakila_pg` or `@xl_demo`. A `handle` must begin with `@`.
 - `active source` is the _source_ upon which `sq` acts if no other source is specified.
 - `scratchdb` means the _scratch_ or temporary database that `sq` uses under-the-hood activity such as converting a non-SQL source like XLSX to relational format.
 - `joindb` is similar to `scratchdb`, but is used for cross-source joins.
@@ -72,9 +72,7 @@ The `deb` package is not currently published to a repository, so we'll need to d
 Thus, download the `.deb` file and then install.
 
 ```shell script
-$ curl -fsSLO https://github.com/neilotoole/sq/releases/latest/download/sq-linux-amd64.deb
-$ sudo apt install -y ./sq-linux-amd64.deb
-$ rm ./sq-linux-amd64.deb
+$ curl -fsSLO https://github.com/neilotoole/sq/releases/latest/download/sq-linux-amd64.deb && sudo apt install -y ./sq-linux-amd64.deb && rm ./sq-linux-amd64.deb 
 ```
 
 ### rpm
