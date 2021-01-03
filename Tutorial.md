@@ -1,13 +1,13 @@
 This tutorial walks through sq's features.
 
-If you haven't installed `sq`, see [here](Home#installation). If you've already installed `sq`, check that you're on a recent version like so:
+If you haven't installed `sq`, see [here](Home#Install). If you've already installed `sq`, check that you're on a recent version like so:
 
 ```
 $ sq --version
 sq 0.14.5    #4faf1608    2020-12-30T19:38:47Z
 ```
 
-If your version is older than that, please [upgrade](Home#installation). Then start with `sq help`. 
+If your version is older than that, please [upgrade](Home#Install). Then start with `sq help`. 
 
 
 ### Basics
