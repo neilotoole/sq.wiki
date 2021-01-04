@@ -22,7 +22,7 @@ The above snippet will:
 - pipe that JSON to `jq`, and filter for just the table names
 - pipe those table names to `xargs`
 - `xargs` invokes `sq .% --csv --output %.csv` for each table name (e.g. `sq .actor --csv --output actor.csv`)
-- thus the content of each table is output in CSV format to an individual `.csv` file.
+- thus the content of each table is outputted in CSV format to an individual `.csv` file.
 
 ## List name of each table in a source
 
