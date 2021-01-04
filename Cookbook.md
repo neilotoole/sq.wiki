@@ -45,3 +45,30 @@ first_name
 last_name
 last_update
 ``` 
+
+## Import JSON Array to Database
+
+```sh
+$ wget https://github.com/neilotoole/sq/raw/master/drivers/json/testdata/actor.jsona
+
+$ cat actor.jsona
+[1, "PENELOPE", "GUINESS", "2020-06-11T02:50:54Z"]
+[2, "NICK", "WAHLBERG", "2020-06-11T02:50:54Z"]
+[3, "ED", "CHASE", "2020-06-11T02:50:54Z"]
+[...]
+
+$ sq add actor.jsona
+@actor_jsona  jsona  actor.jsona
+
+# Show the first 3 rows from that new source
+$ sq '@actor_jsona.data | .[0:3]'
+a  b         c         d
+1  PENELOPE  GUINESS   2020-06-11T02:50:54Z
+2  NICK      WAHLBERG  2020-06-11T02:50:54Z
+3  ED        CHASE     2020-06-11T02:50:54Z
+
+
+# Insert the first 10 rows from into a new table "actor_jsona" in the SQLite source "@sakila_sl3"
+$ sq '@actor_jsona.data | .[0:10]' --insert @sakila_sl3.actor_jsona
+Inserted 10 rows into @sakila_sl3.actor_jsona
+```
