@@ -68,7 +68,7 @@ a  b         c         d
 3  ED        CHASE     2020-06-11T02:50:54Z
 
 
-# Insert the first 10 rows from into a new table "actor_jsona" in the SQLite source "@sakila_sl3"
+# Insert the first 10 rows from that JSONA source a new table "actor_jsona" in the SQLite source "@sakila_sl3"
 $ sq '@actor_jsona.data | .[0:10]' --insert @sakila_sl3.actor_jsona
 Inserted 10 rows into @sakila_sl3.actor_jsona
 ```
