@@ -46,7 +46,7 @@ last_name
 last_update
 ``` 
 
-## Import JSON Array to Database
+## Import JSON Array (`jsona`) to Database
 
 ```sh
 $ wget https://github.com/neilotoole/sq/raw/master/drivers/json/testdata/actor.jsona
