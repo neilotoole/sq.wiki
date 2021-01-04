@@ -64,3 +64,23 @@ $ sq add actor.jsona
 $ sq '@actor_jsona.data | .[0:10]' --insert @sakila_sl3.actor_jsona
 Inserted 10 rows into @sakila_sl3.actor_jsona
 ```
+
+
+## Import JSON Lines to Database
+
+```sh
+$ wget https://github.com/neilotoole/sq/raw/master/drivers/json/testdata/actor.jsonl
+
+$ cat actor.jsonl
+{"actor_id": 1, "first_name": "PENELOPE", "last_name": "GUINESS", "last_update": "2020-06-11T02:50:54Z"}
+{"actor_id": 2, "first_name": "NICK", "last_name": "WAHLBERG", "last_update": "2020-06-11T02:50:54Z"}
+{"actor_id": 3, "first_name": "ED", "last_name": "CHASE", "last_update": "2020-06-11T02:50:54Z"}
+[...]
+
+$ sq add actor.jsonl
+@actor_jsonl  jsonl  actor.jsonl
+
+# Insert the first 10 rows from that JSONL source into a new table "actor_jsonl" in the SQLite source "@sakila_sl3"
+$ sq '@actor_jsonl.data | .[0:10]' --insert @sakila_sl3.actor_jsonl
+Inserted 10 rows into @sakila_sl3.actor_jsonl
+```
