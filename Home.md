@@ -95,7 +95,11 @@ $ sudo rpm -i https://github.com/neilotoole/sq/releases/latest/download/sq-linux
 ### tarball
 Download the appropriate `.tar.gz`  or `.zip` file from GitHub [releases](https://github.com/neilotoole/sq/releases/latest), and extract the binary from the archive.
 
+## Shell completion
 
+Shell completion is available for `bash`, `zsh`, `fish`, and `powershell`.
+
+Execute `sq completion --help` for installation instructions.
 
 ## Version
 
