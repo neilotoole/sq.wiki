@@ -21,6 +21,8 @@ Next, read the [tutorial](Tutorial).
 ## Install
 `sq` can be installed from source, or via package managers for various platforms.
 
+It is strongly advised to install [shell completion](#shell-completion).
+
 ### From source
 
 From the `sq` project dir:
