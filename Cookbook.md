@@ -60,14 +60,6 @@ country
 [...]
 ```
 
-## List name of each column in a table
-
-```sh
-$ sq inspect -j @sakila_sl3.actor | jq -r '.columns[] | .name'
-actor_id
-first_name
-last_name
-last_update
 ``` 
 
 ## Import JSON Array to Database
