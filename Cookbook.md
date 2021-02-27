@@ -102,3 +102,5 @@ $ sq add actor.jsonl
 $ sq '@actor_jsonl.data | .[0:10]' --insert @sakila_sl3.actor_jsonl
 Inserted 10 rows into @sakila_sl3.actor_jsonl
 ```
+
+## Copy a sheet from an Excel spreadsheet into a table
