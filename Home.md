@@ -43,7 +43,7 @@ $ mage install
 Requires [brew](http://brew.sh).
 
 ```sh
-brew tap neilotoole/sq && brew install sq
+brew install neilotoole/sq/sq
 ```
 
 Or to upgrade:
