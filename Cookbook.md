@@ -5,6 +5,30 @@ This cookbook demonstrates how to perform various tasks using `sq`.
 - Some of these examples require [jq](https://stedolan.github.io/jq/).
 
 
+## List the tables of a source
+
+List the tables of the active source:
+
+```sh
+$ sq inspect -j | jq -r '.tables[] | .name'
+actor
+address
+category
+...
+```
+
+List the tables of a named source (`@sakila_sl3` in this example):
+
+
+```sh
+$ sq inspect @sakila_sl3 -j | jq -r '.tables[] | .name'
+actor
+address
+category
+...
+```
+
+
 ## Export all tables to CSV
 
 With `@sakila_sl3` as the active source:
