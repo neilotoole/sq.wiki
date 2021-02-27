@@ -48,7 +48,7 @@ The above snippet will:
 - `xargs` invokes `sq .% --csv --output %.csv` for each table name (e.g. `sq .actor --csv --output actor.csv`)
 - thus the content of each table is outputted in CSV format to an individual `.csv` file.
 
-[![asciicast](https://asciinema.org/a/6cUvURZo7xitJQMkHQNIjooM1.png)](https://asciinema.org/a/6cUvURZo7xitJQMkHQNIjooM1)
+[![asciicast](https://asciinema.org/a/6cUvURZo7xitJQMkHQNIjooM1.svg)](https://asciinema.org/a/6cUvURZo7xitJQMkHQNIjooM1)
 
 ## List name of each table in a source
 
