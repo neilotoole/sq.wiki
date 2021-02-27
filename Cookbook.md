@@ -14,7 +14,7 @@ $ sq inspect -j | jq -r '.tables[] | .name'
 actor
 address
 category
-...
+[...]
 ```
 
 List the tables of a named source (`@sakila_sl3` in this example):
@@ -25,7 +25,7 @@ $ sq inspect @sakila_sl3 -j | jq -r '.tables[] | .name'
 actor
 address
 category
-...
+[...]
 ```
 
 
