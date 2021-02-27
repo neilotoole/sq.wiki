@@ -39,7 +39,7 @@ $ brew install mage
 $ mage install
 ```
 
-### brew
+### brew (macOS)
 Requires [brew](http://brew.sh).
 
 ```sh
@@ -52,7 +52,7 @@ Or to upgrade:
 $ brew upgrade sq
 ```
 
-### scoop
+### scoop (Windows)
 Requires [scoop](http://scoop.sh).
 
 ```sh
