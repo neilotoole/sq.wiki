@@ -43,27 +43,27 @@ $ mage install
 Requires [brew](http://brew.sh).
 
 ```sh
-brew install neilotoole/sq/sq
+$ brew install neilotoole/sq/sq
 ```
 
 Or to upgrade:
 
 ```sh
-brew upgrade sq
+$ brew upgrade sq
 ```
 
 ### scoop
 Requires [scoop](http://scoop.sh).
 
 ```sh
-scoop bucket add sq https://github.com/neilotoole/sq
-scoop install sq
+$ scoop bucket add sq https://github.com/neilotoole/sq
+$ scoop install sq
 ```
 
 To upgrade:
 
 ```sh
-scoop upgrade sq
+$ scoop upgrade sq
 ```
 
 
