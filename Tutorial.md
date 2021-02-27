@@ -274,16 +274,17 @@ A  B           C                      D
 A useful feature is to ping the sources to verify that they're accessible:
 
 ```
-$ sq ping all
+$ sq ping --all
 @csv_demo       1ms  pong
 @xl_demo        3ms  pong
 ```
 
-Or we could ping just one:
+Or we could ping just one or two sources:
 
 ```
-$ sq ping @xl_demo
-@xl_demo       4ms  pong
+$ sq ping @xl_demo @csv_demo
+@csv_demo       1ms  pong
+@xl_demo        3ms  pong
 ```
 
 ### SQL Sources
