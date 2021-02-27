@@ -11,7 +11,7 @@
   - `location`: the location of the _source_, such as `postgres://sakila:****@localhost/sakila` or `/Users/neilotoole/sq/xl_demo.xlsx`.
   - `handle`: which is how `sq` refers to that particular _source_, e.g. `@sakila_pg` or `@xl_demo`. A `handle` must begin with `@`.
 - `active source` is the _source_ upon which `sq` acts if no other source is specified.
-- `scratchdb` means the _scratch_ or temporary database that `sq` uses under-the-hood activity such as converting a non-SQL source like XLSX to relational format.
+- `scratchdb` means the _scratch_ or temporary database that `sq` uses for under-the-hood activity such as converting a non-SQL source like XLSX to relational format.
 - `joindb` is similar to `scratchdb`, but is used for cross-source joins.
 - `monotable` means that the _source_ type is really only a single table, such as CSV: that single table is named `data`.
 
