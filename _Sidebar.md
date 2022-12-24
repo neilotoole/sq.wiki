@@ -1,5 +1,0 @@
-[Home](Home)
-* [Tutorial](Tutorial)
-* [Cookbook](Cookbook)
-* [Sakila](Sakila)
-* [Testing](Testing)
