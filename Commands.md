@@ -1,6 +1,8 @@
 You first stop should be `sq CMD --help`, e.g. `sq src --help`.
 
-## `sq add`: Add data source
+## add
+
+`sq add`: Add a data source.
 
 ```
 Add data source specified by LOCATION and optionally identified by @HANDLE.
@@ -80,7 +82,10 @@ Global Flags:
 
 ```
 
-## `sq src`: Get or set active data source
+## src
+
+`sq src`: Get or set active data source.
+
 
 ```
 Get or set active data source. If no argument provided, get the active data
