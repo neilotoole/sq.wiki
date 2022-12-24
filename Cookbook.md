@@ -62,7 +62,6 @@ country
 [...]
 ```
 
-``` 
 
 ## Import JSON Array to Database
 
