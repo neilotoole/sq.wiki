@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/neilotoole/sq/cli/buildinfo/buildinfo.go (27.3%)</option>
 				
-				<option value="file1">github.com/neilotoole/sq/cli/cli.go (56.2%)</option>
+				<option value="file1">github.com/neilotoole/sq/cli/cli.go (56.5%)</option>
 				
 				<option value="file2">github.com/neilotoole/sq/cli/cmd_add.go (42.7%)</option>
 				
@@ -101,9 +101,9 @@
 				
 				<option value="file22">github.com/neilotoole/sq/cli/config/config.go (90.0%)</option>
 				
-				<option value="file23">github.com/neilotoole/sq/cli/config/store.go (56.6%)</option>
+				<option value="file23">github.com/neilotoole/sq/cli/config/store.go (57.3%)</option>
 				
-				<option value="file24">github.com/neilotoole/sq/cli/config/upgrade.go (75.0%)</option>
+				<option value="file24">github.com/neilotoole/sq/cli/config/upgrade.go (76.0%)</option>
 				
 				<option value="file25">github.com/neilotoole/sq/cli/config/upgrades.go (79.5%)</option>
 				
@@ -187,7 +187,7 @@
 				
 				<option value="file65">github.com/neilotoole/sq/cli/output/yamlw/yamlw.go (0.0%)</option>
 				
-				<option value="file66">github.com/neilotoole/sq/cli/runcontext.go (64.9%)</option>
+				<option value="file66">github.com/neilotoole/sq/cli/runcontext.go (63.6%)</option>
 				
 				<option value="file67">github.com/neilotoole/sq/cli/source.go (71.1%)</option>
 				
@@ -333,7 +333,7 @@
 				
 				<option value="file138">github.com/neilotoole/sq/libsq/core/lg/lg.go (53.8%)</option>
 				
-				<option value="file139">github.com/neilotoole/sq/libsq/core/lg/slogbuf/slogbuf.go (91.7%)</option>
+				<option value="file139">github.com/neilotoole/sq/libsq/core/lg/slogbuf/slogbuf.go (89.5%)</option>
 				
 				<option value="file140">github.com/neilotoole/sq/libsq/core/options/options.go (27.9%)</option>
 				
@@ -799,12 +799,12 @@ func addCmd(rc *RunContext, parentCmd, cmd *cobra.Command) *cobra.Command <span 
 
 // defaultLogging returns a log (and its associated closer) if
 // logging has been enabled via envars.
-func defaultLogging() (*slog.Logger, *cleanup.Cleanup, error) <span class="cov0" title="0">{
+func defaultLogging() (*slog.Logger, slog.Handler, *cleanup.Cleanup, error) <span class="cov0" title="0">{
         truncate, _ := strconv.ParseBool(os.Getenv(config.EnvarLogTruncate))
 
         logFilePath, ok := os.LookupEnv(config.EnvarLogPath)
         if !ok || logFilePath == "" || strings.TrimSpace(logFilePath) == "" </span><span class="cov0" title="0">{
-                return lg.Discard(), nil, nil
+                return lg.Discard(), nil, nil, nil
         }</span>
 
         // Let's try to create the dir holding the logfile... if it already exists,
@@ -812,7 +812,7 @@ func defaultLogging() (*slog.Logger, *cleanup.Cleanup, error) <span class="cov0"
         <span class="cov0" title="0">parent := filepath.Dir(logFilePath)
         err := os.MkdirAll(parent, 0o750)
         if err != nil </span><span class="cov0" title="0">{
-                return lg.Discard(), nil, errz.Wrapf(err, "failed to create parent dir of log file %s", logFilePath)
+                return lg.Discard(), nil, nil, errz.Wrapf(err, "failed to create parent dir of log file %s", logFilePath)
         }</span>
 
         <span class="cov0" title="0">fileFlag := os.O_APPEND
@@ -822,7 +822,7 @@ func defaultLogging() (*slog.Logger, *cleanup.Cleanup, error) <span class="cov0"
 
         <span class="cov0" title="0">logFile, err := os.OpenFile(logFilePath, os.O_RDWR|os.O_CREATE|fileFlag, 0o600)
         if err != nil </span><span class="cov0" title="0">{
-                return lg.Discard(), nil, errz.Wrapf(err, "unable to open log file: %s", logFilePath)
+                return lg.Discard(), nil, nil, errz.Wrapf(err, "unable to open log file: %s", logFilePath)
         }</span>
         <span class="cov0" title="0">clnup := cleanup.New().AddE(logFile.Close)
 
@@ -835,15 +835,13 @@ func defaultLogging() (*slog.Logger, *cleanup.Cleanup, error) <span class="cov0"
                 <span class="cov0" title="0">return a</span>
         }
 
-        <span class="cov0" title="0">opts := slog.HandlerOptions{
+        <span class="cov0" title="0">h := slog.HandlerOptions{
                 AddSource:   true,
                 Level:       slog.LevelDebug,
                 ReplaceAttr: replace,
-        }
+        }.NewJSONHandler(logFile)
 
-        log := slog.New(opts.NewJSONHandler(logFile))
-
-        return log, clnup, nil</span>
+        return slog.New(h), h, clnup, nil</span>
 }
 
 // printError is the centralized function for printing
@@ -1271,7 +1269,7 @@ func execSrcAdd(cmd *cobra.Command, args []string) error <span class="cov8" titl
                 }</span>
         }
 
-        <span class="cov8" title="1">if err = rc.ConfigStore.Save(rc.Config); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err = rc.ConfigStore.Save(cmd.Context(), rc.Config); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -1604,7 +1602,7 @@ func execGroup(cmd *cobra.Command, args []string) error <span class="cov0" title
                 return err
         }</span>
 
-        <span class="cov0" title="0">if err := rc.ConfigStore.Save(cfg); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if err := rc.ConfigStore.Save(cmd.Context(), cfg); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -1995,7 +1993,7 @@ func execMoveRenameGroup(cmd *cobra.Command, oldGroup, newGroup string) error <s
                 return err
         }</span>
 
-        <span class="cov0" title="0">if err = rc.ConfigStore.Save(rc.Config); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if err = rc.ConfigStore.Save(cmd.Context(), rc.Config); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -2025,7 +2023,7 @@ func execMoveHandleToGroup(cmd *cobra.Command, oldHandle, newGroup string) error
                 return err
         }</span>
 
-        <span class="cov0" title="0">if err = rc.ConfigStore.Save(rc.Config); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if err = rc.ConfigStore.Save(cmd.Context(), rc.Config); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -2047,7 +2045,7 @@ func execMoveRenameHandle(cmd *cobra.Command, oldHandle, newHandle string) error
                 return err
         }</span>
 
-        <span class="cov0" title="0">if err = rc.ConfigStore.Save(rc.Config); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if err = rc.ConfigStore.Save(cmd.Context(), rc.Config); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -2472,7 +2470,7 @@ func execRemove(cmd *cobra.Command, args []string) error <span class="cov8" titl
                 }
         }
 
-        <span class="cov8" title="1">if err := rc.ConfigStore.Save(cfg); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err := rc.ConfigStore.Save(cmd.Context(), cfg); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov8" title="1">lo.Uniq(removed)
@@ -2652,7 +2650,7 @@ func execScratch(cmd *cobra.Command, args []string) error <span class="cov0" tit
                 }</span>
         }
 
-        <span class="cov0" title="0">err = rc.ConfigStore.Save(rc.Config)
+        <span class="cov0" title="0">err = rc.ConfigStore.Save(cmd.Context(), rc.Config)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -3360,7 +3358,7 @@ func execSrc(cmd *cobra.Command, args []string) error <span class="cov8" title="
                 return err
         }</span>
 
-        <span class="cov0" title="0">err = rc.ConfigStore.Save(cfg)
+        <span class="cov0" title="0">err = rc.ConfigStore.Save(cmd.Context(), cfg)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -4428,11 +4426,15 @@ const (
 		<pre class="file" id="file23" style="display: none">package config
 
 import (
+        "context"
         "fmt"
         "io"
         "os"
         "path/filepath"
         "strings"
+
+        "github.com/neilotoole/sq/libsq/core/lg"
+        "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/libsq/core/ioz"
 
@@ -4450,10 +4452,10 @@ import (
 // Store saves and loads config.
 type Store interface {
         // Save writes config to the store.
-        Save(cfg *Config) error
+        Save(ctx context.Context, cfg *Config) error
 
         // Load reads config from the store.
-        Load() (*Config, error)
+        Load(ctx context.Context) (*Config, error)
 
         // Location returns the location of the store, typically
         // a file path.
@@ -4498,7 +4500,10 @@ func (fs *YAMLFileStore) Location() string <span class="cov8" title="1">{
 }</span>
 
 // Load reads config from disk. It implements Store.
-func (fs *YAMLFileStore) Load() (*Config, error) <span class="cov8" title="1">{
+func (fs *YAMLFileStore) Load(ctx context.Context) (*Config, error) <span class="cov8" title="1">{
+        log := lg.FromContext(ctx)
+        log.Debug("Loading config from file", lga.Path, fs.Path)
+
         if fs.upgradeReg == nil </span><span class="cov8" title="1">{
                 // Use the package-level registry by default.
                 // This is not ideal, but test code can change this
@@ -4512,28 +4517,28 @@ func (fs *YAMLFileStore) Load() (*Config, error) <span class="cov8" title="1">{
         }</span>
 
         <span class="cov8" title="1">if mightNeedUpgrade </span><span class="cov8" title="1">{
-                _, err = fs.UpgradeConfig(foundVers, buildinfo.Version)
-                if err != nil </span><span class="cov0" title="0">{
+                log.Info("Upgrade config?", lga.From, foundVers, lga.To, buildinfo.Version)
+                if _, err = fs.UpgradeConfig(ctx, foundVers, buildinfo.Version); err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
 
                 // We do a cycle of loading and saving the config after the upgrade,
                 // because the upgrade may have written YAML via a map, which
                 // doesn't preserve order. Loading and saving should fix that.
-                <span class="cov8" title="1">cfg, err := fs.doLoad()
+                <span class="cov8" title="1">cfg, err := fs.doLoad(ctx)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, errz.Wrapf(err, "config: %s: load failed after config upgrade", fs.Path)
                 }</span>
 
-                <span class="cov8" title="1">if err = fs.Save(cfg); err != nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if err = fs.Save(ctx, cfg); err != nil </span><span class="cov0" title="0">{
                         return nil, errz.Wrapf(err, "config: %s: save failed after config upgrade", fs.Path)
                 }</span>
         }
 
-        <span class="cov8" title="1">return fs.doLoad()</span>
+        <span class="cov8" title="1">return fs.doLoad(ctx)</span>
 }
 
-func (fs *YAMLFileStore) doLoad() (*Config, error) <span class="cov8" title="1">{
+func (fs *YAMLFileStore) doLoad(ctx context.Context) (*Config, error) <span class="cov8" title="1">{
         bytes, err := os.ReadFile(fs.Path)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, errz.Wrapf(err, "config: failed to load file: %s", fs.Path)
@@ -4559,7 +4564,7 @@ func (fs *YAMLFileStore) doLoad() (*Config, error) <span class="cov8" title="1">
         if err != nil </span><span class="cov8" title="1">{
                 if repaired </span><span class="cov0" title="0">{
                         // The config was repaired. Save the changes.
-                        err = errz.Combine(err, fs.Save(cfg))
+                        err = errz.Combine(err, fs.Save(ctx, cfg))
                 }</span>
                 <span class="cov8" title="1">return nil, errz.Wrapf(err, "config: %s", fs.Path)</span>
         }
@@ -4635,7 +4640,7 @@ func (fs *YAMLFileStore) loadExt(cfg *Config) error <span class="cov8" title="1"
 }
 
 // Save writes config to disk. It implements Store.
-func (fs *YAMLFileStore) Save(cfg *Config) error <span class="cov8" title="1">{
+func (fs *YAMLFileStore) Save(_ context.Context, cfg *Config) error <span class="cov8" title="1">{
         if fs == nil </span><span class="cov8" title="1">{
                 return errz.New("config file store is nil")
         }</span>
@@ -4678,12 +4683,12 @@ type DiscardStore struct{}
 var _ Store = (*DiscardStore)(nil)
 
 // Load returns a new empty Config.
-func (DiscardStore) Load() (*Config, error) <span class="cov0" title="0">{
+func (DiscardStore) Load(context.Context) (*Config, error) <span class="cov0" title="0">{
         return New(), nil
 }</span>
 
 // Save is no-op.
-func (DiscardStore) Save(*Config) error <span class="cov0" title="0">{
+func (DiscardStore) Save(context.Context, *Config) error <span class="cov0" title="0">{
         return nil
 }</span>
 
@@ -4694,7 +4699,7 @@ func (DiscardStore) Location() string <span class="cov0" title="0">{
 
 // DefaultLoad loads sq config from the default location
 // (~/.config/sq/sq.yml) or the location specified in envars.
-func DefaultLoad(osArgs []string) (*Config, Store, error) <span class="cov8" title="1">{
+func DefaultLoad(ctx context.Context, osArgs []string) (*Config, Store, error) <span class="cov8" title="1">{
         var (
                 cfgDir string
                 origin string
@@ -4727,7 +4732,7 @@ func DefaultLoad(osArgs []string) (*Config, Store, error) <span class="cov8" tit
         }</span>
 
         // file does exist, let's try to load it
-        <span class="cov8" title="1">cfg, err := cfgStore.Load()
+        <span class="cov8" title="1">cfg, err := cfgStore.Load(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, nil, err
         }</span>
@@ -4795,9 +4800,13 @@ func getConfigDirFromEnv() (string, bool) <span class="cov8" title="1">{
 		<pre class="file" id="file24" style="display: none">package config
 
 import (
+        "context"
         "fmt"
         "os"
         "strings"
+
+        "github.com/neilotoole/sq/libsq/core/lg"
+        "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/cli/buildinfo"
         "github.com/neilotoole/sq/libsq/core/errz"
@@ -4844,13 +4853,15 @@ func init() <span class="cov8" title="1">{ //nolint:gochecknoinits
 // UpgradeConfig runs all the registered upgrade funcs between cfg.Version
 // and targetVersion. Typically this is checked by Load, but can be
 // explicitly invoked for testing etc.
-func (fs *YAMLFileStore) UpgradeConfig(startVersion, targetVersion string) (*Config, error) <span class="cov8" title="1">{
+func (fs *YAMLFileStore) UpgradeConfig(ctx context.Context, startVersion, targetVersion string) (*Config, error) <span class="cov8" title="1">{
         if !semver.IsValid(targetVersion) </span><span class="cov0" title="0">{
                 return nil, errz.Errorf("invalid semver for config version {%s}", targetVersion)
         }</span>
 
-        // fs.log.Debugf("Starting config upgrade: %s --&gt; %s", cfg.Version, targetVersion)
-        <span class="cov8" title="1">var err error
+        <span class="cov8" title="1">log := lg.FromContext(ctx)
+
+        log.Debug("Starting config upgrade", lga.From, startVersion, lga.To, targetVersion)
+        var err error
         upgradeFns := fs.upgradeReg.getUpgradeFuncs(startVersion, targetVersion)
 
         for _, fn := range upgradeFns </span><span class="cov8" title="1">{
@@ -4861,15 +4872,15 @@ func (fs *YAMLFileStore) UpgradeConfig(startVersion, targetVersion string) (*Con
         }
 
         // Do a final update of the version
-        <span class="cov8" title="1">cfg, err := fs.doLoad()
+        <span class="cov8" title="1">cfg, err := fs.doLoad(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
         <span class="cov8" title="1">cfg.Version = targetVersion
 
-        // fs.log.Debugf("Setting config_version to: %s", targetVersion)
+        log.Debug("Setting config_version", lga.Val, targetVersion)
 
-        err = fs.Save(cfg)
+        err = fs.Save(ctx, cfg)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -14559,6 +14570,8 @@ import (
         "path/filepath"
         "sync"
 
+        "github.com/neilotoole/sq/libsq/core/lg/slogbuf"
+
         "github.com/neilotoole/sq/cli/config"
         "github.com/neilotoole/sq/cli/flag"
         "github.com/neilotoole/sq/drivers/csv"
@@ -14666,20 +14679,25 @@ type RunContext struct {
 // example if there's a config error). We do this to provide
 // enough framework so that such an error can be logged or
 // printed per the normal mechanisms if at all possible.
-func newDefaultRunContext(_ context.Context, stdin *os.File,
+func newDefaultRunContext(ctx context.Context, stdin *os.File,
         stdout, stderr io.Writer, args []string,
 ) (*RunContext, error) <span class="cov0" title="0">{
+        // logbuf holds log records until defaultLogging is completed.
+        log, logbuf := slogbuf.New()
+
         rc := &amp;RunContext{
                 Stdin:  stdin,
                 Out:    stdout,
                 ErrOut: stderr,
         }
 
-        cfg, cfgStore, configErr := config.DefaultLoad(args)
+        cfg, cfgStore, configErr := config.DefaultLoad(lg.NewContext(ctx, log), args)
         rc.ConfigStore = cfgStore
         rc.Config = cfg
 
-        log, clnup, loggingErr := defaultLogging()
+        log, logHandler, clnup, loggingErr := defaultLogging()
+
+        _ = logbuf.Flush(ctx, logHandler)
         rc.Log = log
         rc.clnup = clnup
 
@@ -36605,6 +36623,8 @@ import (
         "context"
         "sync"
 
+        "github.com/neilotoole/sq/libsq/core/errz"
+
         "golang.org/x/exp/slog"
 )
 
@@ -36642,7 +36662,11 @@ func (b *Buffer) append(h *handler, record slog.Record) <span class="cov8" title
 // log records to dest, Flush returns immediately (and does not write
 // any remaining records). The buffer drains, even if an error occurs.
 func (b *Buffer) Flush(ctx context.Context, dest slog.Handler) error <span class="cov8" title="1">{
-        b.mu.Lock()
+        if dest == nil </span><span class="cov0" title="0">{
+                return errz.New("flush log buffer: dest is nil")
+        }</span>
+
+        <span class="cov8" title="1">b.mu.Lock()
         defer b.mu.Unlock()
 
         defer func() </span><span class="cov8" title="1">{ b.entries = nil }</span>()
@@ -44493,7 +44517,7 @@ func (h *Helper) Source(handle string) *source.Source <span class="cov8" title="
                 // method also uses a cache. This is because this
                 // method makes a copy the data file of file-based sources
                 // as mentioned in the method godoc.
-                h.coll = mustLoadCollection(t)
+                h.coll = mustLoadCollection(h.Context, t)
                 h.srcCache = map[string]*source.Source{}
         }</span>
 
@@ -44946,14 +44970,14 @@ func (h *Helper) DiffDB(src *source.Source) <span class="cov0" title="0">{
         })
 }
 
-func mustLoadCollection(t testing.TB) *source.Collection <span class="cov8" title="1">{
+func mustLoadCollection(ctx context.Context, t testing.TB) *source.Collection <span class="cov8" title="1">{
         hookExpand := func(data []byte) ([]byte, error) </span><span class="cov8" title="1">{
                 // expand vars such as "${SQ_ROOT}"
                 return []byte(proj.Expand(string(data))), nil
         }</span>
 
         <span class="cov8" title="1">fs := &amp;config.YAMLFileStore{Path: proj.Rel(testsrc.PathSrcsConfig), HookLoad: hookExpand}
-        cfg, err := fs.Load()
+        cfg, err := fs.Load(ctx)
         require.NoError(t, err)
         require.NotNil(t, cfg)
         require.NotNil(t, cfg.Collection)
