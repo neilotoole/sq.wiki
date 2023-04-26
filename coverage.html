@@ -105,7 +105,7 @@
 				
 				<option value="file24">github.com/neilotoole/sq/cli/config/store.go (0.0%)</option>
 				
-				<option value="file25">github.com/neilotoole/sq/cli/config/yamlstore/defaultload.go (56.8%)</option>
+				<option value="file25">github.com/neilotoole/sq/cli/config/yamlstore/defaultload.go (55.8%)</option>
 				
 				<option value="file26">github.com/neilotoole/sq/cli/config/yamlstore/ext.go (21.4%)</option>
 				
@@ -4471,8 +4471,6 @@ func Load(ctx context.Context, osArgs []string, optsReg *options.Registry,
                 ok     bool
                 err    error
         )
-
-        _ = options.Registry{}
 
         if cfgDir, ok, _ = getConfigDirFromFlag(osArgs); ok </span><span class="cov0" title="0">{
                 origin = originFlag
