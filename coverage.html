@@ -115,7 +115,7 @@
 				
 				<option value="file29">github.com/neilotoole/sq/cli/config/yamlstore/upgrades/v0.34.0/upgrade.go (85.0%)</option>
 				
-				<option value="file30">github.com/neilotoole/sq/cli/config/yamlstore/yamlstore.go (77.3%)</option>
+				<option value="file30">github.com/neilotoole/sq/cli/config/yamlstore/yamlstore.go (75.6%)</option>
 				
 				<option value="file31">github.com/neilotoole/sq/cli/error.go (32.0%)</option>
 				
@@ -211,7 +211,7 @@
 				
 				<option value="file77">github.com/neilotoole/sq/cli/source.go (69.6%)</option>
 				
-				<option value="file78">github.com/neilotoole/sq/cli/writers.go (62.7%)</option>
+				<option value="file78">github.com/neilotoole/sq/cli/writers.go (62.8%)</option>
 				
 				<option value="file79">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
 				
@@ -355,9 +355,9 @@
 				
 				<option value="file149">github.com/neilotoole/sq/libsq/core/lg/slogbuf/slogbuf.go (89.5%)</option>
 				
-				<option value="file150">github.com/neilotoole/sq/libsq/core/options/opt.go (70.9%)</option>
+				<option value="file150">github.com/neilotoole/sq/libsq/core/options/opt.go (71.3%)</option>
 				
-				<option value="file151">github.com/neilotoole/sq/libsq/core/options/options.go (75.9%)</option>
+				<option value="file151">github.com/neilotoole/sq/libsq/core/options/options.go (79.1%)</option>
 				
 				<option value="file152">github.com/neilotoole/sq/libsq/core/retry/retry.go (9.1%)</option>
 				
@@ -411,7 +411,7 @@
 				
 				<option value="file177">github.com/neilotoole/sq/testh/sakila/sakila.go (88.9%)</option>
 				
-				<option value="file178">github.com/neilotoole/sq/testh/testh.go (88.8%)</option>
+				<option value="file178">github.com/neilotoole/sq/testh/testh.go (88.7%)</option>
 				
 				<option value="file179">github.com/neilotoole/sq/testh/tutil/tutil.go (71.2%)</option>
 				
@@ -4529,8 +4529,6 @@ func Valid(cfg *Config) error <span class="cov8" title="1">{
 
 import (
         "context"
-
-        "github.com/neilotoole/sq/libsq/core/options"
 )
 
 // Store saves and loads config.
@@ -4539,7 +4537,7 @@ type Store interface {
         Save(ctx context.Context, cfg *Config) error
 
         // Load reads config from the store.
-        Load(ctx context.Context, optsReg *options.Registry) (*Config, error)
+        Load(ctx context.Context) (*Config, error)
 
         // Location returns the location of the store, typically
         // a file path.
@@ -4553,7 +4551,7 @@ type DiscardStore struct{}
 var _ Store = (*DiscardStore)(nil)
 
 // Load returns a new empty Config.
-func (DiscardStore) Load(context.Context, *options.Registry) (*Config, error) <span class="cov0" title="0">{
+func (DiscardStore) Load(context.Context) (*Config, error) <span class="cov0" title="0">{
         return New(), nil
 }</span>
 
@@ -4614,6 +4612,7 @@ func Load(ctx context.Context, osArgs []string, optsReg *options.Registry,
                 PathOrigin:      origin,
                 ExtPaths:        []string{extDir},
                 UpgradeRegistry: upgrades,
+                OptionsRegistry: optsReg,
         }
 
         if !cfgStore.fileExists() </span><span class="cov0" title="0">{
@@ -4622,7 +4621,7 @@ func Load(ctx context.Context, osArgs []string, optsReg *options.Registry,
         }</span>
 
         // file does exist, let's try to load it
-        <span class="cov8" title="1">cfg, err := cfgStore.Load(ctx, optsReg)
+        <span class="cov8" title="1">cfg, err := cfgStore.Load(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, nil, err
         }</span>
@@ -4772,8 +4771,6 @@ import (
 
         "github.com/neilotoole/sq/cli/config"
         "github.com/neilotoole/sq/libsq/core/ioz"
-        "github.com/neilotoole/sq/libsq/core/options"
-
         "github.com/neilotoole/sq/libsq/core/lg"
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
@@ -4802,9 +4799,7 @@ type UpgradeRegistry map[string]UpgradeFunc
 // doUpgrade runs all the registered upgrade funcs between cfg.Version
 // and targetVersion. Typically this is checked by Load, but can be
 // explicitly invoked for testing etc.
-func (fs *Store) doUpgrade(ctx context.Context, optsReg *options.Registry,
-        startVersion, targetVersion string,
-) (*config.Config, error) <span class="cov8" title="1">{
+func (fs *Store) doUpgrade(ctx context.Context, startVersion, targetVersion string) (*config.Config, error) <span class="cov8" title="1">{
         log := lg.From(ctx)
         log.Debug("Starting config upgrade", lga.From, startVersion, lga.To, targetVersion)
 
@@ -4834,7 +4829,7 @@ func (fs *Store) doUpgrade(ctx context.Context, optsReg *options.Registry,
         }</span>
 
         // Do a final update of the version
-        <span class="cov8" title="1">cfg, err := fs.doLoad(ctx, optsReg)
+        <span class="cov8" title="1">cfg, err := fs.doLoad(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -5136,6 +5131,9 @@ type Store struct {
 
         // UpgradeRegistry holds upgrade funcs for upgrading the config file.
         UpgradeRegistry UpgradeRegistry
+
+        // OptionsRegistry holds options.
+        OptionsRegistry *options.Registry
 }
 
 // String returns a log/debug-friendly representation.
@@ -5149,7 +5147,7 @@ func (fs *Store) Location() string <span class="cov8" title="1">{
 }</span>
 
 // Load reads config from disk. It implements Store.
-func (fs *Store) Load(ctx context.Context, optsReg *options.Registry) (*config.Config, error) <span class="cov8" title="1">{
+func (fs *Store) Load(ctx context.Context) (*config.Config, error) <span class="cov8" title="1">{
         log := lg.From(ctx)
         log.Debug("Loading config from file", lga.Path, fs.Path)
 
@@ -5161,14 +5159,14 @@ func (fs *Store) Load(ctx context.Context, optsReg *options.Registry) (*config.C
 
                 <span class="cov8" title="1">if mightNeedUpgrade </span><span class="cov8" title="1">{
                         log.Info("Upgrade config?", lga.From, foundVers, lga.To, buildinfo.Version)
-                        if _, err = fs.doUpgrade(ctx, optsReg, foundVers, buildinfo.Version); err != nil </span><span class="cov0" title="0">{
+                        if _, err = fs.doUpgrade(ctx, foundVers, buildinfo.Version); err != nil </span><span class="cov0" title="0">{
                                 return nil, err
                         }</span>
 
                         // We do a cycle of loading and saving the config after the upgrade,
                         // because the upgrade may have written YAML via a map, which
                         // doesn't preserve order. Loading and saving should fix that.
-                        <span class="cov8" title="1">cfg, err := fs.doLoad(ctx, optsReg)
+                        <span class="cov8" title="1">cfg, err := fs.doLoad(ctx)
                         if err != nil </span><span class="cov0" title="0">{
                                 return nil, errz.Wrapf(err, "config: %s: load failed after config upgrade", fs.Path)
                         }</span>
@@ -5179,10 +5177,10 @@ func (fs *Store) Load(ctx context.Context, optsReg *options.Registry) (*config.C
                 }
         }
 
-        <span class="cov8" title="1">return fs.doLoad(ctx, optsReg)</span>
+        <span class="cov8" title="1">return fs.doLoad(ctx)</span>
 }
 
-func (fs *Store) doLoad(ctx context.Context, optsReg *options.Registry) (*config.Config, error) <span class="cov8" title="1">{
+func (fs *Store) doLoad(ctx context.Context) (*config.Config, error) <span class="cov8" title="1">{
         bytes, err := os.ReadFile(fs.Path)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, errz.Wrapf(err, "config: failed to load file: %s", fs.Path)
@@ -5210,7 +5208,7 @@ func (fs *Store) doLoad(ctx context.Context, optsReg *options.Registry) (*config
                 cfg.Options = options.Options{}
         }</span>
 
-        <span class="cov8" title="1">cfg.Options, err = optsReg.Process(cfg.Options)
+        <span class="cov8" title="1">cfg.Options, err = fs.OptionsRegistry.Process(cfg.Options)
         if err != nil </span><span class="cov8" title="1">{
                 return nil, err
         }</span>
@@ -5242,7 +5240,7 @@ func (fs *Store) Save(_ context.Context, cfg *config.Config) error <span class="
                 return errz.New("config file store is nil")
         }</span>
 
-        <span class="cov8" title="1">if err := config.Valid(cfg); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err := canonicalizeConfig(fs.OptionsRegistry, cfg); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -5277,6 +5275,39 @@ func (fs *Store) fileExists() bool <span class="cov8" title="1">{
         _, err := os.Stat(fs.Path)
         return err == nil
 }</span>
+
+// canonicalizeConfig checks cfg's validity, and patches cfg to the canonical
+// form,cfg's validity. For example, an unknown or nil value in an
+// options.Options is deleted.
+func canonicalizeConfig(optsReg *options.Registry, cfg *config.Config) error <span class="cov8" title="1">{
+        var err error
+        if err = config.Valid(cfg); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">cfg.Options, err = optsReg.Process(cfg.Options)
+        if err != nil </span><span class="cov0" title="0">{
+                return errz.Wrapf(err, "processing 'config.options'")
+        }</span>
+
+        <span class="cov8" title="1">cfg.Options = options.DeleteNil(cfg.Options)
+        if cfg.Collection == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">if err = cfg.Collection.Visit(func(src *source.Source) error </span><span class="cov8" title="1">{
+                if src.Options, err = optsReg.Process(src.Options); err != nil </span><span class="cov0" title="0">{
+                        return errz.Wrapf(err, "processing source options for %s", src.Handle)
+                }</span>
+
+                <span class="cov8" title="1">src.Options = options.DeleteNil(src.Options)
+                return nil</span>
+        }); err != nil <span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return config.Valid(cfg)</span>
+}
 </pre>
 		
 		<pre class="file" id="file31" style="display: none">package cli
@@ -13039,7 +13070,7 @@ func (w *configWriter) doPrintOptions(reg *options.Registry, o options.Options) 
 }
 
 // SetOption implements output.ConfigWriter.
-func (w *configWriter) SetOption(_ *options.Registry, o options.Options, opt options.Opt) error <span class="cov0" title="0">{
+func (w *configWriter) SetOption(reg *options.Registry, o options.Options, opt options.Opt) error <span class="cov0" title="0">{
         if !w.tbl.pr.Verbose </span><span class="cov0" title="0">{
                 // No output unless verbose
                 return nil
@@ -13048,7 +13079,7 @@ func (w *configWriter) SetOption(_ *options.Registry, o options.Options, opt opt
         // It's verbose
         <span class="cov0" title="0">o = options.Effective(o, opt)
         w.tbl.pr.ShowHeader = false
-        return w.Options(nil, o)</span>
+        return w.Options(reg, o)</span>
 }
 </pre>
 		
@@ -16114,6 +16145,16 @@ func (op FormatOpt) Process(o options.Options) (options.Options, error) <span cl
         }</span>
 
         // v should be a string
+        <span class="cov8" title="1">switch v := v.(type) </span>{
+        case string:<span class="cov8" title="1"></span>
+                // continue below
+        case format.Format:<span class="cov8" title="1">
+                return o, nil</span>
+        default:<span class="cov0" title="0">
+                return nil, errz.Errorf("option {%s} should be {%T} or {%T} but got {%T}: %v",
+                        op.key, format.Format(""), "", v, v)</span>
+        }
+
         <span class="cov8" title="1">var s string
         s, ok = v.(string)
         if !ok </span><span class="cov0" title="0">{
@@ -38085,6 +38126,11 @@ func (op Duration) Process(o Options) (Options, error) <span class="cov8" title=
                 return o, nil
         }</span>
 
+        <span class="cov8" title="1">if _, ok = v.(time.Duration); ok </span><span class="cov8" title="1">{
+                // v is already a duration, nothing to do here.
+                return o, nil
+        }</span>
+
         // v should be a string
         <span class="cov8" title="1">var s string
         s, ok = v.(string)
@@ -38242,7 +38288,7 @@ func (r *Registry) Opts() []Opt <span class="cov0" title="0">{
 // each Opt that implements Processor. This facilitates munging of backing
 // values, e.g. for options.Duration, a string "1m30s" is converted to a time.Duration.
 func (r *Registry) Process(o Options) (Options, error) <span class="cov8" title="1">{
-        if o == nil </span><span class="cov0" title="0">{
+        if o == nil </span><span class="cov8" title="1">{
                 return nil, nil //nolint:nilnil
         }</span>
 
@@ -38348,6 +38394,22 @@ type Processor interface {
         // Process processes o. The returned Options may be a new instance,
         // with mutated values.
         Process(o Options) (Options, error)
+}
+
+// DeleteNil deletes any keys with nil values.
+func DeleteNil(o Options) Options <span class="cov8" title="1">{
+        if o == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">o = o.Clone()
+        for k, v := range o </span><span class="cov8" title="1">{
+                if v == nil </span><span class="cov8" title="1">{
+                        delete(o, k)
+                }</span>
+        }
+
+        <span class="cov8" title="1">return o</span>
 }
 </pre>
 		
@@ -46433,11 +46495,14 @@ func mustLoadCollection(ctx context.Context, t testing.TB) *source.Collection <s
                 return []byte(proj.Expand(string(data))), nil
         }</span>
 
-        <span class="cov8" title="1">optsReg := &amp;options.Registry{}
-        cli.RegisterDefaultOpts(optsReg)
+        <span class="cov8" title="1">fs := &amp;yamlstore.Store{
+                Path:            proj.Rel(testsrc.PathSrcsConfig),
+                OptionsRegistry: &amp;options.Registry{},
+                HookLoad:        hookExpand,
+        }
+        cli.RegisterDefaultOpts(fs.OptionsRegistry)
 
-        fs := &amp;yamlstore.Store{Path: proj.Rel(testsrc.PathSrcsConfig), HookLoad: hookExpand}
-        cfg, err := fs.Load(ctx, optsReg)
+        cfg, err := fs.Load(ctx)
         require.NoError(t, err)
         require.NotNil(t, cfg)
         require.NotNil(t, cfg.Collection)
