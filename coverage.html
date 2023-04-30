@@ -377,7 +377,7 @@
 				
 				<option value="file160">github.com/neilotoole/sq/libsq/driver/driver.go (68.5%)</option>
 				
-				<option value="file161">github.com/neilotoole/sq/libsq/driver/record.go (36.0%)</option>
+				<option value="file161">github.com/neilotoole/sq/libsq/driver/record.go (36.5%)</option>
 				
 				<option value="file162">github.com/neilotoole/sq/libsq/driver/registry.go (79.4%)</option>
 				
@@ -5406,7 +5406,7 @@ import (
 // all returned values will be nil.
 func defaultLogging(ctx context.Context) (log *slog.Logger, h slog.Handler, closer func() error, err error) <span class="cov0" title="0">{
         logFilePath, ok := os.LookupEnv(config.EnvarLogPath)
-        if !ok || logFilePath == "" || strings.TrimSpace(logFilePath) == "" </span><span class="cov0" title="0">{
+        if !ok || strings.TrimSpace(logFilePath) == "" </span><span class="cov0" title="0">{
                 lg.From(ctx).Debug("Logging: not enabled via envar", lga.Key, config.EnvarLogPath)
                 return lg.Discard(), nil, nil, nil
         }</span>
@@ -40455,7 +40455,7 @@ type StmtExecer struct {
 }
 
 // DestMeta returns the RecordMeta for the destination table columns.
-func (x *StmtExecer) DestMeta() sqlz.RecordMeta <span class="cov0" title="0">{
+func (x *StmtExecer) DestMeta() sqlz.RecordMeta <span class="cov8" title="1">{
         return x.destMeta
 }</span>
 
