@@ -109,7 +109,7 @@
 				
 				<option value="file26">github.com/neilotoole/sq/cli/config/yamlstore/ext.go (21.4%)</option>
 				
-				<option value="file27">github.com/neilotoole/sq/cli/config/yamlstore/upgrade.go (62.0%)</option>
+				<option value="file27">github.com/neilotoole/sq/cli/config/yamlstore/upgrade.go (72.2%)</option>
 				
 				<option value="file28">github.com/neilotoole/sq/cli/config/yamlstore/upgrades/v0.34.0/upgrade.go (85.0%)</option>
 				
@@ -121,7 +121,7 @@
 				
 				<option value="file32">github.com/neilotoole/sq/cli/ioutilz.go (33.3%)</option>
 				
-				<option value="file33">github.com/neilotoole/sq/cli/logging.go (20.0%)</option>
+				<option value="file33">github.com/neilotoole/sq/cli/logging.go (16.2%)</option>
 				
 				<option value="file34">github.com/neilotoole/sq/cli/options.go (86.8%)</option>
 				
@@ -205,11 +205,11 @@
 				
 				<option value="file74">github.com/neilotoole/sq/cli/output/yamlw/yamlw.go (0.0%)</option>
 				
-				<option value="file75">github.com/neilotoole/sq/cli/runcontext.go (61.2%)</option>
+				<option value="file75">github.com/neilotoole/sq/cli/runcontext.go (60.6%)</option>
 				
 				<option value="file76">github.com/neilotoole/sq/cli/source.go (69.6%)</option>
 				
-				<option value="file77">github.com/neilotoole/sq/cli/writers.go (63.3%)</option>
+				<option value="file77">github.com/neilotoole/sq/cli/writers.go (62.7%)</option>
 				
 				<option value="file78">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
 				
@@ -337,7 +337,7 @@
 				
 				<option value="file140">github.com/neilotoole/sq/libsq/core/errz/errors.go (50.9%)</option>
 				
-				<option value="file141">github.com/neilotoole/sq/libsq/core/errz/errz.go (85.7%)</option>
+				<option value="file141">github.com/neilotoole/sq/libsq/core/errz/errz.go (81.8%)</option>
 				
 				<option value="file142">github.com/neilotoole/sq/libsq/core/errz/stack.go (33.9%)</option>
 				
@@ -353,9 +353,9 @@
 				
 				<option value="file148">github.com/neilotoole/sq/libsq/core/lg/slogbuf/slogbuf.go (89.5%)</option>
 				
-				<option value="file149">github.com/neilotoole/sq/libsq/core/options/opt.go (69.4%)</option>
+				<option value="file149">github.com/neilotoole/sq/libsq/core/options/opt.go (70.6%)</option>
 				
-				<option value="file150">github.com/neilotoole/sq/libsq/core/options/options.go (81.4%)</option>
+				<option value="file150">github.com/neilotoole/sq/libsq/core/options/options.go (82.5%)</option>
 				
 				<option value="file151">github.com/neilotoole/sq/libsq/core/retry/retry.go (9.1%)</option>
 				
@@ -375,7 +375,7 @@
 				
 				<option value="file159">github.com/neilotoole/sq/libsq/driver/dialect/dialect.go (80.0%)</option>
 				
-				<option value="file160">github.com/neilotoole/sq/libsq/driver/driver.go (68.4%)</option>
+				<option value="file160">github.com/neilotoole/sq/libsq/driver/driver.go (68.5%)</option>
 				
 				<option value="file161">github.com/neilotoole/sq/libsq/driver/record.go (36.0%)</option>
 				
@@ -2153,6 +2153,7 @@ func lastHandlePart(h string) string <span class="cov8" title="1">{
 import (
         "context"
         "errors"
+        "fmt"
         "time"
 
         "github.com/neilotoole/sq/libsq/core/options"
@@ -2266,7 +2267,7 @@ func execPing(cmd *cobra.Command, args []string) error <span class="cov8" title=
         }</span>
         <span class="cov8" title="1">timeout := OptPingTimeout.Get(cmdOpts)
 
-        logFrom(cmd).Debug("Using ping timeout", lga.Val, timeout)
+        logFrom(cmd).Debug("Using ping timeout", lga.Val, fmt.Sprintf("%v", timeout))
 
         err = pingSources(cmd.Context(), rc.driverReg, srcs, rc.writers.pingw, timeout)
         if errors.Is(err, context.Canceled) </span><span class="cov0" title="0">{
@@ -4767,59 +4768,46 @@ func LoadVersionFromFile(path string) (string, error) <span class="cov8" title="
                 return "", errz.Wrap(err, "failed to unmarshal config YAML")
         }</span>
 
-        <span class="cov8" title="1">if v, ok := m["version"]; ok </span><span class="cov8" title="1">{
-                // Legacy "version" field.
-                s, ok := v.(string)
-                if !ok </span><span class="cov0" title="0">{
-                        return "", errz.Errorf("invalid value for 'version' field: %s", v)
-                }</span>
+        // These are all the historical names for the version field
+        // in the config YAML.
+        <span class="cov8" title="1">candidates := []string{"version", "config_version", "config.version"}
 
-                <span class="cov8" title="1">s = strings.TrimSpace(s)
-                if s == "" </span><span class="cov0" title="0">{
-                        // We could return an error here, but it's probably slightly
-                        // better to carry on in the absence of the version.
-                        return MinConfigVersion, nil
-                }</span>
+        for _, field := range candidates </span><span class="cov8" title="1">{
+                if v, ok := m[field]; ok </span><span class="cov8" title="1">{
+                        // Legacy "version" field.
+                        s, ok := v.(string)
+                        if !ok </span><span class="cov0" title="0">{
+                                return "", errz.Errorf("invalid value for {%s} field: %s", field, v)
+                        }</span>
 
-                <span class="cov8" title="1">if !semver.IsValid(s) </span><span class="cov0" title="0">{
-                        return "", errz.Errorf("invalid semver value for 'version' field: %s", s)
-                }</span>
+                        <span class="cov8" title="1">s = strings.TrimSpace(s)
+                        if s == "" </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
 
-                <span class="cov8" title="1">return s, nil</span>
+                        <span class="cov8" title="1">if !semver.IsValid(s) </span><span class="cov0" title="0">{
+                                return "", errz.Errorf("invalid semver value for {%s} field: %s", field, s)
+                        }</span>
+
+                        <span class="cov8" title="1">return s, nil</span>
+                }
         }
 
-        <span class="cov0" title="0">if v, ok := m["config_version"]; ok </span><span class="cov0" title="0">{
-                s, ok := v.(string)
-                if !ok </span><span class="cov0" title="0">{
-                        return "", errz.Errorf("invalid value for 'config_version' field: %s", v)
-                }</span>
-
-                <span class="cov0" title="0">s = strings.TrimSpace(s)
-                if s == "" </span><span class="cov0" title="0">{
-                        // We could return an error here, but it's probably slightly
-                        // better to carry on in the absence of the version.
-                        return MinConfigVersion, nil
-                }</span>
-
-                <span class="cov0" title="0">if !semver.IsValid(s) </span><span class="cov0" title="0">{
-                        return "", errz.Errorf("invalid semver value for 'config_version' field: %s", s)
-                }</span>
-
-                <span class="cov0" title="0">return s, nil</span>
-        }
-
-        <span class="cov0" title="0">return MinConfigVersion, nil</span>
+        <span class="cov0" title="0">return "", errz.Errorf("config file does not have a version field: %v", path)</span>
 }
 
 // checkNeedsUpgrade checks on the config version, returning needsUpgrade
 // if applicable. The returned foundVers is a valid semver.
-func checkNeedsUpgrade(path string) (needsUpgrade bool, foundVers string, err error) <span class="cov8" title="1">{
+func checkNeedsUpgrade(ctx context.Context, path string) (needsUpgrade bool, foundVers string, err error) <span class="cov8" title="1">{
         foundVers, err = LoadVersionFromFile(path)
         if err != nil </span><span class="cov0" title="0">{
                 return false, "", err
         }</span>
 
-        <span class="cov8" title="1">if semver.Compare(foundVers, MinConfigVersion) &lt; 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">lg.From(ctx).Debug("Found config version in file",
+                lga.Version, foundVers, lga.Path, path)
+
+        if semver.Compare(foundVers, MinConfigVersion) &lt; 0 </span><span class="cov0" title="0">{
                 return false, foundVers, errz.Errorf("version %q is less than minimum value %q",
                         foundVers, MinConfigVersion)
         }</span>
@@ -5040,7 +5028,7 @@ func (fs *Store) Load(ctx context.Context, optsReg *options.Registry) (*config.C
         log.Debug("Loading config from file", lga.Path, fs.Path)
 
         if fs.UpgradeRegistry != nil </span><span class="cov8" title="1">{
-                mightNeedUpgrade, foundVers, err := checkNeedsUpgrade(fs.Path)
+                mightNeedUpgrade, foundVers, err := checkNeedsUpgrade(ctx, fs.Path)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, errz.Wrapf(err, "config: %s", fs.Path)
                 }</span>
@@ -5398,6 +5386,7 @@ func isColorTerminal(w io.Writer) bool <span class="cov8" title="1">{
 
 import (
         "context"
+        "io"
         "os"
         "path/filepath"
         "strings"
@@ -5422,7 +5411,7 @@ func defaultLogging(ctx context.Context) (log *slog.Logger, h slog.Handler, clos
                 return lg.Discard(), nil, nil, nil
         }</span>
 
-        <span class="cov0" title="0">lg.From(ctx).Debug("Logging: enabled via envar", lga.Key, config.EnvarLogPath)
+        <span class="cov0" title="0">lg.From(ctx).Debug("Logging: enabled via envar", lga.Key, config.EnvarLogPath, lga.Val, logFilePath)
 
         // Let's try to create the dir holding the logfile... if it already exists,
         // then os.MkdirAll will just no-op
@@ -5438,31 +5427,44 @@ func defaultLogging(ctx context.Context) (log *slog.Logger, h slog.Handler, clos
         }</span>
         <span class="cov0" title="0">closer = logFile.Close
 
-        h = slog.HandlerOptions{
-                AddSource:   true,
-                Level:       slog.LevelDebug,
-                ReplaceAttr: logSourceReplace,
-        }.NewJSONHandler(logFile)
-
+        h = newJSONHandler(logFile)
         return slog.New(h), h, closer, nil</span>
 }
 
 func stderrLogger() (*slog.Logger, slog.Handler) <span class="cov0" title="0">{
-        h := slog.HandlerOptions{
-                AddSource:   true,
-                Level:       slog.LevelDebug,
-                ReplaceAttr: logSourceReplace,
-        }.NewJSONHandler(os.Stderr)
+        h := newJSONHandler(os.Stderr)
         return slog.New(h), h
 }</span>
 
-// logSourceReplace overrides the default slog.SourceKey attr
+func newJSONHandler(w io.Writer) slog.Handler <span class="cov0" title="0">{
+        return slog.HandlerOptions{
+                AddSource:   true,
+                Level:       slog.LevelDebug,
+                ReplaceAttr: slogReplaceAttrs,
+        }.NewJSONHandler(w)
+}</span>
+
+func slogReplaceAttrs(groups []string, a slog.Attr) slog.Attr <span class="cov0" title="0">{
+        a = slogReplaceSource(groups, a)
+        a = slogReplaceDuration(groups, a)
+        return a
+}</span>
+
+// slogReplaceSource overrides the default slog.SourceKey attr
 // to print "pkg/file.go" instead.
-func logSourceReplace(_ []string, a slog.Attr) slog.Attr <span class="cov0" title="0">{
+func slogReplaceSource(_ []string, a slog.Attr) slog.Attr <span class="cov0" title="0">{
         // We want source to be "pkg/file.go".
         if a.Key == slog.SourceKey </span><span class="cov0" title="0">{
                 fp := a.Value.String()
                 a.Value = slog.StringValue(filepath.Join(filepath.Base(filepath.Dir(fp)), filepath.Base(fp)))
+        }</span>
+        <span class="cov0" title="0">return a</span>
+}
+
+// slogReplaceDuration prints the friendly version of duration.
+func slogReplaceDuration(_ []string, a slog.Attr) slog.Attr <span class="cov0" title="0">{
+        if a.Value.Kind() == slog.KindDuration </span><span class="cov0" title="0">{
+                a.Value = slog.StringValue(a.Value.Duration().String())
         }</span>
         <span class="cov0" title="0">return a</span>
 }
@@ -15221,8 +15223,10 @@ func newDefaultRunContext(ctx context.Context,
                 v0_34_0.Version: v0_34_0.Upgrade,
         }
 
+        ctx = lg.NewContext(ctx, log)
+
         var configErr error
-        rc.Config, rc.ConfigStore, configErr = yamlstore.Load(lg.NewContext(ctx, log),
+        rc.Config, rc.ConfigStore, configErr = yamlstore.Load(ctx,
                 args, rc.OptionsRegistry, upgrades)
 
         log, logHandler, logCloser, logErr := defaultLogging(ctx)
@@ -15834,7 +15838,7 @@ func getFormat(cmd *cobra.Command, defaults options.Options) format.Format <span
 
 var _ options.Opt = FormatOpt{}
 
-// NewFormatOpt returns an options.FormatOpt instance.
+// NewFormatOpt returns a new FormatOpt instance.
 func NewFormatOpt(key string, defaultVal format.Format, comment string, tags ...string) FormatOpt <span class="cov8" title="1">{
         return FormatOpt{key: key, defaultVal: defaultVal, comment: comment, tags: tags}
 }</span>
@@ -15848,41 +15852,41 @@ type FormatOpt struct {
 }
 
 // Tags implements options.Opt.
-func (o FormatOpt) Tags() []string <span class="cov0" title="0">{
-        return o.tags
+func (op FormatOpt) Tags() []string <span class="cov0" title="0">{
+        return op.tags
 }</span>
 
 // Key implements options.Opt.
-func (o FormatOpt) Key() string <span class="cov8" title="1">{
-        return o.key
+func (op FormatOpt) Key() string <span class="cov8" title="1">{
+        return op.key
 }</span>
 
 // String implements options.Opt.
-func (o FormatOpt) String() string <span class="cov0" title="0">{
-        return o.key
+func (op FormatOpt) String() string <span class="cov0" title="0">{
+        return op.key
 }</span>
 
 // IsSet implements options.Opt.
-func (o FormatOpt) IsSet(opts options.Options) bool <span class="cov0" title="0">{
-        if opts == nil </span><span class="cov0" title="0">{
+func (op FormatOpt) IsSet(o options.Options) bool <span class="cov0" title="0">{
+        if o == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
 
-        <span class="cov0" title="0">return opts.IsSet(o)</span>
+        <span class="cov0" title="0">return o.IsSet(op)</span>
 }
 
 // Process implements options.Processor. It converts matching
-// string values in opts into format.Format. If no match found,
+// string values in o into format.Format. If no match found,
 // the input arg is returned unchanged. Otherwise, a clone is
 // returned.
-func (o FormatOpt) Process(opts options.Options) (options.Options, error) <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov0" title="0">{
+func (op FormatOpt) Process(o options.Options) (options.Options, error) <span class="cov8" title="1">{
+        if o == nil </span><span class="cov0" title="0">{
                 return nil, nil
         }</span>
 
-        <span class="cov8" title="1">v, ok := opts[o.key]
+        <span class="cov8" title="1">v, ok := o[op.key]
         if !ok || v == nil </span><span class="cov8" title="1">{
-                return opts, nil
+                return o, nil
         }</span>
 
         // v should be a string
@@ -15890,35 +15894,40 @@ func (o FormatOpt) Process(opts options.Options) (options.Options, error) <span 
         s, ok = v.(string)
         if !ok </span><span class="cov0" title="0">{
                 return nil, errz.Errorf("option {%s} should be {%T} but got {%T}: %v",
-                        o.key, s, v, v)
+                        op.key, s, v, v)
         }</span>
 
         <span class="cov8" title="1">var f format.Format
         if err := f.UnmarshalText([]byte(s)); err != nil </span><span class="cov8" title="1">{
-                return nil, errz.Wrapf(err, "option {%s} should is not a valid {%T}: %v", o.key, f, s)
+                return nil, errz.Wrapf(err, "option {%s} should is not a valid {%T}: %v", op.key, f, s)
         }</span>
 
-        <span class="cov8" title="1">opts = opts.Clone()
-        opts[o.key] = f
-        return opts, nil</span>
+        <span class="cov8" title="1">o = o.Clone()
+        o[op.key] = f
+        return o, nil</span>
 }
 
-// Get returns o's value in opts. If opts is nil, or no value
-// is set, o's default value is returned.
-func (o FormatOpt) Get(opts options.Options) format.Format <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov0" title="0">{
-                return o.defaultVal
+// GetAny implements options.Opt.
+func (op FormatOpt) GetAny(o options.Options) any <span class="cov0" title="0">{
+        return op.Get(o)
+}</span>
+
+// Get returns op's value in o. If o is nil, or no value
+// is set, op's default value is returned.
+func (op FormatOpt) Get(o options.Options) format.Format <span class="cov8" title="1">{
+        if o == nil </span><span class="cov0" title="0">{
+                return op.defaultVal
         }</span>
 
-        <span class="cov8" title="1">v, ok := opts[o.key]
+        <span class="cov8" title="1">v, ok := o[op.key]
         if !ok </span><span class="cov8" title="1">{
-                return o.defaultVal
+                return op.defaultVal
         }</span>
 
         <span class="cov8" title="1">var f format.Format
         f, ok = v.(format.Format)
         if !ok </span><span class="cov0" title="0">{
-                return o.defaultVal
+                return op.defaultVal
         }</span>
 
         <span class="cov8" title="1">return f</span>
@@ -19147,6 +19156,11 @@ func getDBVarsMeta(ctx context.Context, db sqlz.DB) ([]source.DBVar, error) <spa
 }
 
 // getAllTblMetas returns TableMetadata for each table/view in db.
+//
+// NOTE: getAllTblMetas has the potential to become deadlocked. It spawns
+// a number of goroutines, which can bump up against the max conn limit.
+// This function should be revisited to see if there's a better way
+// to implement it.
 func getAllTblMetas(ctx context.Context, db sqlz.DB) ([]*source.TableMetadata, error) <span class="cov0" title="0">{
         log := lg.From(ctx)
 
@@ -36243,6 +36257,8 @@ func Cause(err error) error <span class="cov8" title="1">{
 package errz
 
 import (
+        "context"
+        "errors"
         "fmt"
         "path/filepath"
 
@@ -36310,6 +36326,11 @@ func logValue(err error) slog.Value <span class="cov8" title="1">{
 
         <span class="cov0" title="0">return slog.GroupValue(msgAttr, causeAttr, typeAttr)</span>
 }
+
+// IsErrContextDeadlineExceeded returns true if err is context.DeadlineExceeded.
+func IsErrContextDeadlineExceeded(err error) bool <span class="cov0" title="0">{
+        return errors.Is(err, context.DeadlineExceeded)
+}</span>
 </pre>
 		
 		<pre class="file" id="file142" style="display: none">package errz
@@ -37458,9 +37479,11 @@ import (
 
 // Opt is an option type. Concrete impls exist for various types,
 // such as options.Int or options.Duration. Each concrete type must implement
-// a "Get(o Options) T" method that returns the appropriate type T. It
-// should also provide a NewT(...) T constructor. The caller typically
-// registers the new Opt in a options.Registry via Registry.Add.
+// a "Get(o Options) T" method that returns the appropriate type T. The
+// value returned by that Get method will be the same as that returned
+// by the generic Opt.GetAny method. The impl should also provide a NewT(...) T
+// constructor. The caller typically registers the new Opt in a options.Registry
+// via Registry.Add.
 //
 // An impl can (optionally) implement options.Processor if it needs
 // to munge the underlying value. For example, options.Duration converts a
@@ -37472,8 +37495,12 @@ type Opt interface {
         // String returns a log/debug friendly representation.
         String() string
 
-        // IsSet returns true if this Opt is set in opts.
-        IsSet(opts Options) bool
+        // IsSet returns true if this Opt is set in o.
+        IsSet(o Options) bool
+
+        // GetAny returns the value of this Opt in o. Generally, prefer
+        // use of the concrete strongly-typed Get method.
+        GetAny(o Options) any
 
         // Tags returns any tags on this Opt instance. For example, an Opt might
         // have tags [source, csv].
@@ -37487,27 +37514,33 @@ type baseOpt struct {
 }
 
 // Key implements options.Opt.
-func (o baseOpt) Key() string <span class="cov8" title="1">{
-        return o.key
+func (op baseOpt) Key() string <span class="cov8" title="1">{
+        return op.key
 }</span>
 
 // IsSet implements options.Opt.
-func (o baseOpt) IsSet(opts Options) bool <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov8" title="1">{
+func (op baseOpt) IsSet(o Options) bool <span class="cov8" title="1">{
+        if o == nil </span><span class="cov8" title="1">{
                 return false
         }</span>
 
-        <span class="cov8" title="1">return opts.IsSet(o)</span>
+        <span class="cov8" title="1">return o.IsSet(op)</span>
+}
+
+// GetAny is required by options.Opt. It needs to be implemented
+// by the concrete type.
+func (op baseOpt) GetAny(_ Options) any <span class="cov0" title="0">{
+        panic("not implemented")</span>
 }
 
 // String implements options.Opt.
-func (o baseOpt) String() string <span class="cov0" title="0">{
-        return o.key
+func (op baseOpt) String() string <span class="cov0" title="0">{
+        return op.key
 }</span>
 
 // Tags implements options.Opt.
-func (o baseOpt) Tags() []string <span class="cov0" title="0">{
-        return o.tags
+func (op baseOpt) Tags() []string <span class="cov0" title="0">{
+        return op.tags
 }</span>
 
 var _ Opt = String{}
@@ -37526,22 +37559,27 @@ type String struct {
         defaultVal string
 }
 
-// Get returns o's value in opts. If opts is nil, or no value
-// is set, o's default value is returned.
-func (o String) Get(opts Options) string <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov0" title="0">{
-                return o.defaultVal
+// GetAny implements options.Opt.
+func (op String) GetAny(o Options) any <span class="cov8" title="1">{
+        return op.Get(o)
+}</span>
+
+// Get returns op's value in o. If o is nil, or no value
+// is set, op's default value is returned.
+func (op String) Get(o Options) string <span class="cov8" title="1">{
+        if o == nil </span><span class="cov0" title="0">{
+                return op.defaultVal
         }</span>
 
-        <span class="cov8" title="1">v, ok := opts[o.key]
+        <span class="cov8" title="1">v, ok := o[op.key]
         if !ok </span><span class="cov8" title="1">{
-                return o.defaultVal
+                return op.defaultVal
         }</span>
 
         <span class="cov0" title="0">var s string
         s, ok = v.(string)
         if !ok </span><span class="cov0" title="0">{
-                return o.defaultVal
+                return op.defaultVal
         }</span>
 
         <span class="cov0" title="0">return s</span>
@@ -37563,16 +37601,21 @@ type Int struct {
         defaultVal int
 }
 
-// Get returns o's value in opts. If opts is nil, or no value
-// is set, o's default value is returned.
-func (o Int) Get(opts Options) int <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov0" title="0">{
-                return o.defaultVal
+// GetAny implements options.Opt.
+func (op Int) GetAny(o Options) any <span class="cov8" title="1">{
+        return op.Get(o)
+}</span>
+
+// Get returns op's value in o. If o is nil, or no value
+// is set, op's default value is returned.
+func (op Int) Get(o Options) int <span class="cov8" title="1">{
+        if o == nil </span><span class="cov8" title="1">{
+                return op.defaultVal
         }</span>
 
-        <span class="cov8" title="1">v, ok := opts[o.key]
+        <span class="cov8" title="1">v, ok := o[op.key]
         if !ok || v == nil </span><span class="cov8" title="1">{
-                return o.defaultVal
+                return op.defaultVal
         }</span>
 
         <span class="cov8" title="1">switch i := v.(type) </span>{
@@ -37585,30 +37628,30 @@ func (o Int) Get(opts Options) int <span class="cov8" title="1">{
         case uint:<span class="cov0" title="0">
                 return int(i)</span>
         default:<span class="cov0" title="0">
-                return o.defaultVal</span>
+                return op.defaultVal</span>
         }
 }
 
 // Process implements options.Processor. It converts matching
-// values in opts into bool. If no match found,
+// values in o into bool. If no match found,
 // the input arg is returned unchanged. Otherwise, a clone is
 // returned.
-func (o Int) Process(opts Options) (Options, error) <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov0" title="0">{
+func (op Int) Process(o Options) (Options, error) <span class="cov8" title="1">{
+        if o == nil </span><span class="cov0" title="0">{
                 return nil, nil //nolint:nilnil
         }</span>
 
-        <span class="cov8" title="1">v, ok := opts[o.key]
+        <span class="cov8" title="1">v, ok := o[op.key]
         if !ok || v == nil </span><span class="cov8" title="1">{
-                return opts, nil
+                return o, nil
         }</span>
 
         <span class="cov8" title="1">if _, ok = v.(int); ok </span><span class="cov8" title="1">{
                 // Happy path
-                return opts, nil
+                return o, nil
         }</span>
 
-        <span class="cov8" title="1">opts = opts.Clone()
+        <span class="cov8" title="1">o = o.Clone()
 
         var i int
         switch v := v.(type) </span>{
@@ -37637,13 +37680,13 @@ func (o Int) Process(opts Options) (Options, error) <span class="cov8" title="1"
         case string:<span class="cov8" title="1">
                 if v == "" </span><span class="cov0" title="0">{
                         // Empty string is effectively nil
-                        delete(opts, o.key)
-                        return opts, nil
+                        delete(o, op.key)
+                        return o, nil
                 }</span>
 
                 <span class="cov8" title="1">var err error
                 if i, err = strconv.Atoi(v); err != nil </span><span class="cov8" title="1">{
-                        return nil, errz.Wrapf(err, "invalid int value for {%s}: %v", o.key, v)
+                        return nil, errz.Wrapf(err, "invalid int value for {%s}: %v", op.key, v)
                 }</span>
         default:<span class="cov0" title="0">
                 // This shouldn't happen, but it's a last-ditch effort.
@@ -37651,12 +37694,12 @@ func (o Int) Process(opts Options) (Options, error) <span class="cov8" title="1"
                 s := fmt.Sprintf("%v", v)
                 var err error
                 if i, err = strconv.Atoi(s); err != nil </span><span class="cov0" title="0">{
-                        return nil, errz.Wrapf(err, "invalid int value for {%s}: %v", o.key, v)
+                        return nil, errz.Wrapf(err, "invalid int value for {%s}: %v", op.key, v)
                 }</span>
         }
 
-        <span class="cov8" title="1">opts[o.key] = i
-        return opts, nil</span>
+        <span class="cov8" title="1">o[op.key] = i
+        return o, nil</span>
 }
 
 var _ Opt = Bool{}
@@ -37675,62 +37718,67 @@ type Bool struct {
         defaultVal bool
 }
 
-// Get returns o's value in opts. If opts is nil, or no value
-// is set, o's default value is returned.
-func (o Bool) Get(opts Options) bool <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov8" title="1">{
-                return o.defaultVal
+// GetAny implements options.Opt.
+func (op Bool) GetAny(opts Options) any <span class="cov0" title="0">{
+        return op.Get(opts)
+}</span>
+
+// Get returns op's value in o. If o is nil, or no value
+// is set, op's default value is returned.
+func (op Bool) Get(o Options) bool <span class="cov8" title="1">{
+        if o == nil </span><span class="cov8" title="1">{
+                return op.defaultVal
         }</span>
 
-        <span class="cov8" title="1">v, ok := opts[o.key]
+        <span class="cov8" title="1">v, ok := o[op.key]
         if !ok || v == nil </span><span class="cov8" title="1">{
-                return o.defaultVal
+                return op.defaultVal
         }</span>
 
         <span class="cov8" title="1">var b bool
         b, ok = v.(bool)
         if !ok </span><span class="cov0" title="0">{
-                return o.defaultVal
+                return op.defaultVal
         }</span>
 
         <span class="cov8" title="1">return b</span>
 }
 
 // Process implements options.Processor. It converts matching
-// string values in opts into bool. If no match found,
+// string values in o into bool. If no match found,
 // the input arg is returned unchanged. Otherwise, a clone is
 // returned.
-func (o Bool) Process(opts Options) (Options, error) <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov0" title="0">{
+func (op Bool) Process(o Options) (Options, error) <span class="cov8" title="1">{
+        if o == nil </span><span class="cov0" title="0">{
                 return nil, nil //nolint:nilnil
         }</span>
 
-        <span class="cov8" title="1">v, ok := opts[o.key]
+        <span class="cov8" title="1">v, ok := o[op.key]
         if !ok || v == nil </span><span class="cov8" title="1">{
-                return opts, nil
+                return o, nil
         }</span>
 
         <span class="cov8" title="1">if _, ok = v.(bool); ok </span><span class="cov8" title="1">{
                 // Happy path
-                return opts, nil
+                return o, nil
         }</span>
 
-        <span class="cov8" title="1">opts = opts.Clone()
+        <span class="cov8" title="1">o = o.Clone()
 
         switch v := v.(type) </span>{
         case string:<span class="cov8" title="1">
                 if v == "" </span><span class="cov0" title="0">{
                         // Empty string is effectively nil
-                        delete(opts, o.key)
-                        return opts, nil
+                        delete(o, op.key)
+                        return o, nil
                 }</span>
 
                 // It could be a string like "true"
                 <span class="cov8" title="1">b, err := stringz.ParseBool(v)
                 if err != nil </span><span class="cov8" title="1">{
-                        return nil, errz.Wrapf(err, "invalid bool value for {%s}: %v", o.key, v)
+                        return nil, errz.Wrapf(err, "invalid bool value for {%s}: %v", op.key, v)
                 }</span>
-                <span class="cov8" title="1">opts[o.key] = b</span>
+                <span class="cov8" title="1">o[op.key] = b</span>
         default:<span class="cov8" title="1">
                 // Well, we don't know what this is... maybe a number like "1"?
                 // Last-ditch effort. Print the value to a string, and check
@@ -37738,12 +37786,12 @@ func (o Bool) Process(opts Options) (Options, error) <span class="cov8" title="1
                 s := fmt.Sprintf("%v", v)
                 b, err := stringz.ParseBool(s)
                 if err != nil </span><span class="cov0" title="0">{
-                        return nil, errz.Wrapf(err, "invalid bool value for {%s}: %v", o.key, v)
+                        return nil, errz.Wrapf(err, "invalid bool value for {%s}: %v", op.key, v)
                 }</span>
-                <span class="cov8" title="1">opts[o.key] = b</span>
+                <span class="cov8" title="1">o[op.key] = b</span>
         }
 
-        <span class="cov8" title="1">return opts, nil</span>
+        <span class="cov8" title="1">return o, nil</span>
 }
 
 var _ Opt = Duration{}
@@ -37763,17 +37811,17 @@ type Duration struct {
 }
 
 // Process implements options.Processor. It converts matching
-// string values in opts into time.Duration. If no match found,
+// string values in o into time.Duration. If no match found,
 // the input arg is returned unchanged. Otherwise, a clone is
 // returned.
-func (o Duration) Process(opts Options) (Options, error) <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov0" title="0">{
+func (op Duration) Process(o Options) (Options, error) <span class="cov8" title="1">{
+        if o == nil </span><span class="cov0" title="0">{
                 return nil, nil //nolint:nilnil
         }</span>
 
-        <span class="cov8" title="1">v, ok := opts[o.key]
+        <span class="cov8" title="1">v, ok := o[op.key]
         if !ok || v == nil </span><span class="cov8" title="1">{
-                return opts, nil
+                return o, nil
         }</span>
 
         // v should be a string
@@ -37781,35 +37829,40 @@ func (o Duration) Process(opts Options) (Options, error) <span class="cov8" titl
         s, ok = v.(string)
         if !ok </span><span class="cov0" title="0">{
                 return nil, errz.Errorf("option {%s} should be {%T} but got {%T}: %v",
-                        o.key, s, v, v)
+                        op.key, s, v, v)
         }</span>
 
         <span class="cov8" title="1">d, err := time.ParseDuration(s)
         if err != nil </span><span class="cov8" title="1">{
-                return nil, errz.Wrapf(err, "options {%s} is not a valid duration", o.key)
+                return nil, errz.Wrapf(err, "options {%s} is not a valid duration", op.key)
         }</span>
 
-        <span class="cov8" title="1">opts = opts.Clone()
-        opts[o.key] = d
-        return opts, nil</span>
+        <span class="cov8" title="1">o = o.Clone()
+        o[op.key] = d
+        return o, nil</span>
 }
 
-// Get returns o's value in opts. If opts is nil, or no value
-// is set, o's default value is returned.
-func (o Duration) Get(opts Options) time.Duration <span class="cov8" title="1">{
-        if opts == nil </span><span class="cov0" title="0">{
-                return o.defaultVal
+// GetAny implements options.Opt.
+func (op Duration) GetAny(o Options) any <span class="cov8" title="1">{
+        return op.Get(o)
+}</span>
+
+// Get returns op's value in o. If o is nil, or no value
+// is set, op's default value is returned.
+func (op Duration) Get(o Options) time.Duration <span class="cov8" title="1">{
+        if o == nil </span><span class="cov8" title="1">{
+                return op.defaultVal
         }</span>
 
-        <span class="cov8" title="1">v, ok := opts[o.key]
+        <span class="cov8" title="1">v, ok := o[op.key]
         if !ok </span><span class="cov8" title="1">{
-                return o.defaultVal
+                return op.defaultVal
         }</span>
 
         <span class="cov8" title="1">var d time.Duration
         d, ok = v.(time.Duration)
         if !ok </span><span class="cov0" title="0">{
-                return o.defaultVal
+                return op.defaultVal
         }</span>
 
         <span class="cov8" title="1">return d</span>
@@ -37833,6 +37886,7 @@ package options
 import (
         "fmt"
         "sync"
+        "time"
 
         "golang.org/x/exp/slog"
 
@@ -37927,8 +37981,8 @@ func (r *Registry) Opts() []Opt <span class="cov8" title="1">{
 // registered Opts, and invokes Process for each Opt that implements Processor.
 // This facilitates munging of underlying values, e.g. for options.Duration, a
 // string "1m30s" is converted to a time.Duration.
-func (r *Registry) Process(options Options) (Options, error) <span class="cov8" title="1">{
-        return process(options, r.Opts())
+func (r *Registry) Process(o Options) (Options, error) <span class="cov8" title="1">{
+        return process(o, r.Opts())
 }</span>
 
 func process(options Options, opts []Opt) (Options, error) <span class="cov8" title="1">{
@@ -37993,8 +38047,20 @@ func (o Options) LogValue() slog.Value <span class="cov8" title="1">{
 
         <span class="cov8" title="1">attrs := make([]slog.Attr, 0, len(o))
         for k, v := range o </span><span class="cov8" title="1">{
-                attrs = append(attrs, slog.Any(k, v))
-        }</span>
+                switch v := v.(type) </span>{
+                case int:<span class="cov8" title="1">
+                        attrs = append(attrs, slog.Int(k, v))</span>
+                case string:<span class="cov8" title="1">
+                        attrs = append(attrs, slog.String(k, v))</span>
+                case bool:<span class="cov8" title="1">
+                        attrs = append(attrs, slog.Bool(k, v))</span>
+                case time.Duration:<span class="cov8" title="1">
+                        attrs = append(attrs, slog.Duration(k, v))</span>
+                default:<span class="cov0" title="0">
+                        attrs = append(attrs, slog.Any(k, v))</span>
+                }
+        }
+
         <span class="cov8" title="1">return slog.GroupValue(attrs...)</span>
 }
 
@@ -38007,6 +38073,19 @@ func Merge(base Options, overlays ...Options) Options <span class="cov8" title="
                 }</span>
         }
         <span class="cov8" title="1">return o</span>
+}
+
+// Effective returns a new Options containing the effective values
+// of each Opt. That is to say, the returned Options contains either
+// the actual value of each Opt in o, or the default value for that Opt,
+// but it will not contain values for any Opt not in opts.
+func Effective(o Options, opts ...Opt) Options <span class="cov8" title="1">{
+        o2 := Options{}
+        for _, opt := range opts </span><span class="cov8" title="1">{
+                v := opt.GetAny(o)
+                o2[opt.Key()] = v
+        }</span>
+        <span class="cov8" title="1">return o2</span>
 }
 
 // Processor performs processing on o.
@@ -39845,8 +39924,6 @@ import (
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
         "github.com/neilotoole/sq/libsq/core/options"
-        "github.com/samber/lo"
-
         "github.com/neilotoole/sq/libsq/driver/dialect"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
@@ -39868,27 +39945,21 @@ import (
 
 // ConfigureDB configures DB using o. It is no-op if o is nil.
 func ConfigureDB(ctx context.Context, db *sql.DB, o options.Options) <span class="cov8" title="1">{
-        if o == nil </span><span class="cov8" title="1">{
-                return
-        }</span>
+        o2 := options.Effective(o, OptConnMaxOpen, OptConnMaxIdle, OptConnMaxIdleTime, OptConnMaxLifetime)
 
-        <span class="cov8" title="1">o2 := lo.PickBy(o, func(key string, value any) bool </span><span class="cov0" title="0">{
-                return strings.HasPrefix(key, "conn.")
-        }</span>)
+        lg.From(ctx).Debug("Setting config on DB conn", "config", o2)
 
-        <span class="cov8" title="1">lg.From(ctx).Debug("Setting config on DB conn", "config", o2)
-
-        db.SetMaxOpenConns(OptConnMaxOpen.Get(o))
-        db.SetMaxIdleConns(OptConnMaxIdle.Get(o))
-        db.SetConnMaxIdleTime(OptConnMaxIdleTime.Get(o))
-        db.SetConnMaxLifetime(OptConnMaxLifetime.Get(o))</span>
-}
+        db.SetMaxOpenConns(OptConnMaxOpen.Get(o2))
+        db.SetMaxIdleConns(OptConnMaxIdle.Get(o2))
+        db.SetConnMaxIdleTime(OptConnMaxIdleTime.Get(o2))
+        db.SetConnMaxLifetime(OptConnMaxLifetime.Get(o2))
+}</span>
 
 var (
         // OptConnMaxOpen controls sql.DB.SetMaxOpenConn.
         OptConnMaxOpen = options.NewInt(
                 "conn.max-open",
-                3,
+                10,
                 "",
                 "source", "sql",
         )
