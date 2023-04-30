@@ -233,9 +233,9 @@
 				
 				<option value="file88">github.com/neilotoole/sq/drivers/json/json.go (21.1%)</option>
 				
-				<option value="file89">github.com/neilotoole/sq/drivers/mysql/metadata.go (8.0%)</option>
+				<option value="file89">github.com/neilotoole/sq/drivers/mysql/metadata.go (7.9%)</option>
 				
-				<option value="file90">github.com/neilotoole/sq/drivers/mysql/mysql.go (12.4%)</option>
+				<option value="file90">github.com/neilotoole/sq/drivers/mysql/mysql.go (12.2%)</option>
 				
 				<option value="file91">github.com/neilotoole/sq/drivers/mysql/render.go (0.0%)</option>
 				
@@ -19061,7 +19061,7 @@ ORDER BY cols.ordinal_position ASC`
 // Multiple queries are required to build the SourceMetadata, and this
 // impl makes use of errgroup to make concurrent queries. In the initial
 // relatively sequential implementation of this function, the main perf
-// roadblock was getting the row count for each table/view. For accuracy
+// roadblock was getting the row count for each table/view. For accuracy,
 // it is necessary to perform "SELECT COUNT(*) FROM tbl" for each table/view.
 // For other databases (such as sqlite) it was performant to UNION ALL
 // these SELECTs into one (or a few) queries, e.g.:
@@ -19078,26 +19078,37 @@ ORDER BY cols.ordinal_position ASC`
 // each SELECT COUNT(*) query. That said, the testing/benchmarking was
 // far from exhaustive, and this entire thing has a bit of a code smell.
 func getSourceMetadata(ctx context.Context, src *source.Source, db sqlz.DB) (*source.Metadata, error) <span class="cov0" title="0">{
-        md := &amp;source.Metadata{SourceType: Type, DBDriverType: Type, Handle: src.Handle, Location: src.Location}
+        md := &amp;source.Metadata{
+                SourceType:   Type,
+                DBDriverType: Type,
+                Handle:       src.Handle,
+                Location:     src.Location,
+        }
 
         g, gCtx := errgroup.WithContext(ctx)
         g.SetLimit(driver.Tuning.ErrgroupLimit)
 
         g.Go(func() error </span><span class="cov0" title="0">{
-                return setSourceSummaryMeta(gCtx, db, md)
-        }</span>)
+                return doRetry(gCtx, func() error </span><span class="cov0" title="0">{
+                        return setSourceSummaryMeta(gCtx, db, md)
+                }</span>)
+        })
 
         <span class="cov0" title="0">g.Go(func() error </span><span class="cov0" title="0">{
-                var err error
-                md.DBVars, err = getDBVarsMeta(gCtx, db)
-                return err
-        }</span>)
+                return doRetry(gCtx, func() error </span><span class="cov0" title="0">{
+                        var err error
+                        md.DBVars, err = getDBVarsMeta(gCtx, db)
+                        return err
+                }</span>)
+        })
 
         <span class="cov0" title="0">g.Go(func() error </span><span class="cov0" title="0">{
-                var err error
-                md.Tables, err = getAllTblMetas(gCtx, db)
-                return err
-        }</span>)
+                return doRetry(gCtx, func() error </span><span class="cov0" title="0">{
+                        var err error
+                        md.Tables, err = getAllTblMetas(gCtx, db)
+                        return err
+                }</span>)
+        })
 
         <span class="cov0" title="0">err := g.Wait()
         if err != nil </span><span class="cov0" title="0">{
@@ -19418,6 +19429,8 @@ import (
         "errors"
         "fmt"
         "strings"
+
+        "github.com/neilotoole/sq/libsq/core/retry"
 
         "github.com/neilotoole/sq/libsq/driver/dialect"
 
@@ -19858,7 +19871,15 @@ func hasErrCode(err error, code uint16) bool <span class="cov8" title="1">{
         <span class="cov0" title="0">return false</span>
 }
 
-const errNumTableNotExist = uint16(1146)
+// https://dev.mysql.com/doc/mysql-errors/8.0/en/server-error-reference.html
+const (
+        errNumTableNotExist = uint16(1146)
+        errNumConCount      = uint16(1040)
+)
+
+func isErrTooManyConnections(err error) bool <span class="cov0" title="0">{
+        return hasErrCode(err, errNumConCount)
+}</span>
 
 // dsnFromLocation builds the mysql driver DSN from src.Location.
 // If parseTime is true, the param "parseTime=true" is added. This
@@ -19888,6 +19909,11 @@ func dsnFromLocation(src *source.Source, parseTime bool) (string, error) <span c
 
         return driverDSN, nil</span>
 }
+
+// doRetry executes fn with retry on isErrTooManyConnections.
+func doRetry(ctx context.Context, fn func() error) error <span class="cov0" title="0">{
+        return retry.Do(ctx, driver.Tuning.MaxRetryInterval, fn, isErrTooManyConnections)
+}</span>
 </pre>
 		
 		<pre class="file" id="file91" style="display: none">package mysql
@@ -39959,8 +39985,9 @@ var (
         // OptConnMaxOpen controls sql.DB.SetMaxOpenConn.
         OptConnMaxOpen = options.NewInt(
                 "conn.max-open",
-                10,
-                "",
+                0,
+                `Maximum number of open connections to the database.
+A value of zero indicates no limit.`,
                 "source", "sql",
         )
 
