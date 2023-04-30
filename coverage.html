@@ -175,7 +175,7 @@
 				
 				<option value="file59">github.com/neilotoole/sq/cli/output/raww/raww.go (76.2%)</option>
 				
-				<option value="file60">github.com/neilotoole/sq/cli/output/tablew/configw.go (6.1%)</option>
+				<option value="file60">github.com/neilotoole/sq/cli/output/tablew/configw.go (5.1%)</option>
 				
 				<option value="file61">github.com/neilotoole/sq/cli/output/tablew/errorwriter.go (100.0%)</option>
 				
@@ -1294,9 +1294,14 @@ func newConfigGetCmd() *cobra.Command <span class="cov8" title="1">{
         cmd := &amp;cobra.Command{
                 Use:   "get",
                 Short: "Show config",
-                Long:  "Show config.",
+                Long:  "Show config. In table output format, use --verbose to see defaults.",
                 Args:  cobra.ExactArgs(0),
                 RunE:  execConfigGet,
+                Example: `  # Show config
+  $ sq config get
+
+  # Also show defaults
+  $ sq config get -v`,
         }
 
         cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
@@ -12958,6 +12963,8 @@ import (
         "fmt"
         "io"
 
+        "github.com/samber/lo"
+
         "github.com/neilotoole/sq/libsq/core/options"
 
         "github.com/neilotoole/sq/cli/output"
@@ -13000,12 +13007,14 @@ func (w *configWriter) Options(reg *options.Registry, o options.Options) error <
                 w.tbl.pr.ShowHeader = false
         }</span>
 
-        <span class="cov0" title="0">w.doPrintOptions(reg, o)
+        <span class="cov0" title="0">w.doPrintOptions(reg, o, true)
         return nil</span>
 }
 
 // Options implements output.ConfigWriter.
-func (w *configWriter) doPrintOptions(reg *options.Registry, o options.Options) <span class="cov0" title="0">{
+// If printUnset is true and we're in verbose mode, unset options
+// are also printed.
+func (w *configWriter) doPrintOptions(reg *options.Registry, o options.Options, printUnset bool) <span class="cov0" title="0">{
         if o == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -13058,13 +13067,34 @@ func (w *configWriter) doPrintOptions(reg *options.Registry, o options.Options) 
 
                 if verbose </span><span class="cov0" title="0">{
                         defaultVal := pr.Faint.Sprintf("%v", opt.GetAny(nil))
-                        //                        defaultVal := pr.Faint.Sprintf(clr.Sprintf("%v", opt.GetAny(nil)))
-
                         row = append(row, defaultVal)
                 }</span>
 
                 <span class="cov0" title="0">rows = append(rows, row)</span>
         }
+
+        <span class="cov0" title="0">if !printUnset || !verbose </span><span class="cov0" title="0">{
+                w.tbl.appendRowsAndRenderAll(rows)
+                return
+        }</span>
+
+        // Also print the unset opts
+        <span class="cov0" title="0">allKeys := reg.Keys()
+        setKeys := o.Keys()
+        unsetKeys, _ := lo.Difference(allKeys, setKeys)
+
+        // keyColor := pr.
+
+        for _, k := range unsetKeys </span><span class="cov0" title="0">{
+                opt := reg.Get(k)
+                row := []string{
+                        pr.Faint.Sprintf("%v", k),
+                        "", // opt is unset, so it doesn't have a value
+                        pr.Faint.Sprintf("%v", opt.GetAny(nil)),
+                }
+
+                rows = append(rows, row)
+        }</span>
 
         <span class="cov0" title="0">w.tbl.appendRowsAndRenderAll(rows)</span>
 }
