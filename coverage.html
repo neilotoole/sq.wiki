@@ -69,7 +69,7 @@
 				
 				<option value="file6">github.com/neilotoole/sq/cli/cmd_config_get.go (20.6%)</option>
 				
-				<option value="file7">github.com/neilotoole/sq/cli/cmd_config_set.go (21.7%)</option>
+				<option value="file7">github.com/neilotoole/sq/cli/cmd_config_set.go (17.9%)</option>
 				
 				<option value="file8">github.com/neilotoole/sq/cli/cmd_driver.go (71.4%)</option>
 				
@@ -103,7 +103,7 @@
 				
 				<option value="file23">github.com/neilotoole/sq/cli/cmd_version.go (76.9%)</option>
 				
-				<option value="file24">github.com/neilotoole/sq/cli/complete.go (1.5%)</option>
+				<option value="file24">github.com/neilotoole/sq/cli/complete.go (1.4%)</option>
 				
 				<option value="file25">github.com/neilotoole/sq/cli/config/config.go (63.6%)</option>
 				
@@ -127,7 +127,7 @@
 				
 				<option value="file35">github.com/neilotoole/sq/cli/logging.go (16.2%)</option>
 				
-				<option value="file36">github.com/neilotoole/sq/cli/options.go (67.6%)</option>
+				<option value="file36">github.com/neilotoole/sq/cli/options.go (62.1%)</option>
 				
 				<option value="file37">github.com/neilotoole/sq/cli/output/adapter.go (71.7%)</option>
 				
@@ -1556,6 +1556,7 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg"
         "github.com/neilotoole/sq/libsq/core/lg/lga"
         "github.com/neilotoole/sq/libsq/core/options"
+        "github.com/neilotoole/sq/libsq/source"
         "github.com/spf13/cobra"
 )
 
@@ -1566,44 +1567,75 @@ func newConfigSetCmd() *cobra.Command <span class="cov8" title="1">{
                 Args:              cobra.ExactArgs(2),
                 ValidArgsFunction: completeConfigSet,
                 Short:             "Set config value",
-                Long:              `Set config value.`,
+                Long:              `Set config value globally, or for a specific source.`,
                 Example: `  # Set default output format
   $ sq config set format json
 
   # Set default max DB connections
-  $ sq config set conn.max-open 10`,
+  $ sq config set conn.max-open 10
+
+  # Set max DB connections for source @sakila
+  $ sq config set --src @sakila conn.max-open 50`,
         }
 
         cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
+
+        cmd.Flags().String(flag.ConfigSrc, "", flag.ConfigSrcUsage)
+        panicOn(cmd.RegisterFlagCompletionFunc(flag.ConfigSrc, completeHandle(1)))
         return cmd
 }</span>
 
 func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" title="0">{
         rc, ctx := RunContextFrom(cmd.Context()), cmd.Context()
 
+        o := rc.Config.Options
+
         opt := rc.OptionsRegistry.Get(args[0])
         if opt == nil </span><span class="cov0" title="0">{
                 return errz.Errorf("invalid config key: %s", args[0])
         }</span>
 
-        <span class="cov0" title="0">o := options.Options{}
-        o[opt.Key()] = args[1]
+        <span class="cov0" title="0">var src *source.Source
+        if cmdFlagChanged(cmd, flag.ConfigSrc) </span><span class="cov0" title="0">{
+                handle, err := cmd.Flags().GetString(flag.ConfigSrc)
+                if err != nil </span><span class="cov0" title="0">{
+                        return errz.Err(err)
+                }</span>
+
+                <span class="cov0" title="0">src, err = rc.Config.Collection.Get(handle)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov0" title="0">if src.Options == nil </span><span class="cov0" title="0">{
+                        src.Options = options.Options{}
+                }</span>
+
+                <span class="cov0" title="0">o = src.Options</span>
+        }
+
+        <span class="cov0" title="0">o2 := options.Options{}
+        o2[opt.Key()] = args[1]
         var err error
 
-        if o, err = opt.Process(o); err != nil </span><span class="cov0" title="0">{
+        if o2, err = opt.Process(o2); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">rc.Config.Options[opt.Key()] = o[opt.Key()]
+        <span class="cov0" title="0">o[opt.Key()] = o2[opt.Key()]
         if err = rc.ConfigStore.Save(ctx, rc.Config); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">lg.From(ctx).Info("Set config value", lga.Val, o)
+        <span class="cov0" title="0">if src != nil </span><span class="cov0" title="0">{
+                lg.From(ctx).Info("Set default config value", lga.Val, o)
+        }</span> else<span class="cov0" title="0"> {
+                lg.From(ctx).Info("Set source config value", lga.Src, src, lga.Val, o)
+        }</span>
 
-        return rc.writers.configw.SetOption(rc.OptionsRegistry, o, opt)</span>
+        <span class="cov0" title="0">return rc.writers.configw.SetOption(rc.OptionsRegistry, o, opt)</span>
 }
 
 func completeConfigSet(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) <span class="cov0" title="0">{
@@ -4028,6 +4060,8 @@ import (
         "strings"
         "time"
 
+        "github.com/neilotoole/sq/cli/flag"
+
         "github.com/neilotoole/sq/libsq/core/stringz"
 
         "github.com/neilotoole/sq/cli/output/format"
@@ -4168,11 +4202,33 @@ func completeDriverType(cmd *cobra.Command, _ []string, _ string) ([]string, cob
 }
 
 // completeOptKey is a completionFunc that completes keys for options.Opt.
+// If flag.ConfigSrc is set on cmd, the returned completions are limited to
+// Opt keys appropriate to that source. For example, if the source is Excel,
+// then "driver.csv.delim" won't be offered.
 func completeOptKey(cmd *cobra.Command, _ []string, toComplete string) ([]string, cobra.ShellCompDirective) <span class="cov0" title="0">{
         rc := getRunContext(cmd)
         keys := rc.OptionsRegistry.Keys()
 
-        keys = lo.Filter(keys, func(item string, index int) bool </span><span class="cov0" title="0">{
+        if cmdFlagChanged(cmd, flag.ConfigSrc) </span><span class="cov0" title="0">{
+                // If using with --src, then we only want to show the opts
+                // that apply to that source.
+                handle, err := cmd.Flags().GetString(flag.ConfigSrc)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, cobra.ShellCompDirectiveError
+                }</span>
+
+                <span class="cov0" title="0">src, err := rc.Config.Collection.Get(handle)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, cobra.ShellCompDirectiveError
+                }</span>
+
+                <span class="cov0" title="0">opts := filterOptionsForSrc(src, rc.OptionsRegistry.Opts()...)
+                keys = lo.Map(opts, func(item options.Opt, index int) string </span><span class="cov0" title="0">{
+                        return item.Key()
+                }</span>)
+        }
+
+        <span class="cov0" title="0">keys = lo.Filter(keys, func(item string, index int) bool </span><span class="cov0" title="0">{
                 return strings.HasPrefix(item, toComplete)
         }</span>)
 
@@ -5846,19 +5902,21 @@ func applyCollectionOptions(cmd *cobra.Command, coll *source.Collection) error <
 }
 
 // RegisterDefaultOpts registers the options.Opt instances
-// that the CLI knows about. It panics if an opt is added twice.
+// that the CLI knows about.
 func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
-        reg.Add(driver.OptConnMaxOpen)
-        reg.Add(driver.OptConnMaxIdle)
-        reg.Add(driver.OptConnMaxIdleTime)
-        reg.Add(driver.OptConnMaxLifetime)
-        reg.Add(drivers.OptIngestHeader)
-        reg.Add(csv.OptDelim)
-        reg.Add(csv.OptEmptyAsNull)
-        reg.Add(OptOutputFormat)
-        reg.Add(OptPrintHeader)
-        reg.Add(OptPingTimeout)
-        reg.Add(OptShellCompletionTimeout)
+        reg.Add(
+                OptOutputFormat,
+                OptPrintHeader,
+                OptShellCompletionTimeout,
+                OptPingTimeout,
+                driver.OptConnMaxOpen,
+                driver.OptConnMaxIdle,
+                driver.OptConnMaxIdleTime,
+                driver.OptConnMaxLifetime,
+                drivers.OptIngestHeader,
+                csv.OptDelim,
+                csv.OptEmptyAsNull,
+        )
 }</span>
 
 // filterOptionsForSrc returns a new slice containing only those
@@ -38417,7 +38475,7 @@ func (r *Registry) LogValue() slog.Value <span class="cov8" title="1">{
 }
 
 // Visit visits each Opt in r. Be careful with concurrent access
-// to this method.
+// via this method.
 func (r *Registry) Visit(fn func(opt Opt) error) error <span class="cov8" title="1">{
         if r == nil </span><span class="cov0" title="0">{
                 return nil
