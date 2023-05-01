@@ -67,7 +67,7 @@
 				
 				<option value="file5">github.com/neilotoole/sq/cli/cmd_config_edit.go (3.3%)</option>
 				
-				<option value="file6">github.com/neilotoole/sq/cli/cmd_config_get.go (24.1%)</option>
+				<option value="file6">github.com/neilotoole/sq/cli/cmd_config_get.go (20.6%)</option>
 				
 				<option value="file7">github.com/neilotoole/sq/cli/cmd_config_set.go (21.7%)</option>
 				
@@ -127,7 +127,7 @@
 				
 				<option value="file35">github.com/neilotoole/sq/cli/logging.go (16.2%)</option>
 				
-				<option value="file36">github.com/neilotoole/sq/cli/options.go (86.8%)</option>
+				<option value="file36">github.com/neilotoole/sq/cli/options.go (67.6%)</option>
 				
 				<option value="file37">github.com/neilotoole/sq/cli/output/adapter.go (71.7%)</option>
 				
@@ -359,7 +359,7 @@
 				
 				<option value="file151">github.com/neilotoole/sq/libsq/core/options/opt.go (71.3%)</option>
 				
-				<option value="file152">github.com/neilotoole/sq/libsq/core/options/options.go (79.1%)</option>
+				<option value="file152">github.com/neilotoole/sq/libsq/core/options/options.go (79.3%)</option>
 				
 				<option value="file153">github.com/neilotoole/sq/libsq/core/retry/retry.go (9.1%)</option>
 				
@@ -1449,19 +1449,18 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
 		<pre class="file" id="file6" style="display: none">package cli
 
 import (
+        "github.com/neilotoole/sq/cli/flag"
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/options"
-        "github.com/neilotoole/sq/libsq/source"
-
-        "github.com/neilotoole/sq/cli/flag"
         "github.com/spf13/cobra"
 )
 
 func newConfigGetCmd() *cobra.Command <span class="cov8" title="1">{
         cmd := &amp;cobra.Command{
-                Use:               "get",
-                Short:             "Show config",
-                Long:              "Show config. In table output format, use --verbose to see defaults.",
+                Use:   "get",
+                Short: "Show config",
+                Long: `Show config. By default, only explicitly set options are shown.
+Use the --verbose flag (in text output format) to see default options.`,
                 Args:              cobra.MaximumNArgs(1),
                 ValidArgsFunction: completeOptKey,
                 RunE:              execConfigGet,
@@ -1475,7 +1474,16 @@ func newConfigGetCmd() *cobra.Command <span class="cov8" title="1">{
   $ sq config get conn.max-open
 
   # Show config for source
-  # sq config get --src @sakila`,
+  $ sq config get --src @sakila
+
+  # Show config for source, including defaults
+  $ sq config get --src @sakila -v
+
+  # Show individual option for src
+  $ sq config get --src @sakila conn.max-open
+
+  # Show config for active source
+  $ sq config get --src @active`,
         }
 
         cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
@@ -1492,7 +1500,7 @@ func execConfigGet(cmd *cobra.Command, args []string) error <span class="cov0" t
         rc := RunContextFrom(cmd.Context())
 
         o := rc.Config.Options
-        var src *source.Source
+        reg := rc.OptionsRegistry
 
         if cmdFlagChanged(cmd, flag.ConfigSrc) </span><span class="cov0" title="0">{
                 handle, err := cmd.Flags().GetString(flag.ConfigSrc)
@@ -1500,34 +1508,43 @@ func execConfigGet(cmd *cobra.Command, args []string) error <span class="cov0" t
                         return errz.Err(err)
                 }</span>
 
-                <span class="cov0" title="0">src, err = rc.Config.Collection.Get(handle)
+                <span class="cov0" title="0">src, err := rc.Config.Collection.Get(handle)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
 
-                <span class="cov0" title="0">o = src.Options</span>
+                <span class="cov0" title="0">o = src.Options
+                if o == nil </span><span class="cov0" title="0">{
+                        o = options.Options{}
+                }</span>
+
+                // Create a new registry that only contains Opts applicable
+                // to this source.
+                <span class="cov0" title="0">opts := filterOptionsForSrc(src, reg.Opts()...)
+                reg = &amp;options.Registry{}
+                reg.Add(opts...)</span>
         }
 
         <span class="cov0" title="0">if len(args) == 0 </span><span class="cov0" title="0">{
-                return rc.writers.configw.Options(rc.OptionsRegistry, o)
+                return rc.writers.configw.Options(reg, o)
         }</span>
 
         // Print just a single option, e.g.
         //  $ sq config get conn.max-open
-        <span class="cov0" title="0">opt := rc.OptionsRegistry.Get(args[0])
+        <span class="cov0" title="0">opt := reg.Get(args[0])
         if opt == nil </span><span class="cov0" title="0">{
                 return errz.Errorf("invalid option key: %s", args[0])
         }</span>
 
         // A bit of a hack... create a new registry with just the desired opt.
-        <span class="cov0" title="0">reg := &amp;options.Registry{}
-        reg.Add(opt)
+        <span class="cov0" title="0">reg2 := &amp;options.Registry{}
+        reg2.Add(opt)
         o2 := options.Options{}
         if v, ok := o[opt.Key()]; ok </span><span class="cov0" title="0">{
                 o2[opt.Key()] = v
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.configw.Options(reg, o2)</span>
+        <span class="cov0" title="0">return rc.writers.configw.Options(reg2, o2)</span>
 }
 </pre>
 		
@@ -5717,14 +5734,18 @@ func logFrom(cmd *cobra.Command) *slog.Logger <span class="cov8" title="1">{
 		<pre class="file" id="file36" style="display: none">package cli
 
 import (
+        "strings"
+
         "github.com/neilotoole/sq/drivers"
         "github.com/neilotoole/sq/drivers/csv"
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/options"
         "github.com/neilotoole/sq/libsq/driver"
         "github.com/neilotoole/sq/libsq/source"
+        "github.com/samber/lo"
         "github.com/spf13/cobra"
         "github.com/spf13/pflag"
+        "golang.org/x/exp/slices"
 )
 
 // getFlagOptions builds options.Options from flags. In effect, a flag
@@ -5839,6 +5860,43 @@ func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
         reg.Add(OptPingTimeout)
         reg.Add(OptShellCompletionTimeout)
 }</span>
+
+// filterOptionsForSrc returns a new slice containing only those
+// opts that are applicable to src.
+func filterOptionsForSrc(src *source.Source, opts ...options.Opt) []options.Opt <span class="cov0" title="0">{
+        if len(opts) == 0 || src == nil </span><span class="cov0" title="0">{
+                return opts
+        }</span>
+
+        <span class="cov0" title="0">opts = lo.Reject(opts, func(opt options.Opt, index int) bool </span><span class="cov0" title="0">{
+                if opt == nil </span><span class="cov0" title="0">{
+                        return true
+                }</span>
+
+                <span class="cov0" title="0">tags := opt.Tags()
+                if len(tags) == 0 </span><span class="cov0" title="0">{
+                        return true
+                }</span>
+
+                // Every source opt has tag "source".
+                <span class="cov0" title="0">if !slices.Contains(tags, "source") </span><span class="cov0" title="0">{
+                        return true
+                }</span>
+
+                <span class="cov0" title="0">key := opt.Key()
+                // Let's say the src has driver type "xlsx".
+                // If the opt has key "driver.csv.delim", we want to reject it.
+                // Thus, if the key has contains "driver", then it must also contain
+                // the src driver type.
+                if strings.Contains(key, "driver") &amp;&amp; !strings.Contains(key, string(src.Type)) </span><span class="cov0" title="0">{
+                        return true
+                }</span>
+
+                <span class="cov0" title="0">return false</span>
+        })
+
+        <span class="cov0" title="0">return opts</span>
+}
 </pre>
 		
 		<pre class="file" id="file37" style="display: none">package output
@@ -16847,7 +16905,7 @@ var OptDelim = options.NewString(
         "comma",
         `Possible values are: comma, space, pipe, tab, colon, semi, period.
 Default is comma.`,
-        "sources", "csv",
+        "source", "csv",
 )
 
 // importCSV loads the src CSV data into scratchDB.
@@ -38331,18 +38389,20 @@ type Registry struct {
         opts []Opt
 }
 
-// Add adds an Opt to r. It panics if opt is already registered.
-func (r *Registry) Add(opt Opt) <span class="cov8" title="1">{
+// Add adds opts to r. It panics if any element of opts is already registered.
+func (r *Registry) Add(opts ...Opt) <span class="cov8" title="1">{
         r.mu.Lock()
         defer r.mu.Unlock()
 
-        for i := range r.opts </span><span class="cov8" title="1">{
-                if r.opts[i].Key() == opt.Key() </span><span class="cov0" title="0">{
-                        panic(fmt.Sprintf("Opt %s is already registered", opt.Key()))</span>
+        for _, opt := range opts </span><span class="cov8" title="1">{
+                for i := range r.opts </span><span class="cov8" title="1">{
+                        if r.opts[i].Key() == opt.Key() </span><span class="cov0" title="0">{
+                                panic(fmt.Sprintf("Opt %s is already registered", opt.Key()))</span>
+                        }
                 }
-        }
 
-        <span class="cov8" title="1">r.opts = append(r.opts, opt)</span>
+                <span class="cov8" title="1">r.opts = append(r.opts, opt)</span>
+        }
 }
 
 // LogValue implements slog.LogValuer.
