@@ -65,7 +65,7 @@
 				
 				<option value="file4">github.com/neilotoole/sq/cli/cmd_config.go (50.0%)</option>
 				
-				<option value="file5">github.com/neilotoole/sq/cli/cmd_config_edit.go (3.3%)</option>
+				<option value="file5">github.com/neilotoole/sq/cli/cmd_config_edit.go (2.7%)</option>
 				
 				<option value="file6">github.com/neilotoole/sq/cli/cmd_config_get.go (20.6%)</option>
 				
@@ -213,7 +213,7 @@
 				
 				<option value="file78">github.com/neilotoole/sq/cli/source.go (69.6%)</option>
 				
-				<option value="file79">github.com/neilotoole/sq/cli/writers.go (63.2%)</option>
+				<option value="file79">github.com/neilotoole/sq/cli/writers.go (62.6%)</option>
 				
 				<option value="file80">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
 				
@@ -357,7 +357,7 @@
 				
 				<option value="file150">github.com/neilotoole/sq/libsq/core/lg/slogbuf/slogbuf.go (89.5%)</option>
 				
-				<option value="file151">github.com/neilotoole/sq/libsq/core/options/opt.go (71.3%)</option>
+				<option value="file151">github.com/neilotoole/sq/libsq/core/options/opt.go (70.8%)</option>
 				
 				<option value="file152">github.com/neilotoole/sq/libsq/core/options/options.go (78.7%)</option>
 				
@@ -1297,12 +1297,11 @@ func execConfigLocation(cmd *cobra.Command, _ []string) error <span class="cov0"
 
 import (
         "bytes"
+        "fmt"
         "os"
         "strings"
 
         "github.com/neilotoole/sq/libsq/core/options"
-
-        "github.com/neilotoole/sq/libsq/source"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
@@ -1322,9 +1321,15 @@ func newConfigEditCmd() *cobra.Command <span class="cov8" title="1">{
                 Use:               "edit [@HANDLE]",
                 Args:              cobra.MaximumNArgs(1),
                 ValidArgsFunction: completeHandle(1),
-                RunE:              execConfigEdit,
-                Short:             "Edit config or source options",
-                Long:              `Edit config or source options in the editor specified in envar $SQ_EDITOR or $EDITOR.`,
+                RunE: func(cmd *cobra.Command, args []string) error </span><span class="cov0" title="0">{
+                        if len(args) == 0 </span><span class="cov0" title="0">{
+                                return execConfigEditOptions(cmd, args)
+                        }</span>
+
+                        <span class="cov0" title="0">return execConfigEditSource(cmd, args)</span>
+                },
+                Short: "Edit config or source options",
+                Long:  `Edit config or source options in the editor specified in envar $SQ_EDITOR or $EDITOR.`,
                 Example: `  # Edit default options
   $ sq config edit
 
@@ -1335,28 +1340,18 @@ func newConfigEditCmd() *cobra.Command <span class="cov8" title="1">{
   $ SQ_EDITOR=nano sq config edit`,
         }
 
-        return cmd
-}</span>
-
-func execConfigEdit(cmd *cobra.Command, args []string) error <span class="cov0" title="0">{
-        if len(args) == 0 </span><span class="cov0" title="0">{
-                return execConfigEditOptions(cmd, args)
-        }</span>
-
-        <span class="cov0" title="0">return execConfigEditSource(cmd, args)</span>
+        <span class="cov8" title="1">return cmd</span>
 }
 
+// execConfigEditOptions edits the default options.
 func execConfigEditOptions(cmd *cobra.Command, _ []string) error <span class="cov0" title="0">{
         ctx := cmd.Context()
         rc, log := RunContextFrom(ctx), logFrom(cmd)
         cfg := rc.Config
 
-        before, err := ioz.MarshalYAML(cfg.Options)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
+        before := []byte(getOptionsEditableText(rc.OptionsRegistry, rc.Config.Options))
 
-        <span class="cov0" title="0">ed := shelleditor.NewDefaultEditor(editorEnvs...)
+        ed := shelleditor.NewDefaultEditor(editorEnvs...)
         after, tmpFile, err := ed.LaunchTempFile("sq", ".yml", bytes.NewReader(before))
         if tmpFile != "" </span><span class="cov0" title="0">{
                 defer func() </span><span class="cov0" title="0">{
@@ -1387,6 +1382,7 @@ func execConfigEditOptions(cmd *cobra.Command, _ []string) error <span class="co
         return nil</span>
 }
 
+// execConfigEditSource edits an individual source's config.
 func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="cov0" title="0">{
         ctx := cmd.Context()
         rc, log := RunContextFrom(ctx), logFrom(cmd)
@@ -1397,12 +1393,14 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
                 return err
         }</span>
 
-        <span class="cov0" title="0">before, err := ioz.MarshalYAML(src)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
+        <span class="cov0" title="0">opts := rc.OptionsRegistry.Opts()
+        opts = filterOptionsForSrc(src, opts...)
+        srcReg := &amp;options.Registry{}
+        srcReg.Add(opts...)
 
-        <span class="cov0" title="0">ed := shelleditor.NewDefaultEditor(editorEnvs...)
+        before := []byte(getOptionsEditableText(srcReg, src.Options))
+
+        ed := shelleditor.NewDefaultEditor(editorEnvs...)
         fname := strings.ReplaceAll(src.Handle[1:], "/", "__")
         after, tmpFile, err := ed.LaunchTempFile(fname, ".yml", bytes.NewReader(before))
         if tmpFile != "" </span><span class="cov0" title="0">{
@@ -1419,8 +1417,9 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
                 return nil
         }</span>
 
-        <span class="cov0" title="0">src2 := source.Source{}
-        if err = ioz.UnmarshallYAML(after, &amp;src2); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">src2 := src.Clone()
+        src2.Options = options.Options{}
+        if err = ioz.UnmarshallYAML(after, &amp;src2.Options); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -1433,7 +1432,10 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
                 }</span>
         }
 
-        <span class="cov0" title="0">*src = src2
+        <span class="cov0" title="0">*src = *src2
+
+        // FIXME: We should really be able to edit the entire source,
+        // including location, handle, type, etc.
 
         // TODO: if --verbose, show diff
         if err = rc.ConfigStore.Save(ctx, cfg); err != nil </span><span class="cov0" title="0">{
@@ -1443,6 +1445,25 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
         <span class="cov0" title="0">log.Debug("Edit source config: changes saved",
                 lga.Src, src2.Handle, lga.Path, rc.ConfigStore.Location())
         return nil</span>
+}
+
+func getOptionsEditableText(reg *options.Registry, o options.Options) string <span class="cov0" title="0">{
+        sb := strings.Builder{}
+        for i, opt := range reg.Opts() </span><span class="cov0" title="0">{
+                if i &gt; 0 </span><span class="cov0" title="0">{
+                        sb.WriteString("\n\n")
+                }</span>
+                <span class="cov0" title="0">sb.WriteString("# ")
+                sb.WriteString(strings.ReplaceAll(opt.Comment(), "\n", "\n# "))
+                sb.WriteRune('\n')
+                if !o.IsSet(opt) </span><span class="cov0" title="0">{
+                        sb.WriteString("# ")
+                }</span>
+                <span class="cov0" title="0">sb.WriteString(opt.Key())
+                sb.WriteString(fmt.Sprintf(": %v\n", opt.GetAny(o)))</span>
+        }
+
+        <span class="cov0" title="0">return sb.String()</span>
 }
 </pre>
 		
@@ -4086,7 +4107,9 @@ import (
 var OptShellCompletionTimeout = options.NewDuration(
         "shell-completion.timeout",
         time.Millisecond*500,
-        "How long shell completion should wait before giving up.",
+        `How long shell completion should wait before giving up. This can
+become relevant when shell completion inspects a source's metadata, e.g. to
+offer a list of tables in a source.`,
 )
 
 // completionFunc is a shell completion function.
@@ -5907,9 +5930,7 @@ func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
         reg.Add(
                 OptOutputFormat,
                 OptPrintHeader,
-                OptShellCompletionTimeout,
                 OptPingTimeout,
-                OptOutputFlushThreshold,
                 driver.OptConnMaxOpen,
                 driver.OptConnMaxIdle,
                 driver.OptConnMaxIdleTime,
@@ -5921,6 +5942,8 @@ func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
                 drivers.OptIngestSampleSize,
                 csv.OptDelim,
                 csv.OptEmptyAsNull,
+                OptOutputFlushThreshold,
+                OptShellCompletionTimeout,
         )
 }</span>
 
@@ -6350,13 +6373,13 @@ const (
         JSONL    Format = "jsonl"
         JSONA    Format = "jsona"
         Table    Format = "table"
-        Raw      Format = "raw"
         HTML     Format = "html"
         Markdown Format = "markdown"
         XLSX     Format = "xlsx"
         XML      Format = "xml"
         CSV      Format = "csv"
         TSV      Format = "tsv"
+        Raw      Format = "raw"
         YAML     Format = "yaml"
 )
 
@@ -16134,13 +16157,19 @@ var (
         OptPrintHeader = options.NewBool(
                 "format.header",
                 true,
-                "Controls whether a header row is printed.",
+                `Controls whether a header row is printed. This applies only
+to certain formats, such as "text" or "csv".`,
                 "format",
         )
         OptOutputFormat = NewFormatOpt(
                 "format",
                 format.Table,
-                "Specify the output format.",
+                `Specify the output format. Some formats are only implemented
+for a subset of sq's commands. If the specified format is not available for
+a particular command, sq falls back to 'text'. Available formats:
+  text, csv, tsv, xlsx,
+  json, jsona, jsonl,
+  markdown, html, xml, yaml, raw`,
                 "format",
         )
 
@@ -16370,6 +16399,11 @@ type FormatOpt struct {
         defaultVal format.Format
         tags       []string
 }
+
+// Comment implements options.Opt.
+func (op FormatOpt) Comment() string <span class="cov0" title="0">{
+        return op.comment
+}</span>
 
 // Tags implements options.Opt.
 func (op FormatOpt) Tags() []string <span class="cov0" title="0">{
@@ -16980,7 +17014,8 @@ import (
 var OptEmptyAsNull = options.NewBool(
         "driver.csv.empty-as-null",
         true,
-        "",
+        `When true, empty CSV cells are treated as NULL. When false,
+the zero value for that type is used, e.g. empty string or 0.`,
         "source", "csv",
 )
 
@@ -16988,8 +17023,8 @@ var OptEmptyAsNull = options.NewBool(
 var OptDelim = options.NewString(
         "driver.csv.delim",
         "comma",
-        `Possible values are: comma, space, pipe, tab, colon, semi, period.
-Default is comma.`,
+        `Delimiter to use for CSV files. Default is "comma".
+Possible values are: comma, space, pipe, tab, colon, semi, period.`,
         "source", "csv",
 )
 
@@ -38078,6 +38113,9 @@ type Opt interface {
         // Key returns the Opt key, such as "ping.timeout".
         Key() string
 
+        // Comment returns the Opt's comment.
+        Comment() string
+
         // String returns a log/debug friendly representation.
         String() string
 
@@ -38108,6 +38146,11 @@ type baseOpt struct {
 // Key implements options.Opt.
 func (op baseOpt) Key() string <span class="cov8" title="1">{
         return op.key
+}</span>
+
+// Comment implements options.Opt.
+func (op baseOpt) Comment() string <span class="cov0" title="0">{
+        return op.comment
 }</span>
 
 // IsSet implements options.Opt.
@@ -40611,7 +40654,10 @@ A value of zero indicates no limit.`,
         OptConnMaxIdle = options.NewInt(
                 "conn.max-idle",
                 2,
-                "",
+                `Set the maximum number of connections in the idle connection pool.
+If conn.max-open is greater than 0 but less than the new conn.max-idle,
+then the new conn.max-idle will be reduced to match the conn.max-open limit.
+If n &lt;= 0, no idle connections are retained.`,
                 "source",
         )
 
@@ -40619,7 +40665,9 @@ A value of zero indicates no limit.`,
         OptConnMaxIdleTime = options.NewDuration(
                 "conn.max-idle-time",
                 time.Second*2,
-                "",
+                `Sets the maximum amount of time a connection may be idle.
+Expired connections may be closed lazily before reuse. If n &lt;= 0,
+connections are not closed due to a connection's idle time.`,
                 "source",
         )
 
@@ -40627,7 +40675,9 @@ A value of zero indicates no limit.`,
         OptConnMaxLifetime = options.NewDuration(
                 "conn.max-lifetime",
                 time.Minute*10,
-                "",
+                `Set the maximum amount of time a connection may be reused.
+Expired connections may be closed lazily before reuse.
+If n &lt;= 0, connections are not closed due to a connection's age.`,
                 "source",
         )
 
@@ -40639,8 +40689,7 @@ A value of zero indicates no limit.`,
                 `The maximum interval to wait between retries.
 If an operation is retryable (for example, if the DB has too many clients),
 repeated retry operations back off, typically using a Fibonacci or exponential
-backoff. This option controls the maximum interval between retry attempts.
-`,
+backoff. This option controls the maximum interval between retry attempts.`,
                 "source",
         )
 
@@ -40653,7 +40702,7 @@ by an errgroup. Note that this is the limit for any one errgroup, but not a
 ceiling on the total number of goroutines spawned, as some errgroups may
 themselves start an errgroup.
 
-This knob is primarily for internal use. Ultimately this knob should go away,
+This knob is primarily for internal use. Ultimately it should go away
 in favor of dynamic errgroup limit setting based on availability
 of additional DB conns, etc.`,
                 "internal")
