@@ -209,11 +209,11 @@
 				
 				<option value="file76">github.com/neilotoole/sq/cli/output/yamlw/yamlw.go (0.0%)</option>
 				
-				<option value="file77">github.com/neilotoole/sq/cli/runcontext.go (60.6%)</option>
+				<option value="file77">github.com/neilotoole/sq/cli/runcontext.go (61.0%)</option>
 				
 				<option value="file78">github.com/neilotoole/sq/cli/source.go (69.6%)</option>
 				
-				<option value="file79">github.com/neilotoole/sq/cli/writers.go (62.8%)</option>
+				<option value="file79">github.com/neilotoole/sq/cli/writers.go (63.2%)</option>
 				
 				<option value="file80">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
 				
@@ -229,23 +229,23 @@
 				
 				<option value="file86">github.com/neilotoole/sq/drivers/json/import.go (77.6%)</option>
 				
-				<option value="file87">github.com/neilotoole/sq/drivers/json/import_json.go (78.3%)</option>
+				<option value="file87">github.com/neilotoole/sq/drivers/json/import_json.go (78.4%)</option>
 				
-				<option value="file88">github.com/neilotoole/sq/drivers/json/import_jsona.go (44.0%)</option>
+				<option value="file88">github.com/neilotoole/sq/drivers/json/import_jsona.go (44.4%)</option>
 				
-				<option value="file89">github.com/neilotoole/sq/drivers/json/import_jsonl.go (79.5%)</option>
+				<option value="file89">github.com/neilotoole/sq/drivers/json/import_jsonl.go (79.6%)</option>
 				
 				<option value="file90">github.com/neilotoole/sq/drivers/json/json.go (21.1%)</option>
 				
 				<option value="file91">github.com/neilotoole/sq/drivers/mysql/metadata.go (7.9%)</option>
 				
-				<option value="file92">github.com/neilotoole/sq/drivers/mysql/mysql.go (12.2%)</option>
+				<option value="file92">github.com/neilotoole/sq/drivers/mysql/mysql.go (12.1%)</option>
 				
 				<option value="file93">github.com/neilotoole/sq/drivers/mysql/render.go (0.0%)</option>
 				
 				<option value="file94">github.com/neilotoole/sq/drivers/postgres/metadata.go (0.0%)</option>
 				
-				<option value="file95">github.com/neilotoole/sq/drivers/postgres/postgres.go (11.4%)</option>
+				<option value="file95">github.com/neilotoole/sq/drivers/postgres/postgres.go (11.3%)</option>
 				
 				<option value="file96">github.com/neilotoole/sq/drivers/postgres/render.go (30.0%)</option>
 				
@@ -359,7 +359,7 @@
 				
 				<option value="file151">github.com/neilotoole/sq/libsq/core/options/opt.go (71.3%)</option>
 				
-				<option value="file152">github.com/neilotoole/sq/libsq/core/options/options.go (79.3%)</option>
+				<option value="file152">github.com/neilotoole/sq/libsq/core/options/options.go (78.7%)</option>
 				
 				<option value="file153">github.com/neilotoole/sq/libsq/core/retry/retry.go (9.1%)</option>
 				
@@ -604,7 +604,7 @@ func Execute(ctx context.Context, stdin *os.File, stdout, stderr io.Writer, args
 // resulting in a command being executed. The caller must
 // invoke rc.Close.
 func ExecuteWith(ctx context.Context, rc *RunContext, args []string) error <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         log.Debug("EXECUTE", "args", strings.Join(args, " "))
         log.Debug("Build info", "build", buildinfo.Info())
         log.Debug("Config",
@@ -1630,9 +1630,9 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" t
         }</span>
 
         <span class="cov0" title="0">if src != nil </span><span class="cov0" title="0">{
-                lg.From(ctx).Info("Set default config value", lga.Val, o)
+                lg.FromContext(ctx).Info("Set default config value", lga.Val, o)
         }</span> else<span class="cov0" title="0"> {
-                lg.From(ctx).Info("Set source config value", lga.Src, src, lga.Val, o)
+                lg.FromContext(ctx).Info("Set source config value", lga.Src, src, lga.Val, o)
         }</span>
 
         <span class="cov0" title="0">return rc.writers.configw.SetOption(rc.OptionsRegistry, o, opt)</span>
@@ -2481,7 +2481,7 @@ func pingSources(ctx context.Context, dp driver.Provider, srcs []*source.Source,
                 return err
         }</span>
 
-        <span class="cov8" title="1">log := lg.From(ctx)
+        <span class="cov8" title="1">log := lg.FromContext(ctx)
         defer lg.WarnIfFuncError(log, "Close ping writer", w.Close)
 
         resultCh := make(chan pingResult, len(srcs))
@@ -2994,7 +2994,7 @@ func execSLQInsert(ctx context.Context, rc *RunContext, mArgs map[string]string,
         <span class="cov8" title="1">inserter := libsq.NewDBWriter(
                 destDB,
                 destTbl,
-                driver.Tuning.RecordChSize,
+                driver.OptRecordChannelSize.Get(destSrc.Options),
                 libsq.DBWriterCreateTableIfNotExistsHook(destTbl),
         )
 
@@ -3068,7 +3068,7 @@ func execSLQPrint(ctx context.Context, rc *RunContext, mArgs map[string]string) 
 //
 //        $ sq '.person'  --&gt;  $ sq '@active.person'
 func preprocessUserSLQ(ctx context.Context, rc *RunContext, args []string) (string, error) <span class="cov8" title="1">{
-        log, reg, dbases, coll := lg.From(ctx), rc.driverReg, rc.databases, rc.Config.Collection
+        log, reg, dbases, coll := lg.FromContext(ctx), rc.driverReg, rc.databases, rc.Config.Collection
         activeSrc := coll.Active()
 
         if len(args) == 0 </span><span class="cov0" title="0">{
@@ -3483,7 +3483,7 @@ func execSQLInsert(ctx context.Context, rc *RunContext, fromSrc, destSrc *source
         <span class="cov8" title="1">inserter := libsq.NewDBWriter(
                 destDB,
                 destTbl,
-                driver.Tuning.RecordChSize,
+                driver.OptRecordChannelSize.Get(destSrc.Options),
                 libsq.DBWriterCreateTableIfNotExistsHook(destTbl),
         )
         err = libsq.QuerySQL(ctx, fromDB, inserter, args[0])
@@ -3496,7 +3496,7 @@ func execSQLInsert(ctx context.Context, rc *RunContext, fromSrc, destSrc *source
                 return errz.Wrapf(err, "insert %s.%s failed", destSrc.Handle, destTbl)
         }</span>
 
-        <span class="cov8" title="1">lg.From(ctx).Debug(lgm.RowsAffected, lga.Count, affected)
+        <span class="cov8" title="1">lg.FromContext(ctx).Debug(lgm.RowsAffected, lga.Count, affected)
 
         // TODO: Should really use a Printer here
         fmt.Fprintf(rc.Out, stringz.Plu("Inserted %d row(s) into %s\n",
@@ -4363,14 +4363,14 @@ func (c *handleTableCompleter) completeTableOnly(ctx context.Context, rc *RunCon
 ) ([]string, cobra.ShellCompDirective) <span class="cov0" title="0">{
         activeSrc := rc.Config.Collection.Active()
         if activeSrc == nil </span><span class="cov0" title="0">{
-                lg.From(ctx).Error("Active source is nil")
+                lg.FromContext(ctx).Error("Active source is nil")
                 return nil, cobra.ShellCompDirectiveError
         }</span>
 
         <span class="cov0" title="0">if c.onlySQL </span><span class="cov0" title="0">{
                 isSQL, err := handleIsSQLDriver(rc, activeSrc.Handle)
                 if err != nil </span><span class="cov0" title="0">{
-                        lg.Unexpected(lg.From(ctx), err)
+                        lg.Unexpected(lg.FromContext(ctx), err)
                         return nil, cobra.ShellCompDirectiveError
                 }</span>
                 <span class="cov0" title="0">if !isSQL </span><span class="cov0" title="0">{
@@ -4380,7 +4380,7 @@ func (c *handleTableCompleter) completeTableOnly(ctx context.Context, rc *RunCon
 
         <span class="cov0" title="0">tables, err := getTableNamesForHandle(ctx, rc, activeSrc.Handle)
         if err != nil </span><span class="cov0" title="0">{
-                lg.Unexpected(lg.From(ctx), err)
+                lg.Unexpected(lg.FromContext(ctx), err)
                 return nil, cobra.ShellCompDirectiveError
         }</span>
 
@@ -4413,7 +4413,7 @@ func (c *handleTableCompleter) completeHandle(ctx context.Context, rc *RunContex
                 // partial table name, such as "@sakila_sl3.fil"
                 <span class="cov0" title="0">handle, partialTbl, err := source.ParseTableHandle(strings.TrimSuffix(toComplete, "."))
                 if err != nil </span><span class="cov0" title="0">{
-                        lg.Unexpected(lg.From(ctx), err)
+                        lg.Unexpected(lg.FromContext(ctx), err)
                         return nil, cobra.ShellCompDirectiveError
                 }</span>
 
@@ -4421,7 +4421,7 @@ func (c *handleTableCompleter) completeHandle(ctx context.Context, rc *RunContex
                         var isSQL bool
                         isSQL, err = handleIsSQLDriver(rc, handle)
                         if err != nil </span><span class="cov0" title="0">{
-                                lg.Unexpected(lg.From(ctx), err)
+                                lg.Unexpected(lg.FromContext(ctx), err)
                                 return nil, cobra.ShellCompDirectiveError
                         }</span>
 
@@ -4432,7 +4432,7 @@ func (c *handleTableCompleter) completeHandle(ctx context.Context, rc *RunContex
 
                 <span class="cov0" title="0">tables, err := getTableNamesForHandle(ctx, rc, handle)
                 if err != nil </span><span class="cov0" title="0">{
-                        lg.Unexpected(lg.From(ctx), err)
+                        lg.Unexpected(lg.FromContext(ctx), err)
                         return nil, cobra.ShellCompDirectiveError
                 }</span>
 
@@ -4454,7 +4454,7 @@ func (c *handleTableCompleter) completeHandle(ctx context.Context, rc *RunContex
                         if c.onlySQL </span><span class="cov0" title="0">{
                                 isSQL, err := handleIsSQLDriver(rc, handle)
                                 if err != nil </span><span class="cov0" title="0">{
-                                        lg.Unexpected(lg.From(ctx), err)
+                                        lg.Unexpected(lg.FromContext(ctx), err)
                                         return nil, cobra.ShellCompDirectiveError
                                 }</span>
                                 <span class="cov0" title="0">if !isSQL </span><span class="cov0" title="0">{
@@ -4482,7 +4482,7 @@ func (c *handleTableCompleter) completeHandle(ctx context.Context, rc *RunContex
                 // This means that we aren't able to get metadata for this source.
                 // This could be because the source is temporarily offline. The
                 // best we can do is just to return the handle, without the tables.
-                lg.WarnIfError(lg.From(ctx), "Fetch metadata", err)
+                lg.WarnIfError(lg.FromContext(ctx), "Fetch metadata", err)
                 return matchingHandles, cobra.ShellCompDirectiveNoFileComp | cobra.ShellCompDirectiveNoSpace
         }</span>
 
@@ -4508,7 +4508,7 @@ func (c *handleTableCompleter) completeEither(ctx context.Context, rc *RunContex
                 var activeSrcTables []string
                 isSQL, err := handleIsSQLDriver(rc, activeSrc.Handle)
                 if err != nil </span><span class="cov0" title="0">{
-                        lg.Unexpected(lg.From(ctx), err)
+                        lg.Unexpected(lg.FromContext(ctx), err)
                         return nil, cobra.ShellCompDirectiveError
                 }</span>
 
@@ -4518,7 +4518,7 @@ func (c *handleTableCompleter) completeEither(ctx context.Context, rc *RunContex
                                 // This can happen if the active source is offline.
                                 // Log the error, but continue below, because we still want to
                                 // list the handles.
-                                lg.From(ctx).Warn("completion: failed to get table metadata from active source",
+                                lg.FromContext(ctx).Warn("completion: failed to get table metadata from active source",
                                         lga.Err, err, lga.Src, activeSrc)
                         }</span>
                 }
@@ -4532,7 +4532,7 @@ func (c *handleTableCompleter) completeEither(ctx context.Context, rc *RunContex
                 if c.onlySQL </span><span class="cov0" title="0">{
                         isSQL, err := handleIsSQLDriver(rc, src.Handle)
                         if err != nil </span><span class="cov0" title="0">{
-                                lg.Unexpected(lg.From(ctx), err)
+                                lg.Unexpected(lg.FromContext(ctx), err)
                                 return nil, cobra.ShellCompDirectiveError
                         }</span>
                         <span class="cov0" title="0">if !isSQL </span><span class="cov0" title="0">{
@@ -4939,7 +4939,7 @@ type UpgradeRegistry map[string]UpgradeFunc
 // and targetVersion. Typically this is checked by Load, but can be
 // explicitly invoked for testing etc.
 func (fs *Store) doUpgrade(ctx context.Context, startVersion, targetVersion string) (*config.Config, error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         log.Debug("Starting config upgrade", lga.From, startVersion, lga.To, targetVersion)
 
         if !semver.IsValid(targetVersion) </span><span class="cov0" title="0">{
@@ -5064,7 +5064,7 @@ func checkNeedsUpgrade(ctx context.Context, path string) (needsUpgrade bool, fou
                 return false, "", err
         }</span>
 
-        <span class="cov8" title="1">lg.From(ctx).Debug("Found config version in file",
+        <span class="cov8" title="1">lg.FromContext(ctx).Debug("Found config version in file",
                 lga.Version, foundVers, lga.Path, path)
 
         if semver.Compare(foundVers, MinConfigVersion) &lt; 0 </span><span class="cov0" title="0">{
@@ -5120,7 +5120,7 @@ const Version = "v0.34.0"
 // - "sources" is renamed to "collection".
 // - "config.version" is set to "v0.34.0".
 func Upgrade(ctx context.Context, before []byte) (after []byte, err error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         log.Info("Starting config upgrade step", lga.To, Version)
 
         // Load data
@@ -5287,7 +5287,7 @@ func (fs *Store) Location() string <span class="cov8" title="1">{
 
 // Load reads config from disk. It implements Store.
 func (fs *Store) Load(ctx context.Context) (*config.Config, error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         log.Debug("Loading config from file", lga.Path, fs.Path)
 
         if fs.UpgradeRegistry != nil </span><span class="cov8" title="1">{
@@ -5473,7 +5473,7 @@ import (
 // redundancy; ultimately err will print if non-nil (even if
 // rc or any of its fields are nil).
 func printError(ctx context.Context, rc *RunContext, err error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         if err == nil </span><span class="cov0" title="0">{
                 log.Warn("printError called with nil error")
@@ -5703,11 +5703,11 @@ import (
 func defaultLogging(ctx context.Context) (log *slog.Logger, h slog.Handler, closer func() error, err error) <span class="cov0" title="0">{
         logFilePath, ok := os.LookupEnv(config.EnvarLogPath)
         if !ok || strings.TrimSpace(logFilePath) == "" </span><span class="cov0" title="0">{
-                lg.From(ctx).Debug("Logging: not enabled via envar", lga.Key, config.EnvarLogPath)
+                lg.FromContext(ctx).Debug("Logging: not enabled via envar", lga.Key, config.EnvarLogPath)
                 return lg.Discard(), nil, nil, nil
         }</span>
 
-        <span class="cov0" title="0">lg.From(ctx).Debug("Logging: enabled via envar", lga.Key, config.EnvarLogPath, lga.Val, logFilePath)
+        <span class="cov0" title="0">lg.FromContext(ctx).Debug("Logging: enabled via envar", lga.Key, config.EnvarLogPath, lga.Val, logFilePath)
 
         // Let's try to create the dir holding the logfile... if it already exists,
         // then os.MkdirAll will just no-op
@@ -5778,7 +5778,7 @@ func logFrom(cmd *cobra.Command) *slog.Logger <span class="cov8" title="1">{
                 return lg.Discard()
         }</span>
 
-        <span class="cov8" title="1">log := lg.From(ctx)
+        <span class="cov8" title="1">log := lg.FromContext(ctx)
         if log == nil </span><span class="cov0" title="0">{
                 return lg.Discard()
         }</span>
@@ -5909,11 +5909,16 @@ func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
                 OptPrintHeader,
                 OptShellCompletionTimeout,
                 OptPingTimeout,
+                OptOutputFlushThreshold,
                 driver.OptConnMaxOpen,
                 driver.OptConnMaxIdle,
                 driver.OptConnMaxIdleTime,
                 driver.OptConnMaxLifetime,
+                driver.OptMaxRetryInterval,
+                driver.OptErrgroupLimit,
+                driver.OptRecordChannelSize,
                 drivers.OptIngestHeader,
+                drivers.OptIngestSampleSize,
                 csv.OptDelim,
                 csv.OptEmptyAsNull,
         )
@@ -12180,7 +12185,7 @@ func (w *stdWriter) writeRecord(rec sqlz.Record) error <span class="cov8" title=
         w.outBuf.Write(w.b)
         w.b = w.b[:0]
 
-        if w.outBuf.Len() &gt; output.FlushThreshold </span><span class="cov0" title="0">{
+        if w.outBuf.Len() &gt; w.pr.FlushThreshold </span><span class="cov0" title="0">{
                 return w.Flush()
         }</span>
 
@@ -12399,7 +12404,7 @@ func (w *lineRecordWriter) writeRecord(rec sqlz.Record) error <span class="cov8"
         <span class="cov8" title="1">b = append(b, w.tpl[len(w.recMeta)]...)
         w.outBuf.Write(b)
 
-        if w.outBuf.Len() &gt; output.FlushThreshold </span><span class="cov0" title="0">{
+        if w.outBuf.Len() &gt; w.pr.FlushThreshold </span><span class="cov0" title="0">{
                 return w.Flush()
         }</span>
 
@@ -12894,6 +12899,10 @@ import "github.com/fatih/color"
 type Printing struct {
         monochrome bool
 
+        // FlushThreshold is the size in bytes after which an output writer
+        // should flush any internal buffer.
+        FlushThreshold int
+
         // ShowHeader indicates that a header (e.g. a header row) should
         // be printed where applicable.
         ShowHeader bool
@@ -12979,31 +12988,32 @@ type Printing struct {
 // are enabled. The default indent is two spaces.
 func NewPrinting() *Printing <span class="cov8" title="1">{
         pr := &amp;Printing{
-                ShowHeader: true,
-                Verbose:    false,
-                Pretty:     true,
-                Redact:     true,
-                monochrome: false,
-                Indent:     "  ",
-                Active:     color.New(color.FgGreen, color.Bold),
-                Bold:       color.New(color.Bold),
-                Bool:       color.New(color.FgYellow),
-                Bytes:      color.New(color.Faint),
-                Datetime:   color.New(color.FgGreen, color.Faint),
-                Duration:   color.New(color.FgGreen, color.Faint),
-                Error:      color.New(color.FgRed, color.Bold),
-                Faint:      color.New(color.Faint),
-                Handle:     color.New(color.FgBlue),
-                Header:     color.New(color.FgBlue, color.Bold),
-                Hilite:     color.New(color.FgHiBlue),
-                Key:        color.New(color.FgBlue, color.Bold),
-                Location:   color.New(color.FgGreen),
-                Normal:     color.New(),
-                Null:       color.New(color.Faint),
-                Number:     color.New(color.FgCyan),
-                Punc:       color.New(color.Bold),
-                String:     color.New(color.FgGreen),
-                Success:    color.New(color.FgGreen, color.Bold),
+                FlushThreshold: 1000,
+                ShowHeader:     true,
+                Verbose:        false,
+                Pretty:         true,
+                Redact:         true,
+                monochrome:     false,
+                Indent:         "  ",
+                Active:         color.New(color.FgGreen, color.Bold),
+                Bold:           color.New(color.Bold),
+                Bool:           color.New(color.FgYellow),
+                Bytes:          color.New(color.Faint),
+                Datetime:       color.New(color.FgGreen, color.Faint),
+                Duration:       color.New(color.FgGreen, color.Faint),
+                Error:          color.New(color.FgRed, color.Bold),
+                Faint:          color.New(color.Faint),
+                Handle:         color.New(color.FgBlue),
+                Header:         color.New(color.FgBlue, color.Bold),
+                Hilite:         color.New(color.FgHiBlue),
+                Key:            color.New(color.FgBlue, color.Bold),
+                Location:       color.New(color.FgGreen),
+                Normal:         color.New(),
+                Null:           color.New(color.Faint),
+                Number:         color.New(color.FgCyan),
+                Punc:           color.New(color.Bold),
+                String:         color.New(color.FgGreen),
+                Success:        color.New(color.FgGreen, color.Bold),
         }
 
         pr.EnableColor(true)
@@ -15369,7 +15379,7 @@ func (w *recordWriter) writeRecord(rec sqlz.Record) error <span class="cov8" tit
 
         <span class="cov8" title="1">w.outBuf.WriteString(w.tplRecEnd)
 
-        if w.outBuf.Len() &gt; output.FlushThreshold </span><span class="cov8" title="1">{
+        if w.outBuf.Len() &gt; w.pr.FlushThreshold </span><span class="cov8" title="1">{
                 return w.Flush()
         }</span>
 
@@ -15587,6 +15597,8 @@ import (
         "path/filepath"
         "sync"
 
+        "github.com/neilotoole/sq/drivers"
+
         "github.com/neilotoole/sq/cli/config/yamlstore"
         v0_34_0 "github.com/neilotoole/sq/cli/config/yamlstore/upgrades/v0.34.0"
         "github.com/neilotoole/sq/libsq/core/lg/slogbuf"
@@ -15771,7 +15783,7 @@ func (rc *RunContext) init(ctx context.Context) error <span class="cov8" title="
 // It must only be invoked once.
 func (rc *RunContext) doInit(ctx context.Context) error <span class="cov8" title="1">{
         rc.clnup = cleanup.New()
-        cfg, log := rc.Config, lg.From(ctx)
+        cfg, log := rc.Config, lg.FromContext(ctx)
 
         // If the --output=/some/file flag is set, then we need to
         // override rc.Out (which is typically stdout) to point it at
@@ -15843,7 +15855,12 @@ func (rc *RunContext) doInit(ctx context.Context) error <span class="cov8" title
         rc.driverReg.AddProvider(json.TypeJSON, jsonp)
         rc.driverReg.AddProvider(json.TypeJSONA, jsonp)
         rc.driverReg.AddProvider(json.TypeJSONL, jsonp)
-        rc.files.AddDriverDetectors(json.DetectJSON, json.DetectJSONA, json.DetectJSONL)
+        sampleSize := drivers.OptIngestSampleSize.Get(cfg.Options)
+        rc.files.AddDriverDetectors(
+                json.DetectJSON(sampleSize),
+                json.DetectJSONA(sampleSize),
+                json.DetectJSONL(sampleSize),
+        )
 
         rc.driverReg.AddProvider(xlsx.Type, &amp;xlsx.Provider{Log: log, Scratcher: rc.databases, Files: rc.files})
         rc.files.AddDriverDetectors(xlsx.DetectXLSX)
@@ -16047,7 +16064,7 @@ func checkStdinSource(ctx context.Context, rc *RunContext) (*source.Source, erro
 func newSource(ctx context.Context, dp driver.Provider, typ source.DriverType, handle, loc string,
         opts options.Options,
 ) (*source.Source, error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         if opts == nil </span><span class="cov8" title="1">{
                 log.Debug("Create new data source",
@@ -16125,6 +16142,13 @@ var (
                 format.Table,
                 "Specify the output format.",
                 "format",
+        )
+
+        OptOutputFlushThreshold = options.NewInt(
+                "output.flush-threshold",
+                1000,
+                `Size in bytes after which output writers should flush any internal buffer.
+Generally, it is not necessary to fiddle this knob.`,
         )
 )
 
@@ -16230,6 +16254,7 @@ func getPrinting(cmd *cobra.Command, opts options.Options,
         out, errOut io.Writer,
 ) (pr *output.Printing, out2, errOut2 io.Writer) <span class="cov8" title="1">{
         pr = output.NewPrinting()
+        pr.FlushThreshold = OptOutputFlushThreshold.Get(opts)
 
         if cmdFlagChanged(cmd, flag.Pretty) </span><span class="cov0" title="0">{
                 pr.Pretty, _ = cmd.Flags().GetBool(flag.Pretty)
@@ -16509,7 +16534,7 @@ func (d *driveri) DriverMetadata() driver.Metadata <span class="cov8" title="1">
 
 // Open implements driver.DatabaseOpener.
 func (d *driveri) Open(ctx context.Context, src *source.Source) (driver.Database, error) <span class="cov8" title="1">{
-        lg.From(ctx).Debug(lgm.OpenSrc, lga.Src, src)
+        lg.FromContext(ctx).Debug(lgm.OpenSrc, lga.Src, src)
 
         dbase := &amp;database{
                 log:   d.log,
@@ -16829,7 +16854,7 @@ func DetectTSV(ctx context.Context, openFn source.FileOpenFunc) (detected source
 func detectType(ctx context.Context, typ source.DriverType,
         openFn source.FileOpenFunc,
 ) (detected source.DriverType, score float32, err error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         var r io.ReadCloser
         r, err = openFn()
         if err != nil </span><span class="cov0" title="0">{
@@ -16930,6 +16955,8 @@ import (
         "io"
         "unicode/utf8"
 
+        "github.com/neilotoole/sq/drivers"
+
         "github.com/neilotoole/sq/libsq/core/kind"
         "github.com/neilotoole/sq/libsq/core/sqlz"
 
@@ -16968,7 +16995,7 @@ Default is comma.`,
 
 // importCSV loads the src CSV data into scratchDB.
 func importCSV(ctx context.Context, src *source.Source, openFn source.FileOpenFunc, scratchDB driver.Database) error <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         var err error
         var r io.ReadCloser
@@ -16985,7 +17012,7 @@ func importCSV(ctx context.Context, src *source.Source, openFn source.FileOpenFu
         }</span>
 
         <span class="cov8" title="1">cr := newCSVReader(r, delim)
-        recs, err := readRecords(cr, driver.Tuning.SampleSize)
+        recs, err := readRecords(cr, drivers.OptIngestSampleSize.Get(src.Options))
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -17032,7 +17059,11 @@ func importCSV(ctx context.Context, src *source.Source, openFn source.FileOpenFu
                 configureEmptyNullMunge(mungers, recMeta)
         }</span>
 
-        <span class="cov8" title="1">insertWriter := libsq.NewDBWriter(scratchDB, tblDef.Name, driver.Tuning.RecordChSize)
+        <span class="cov8" title="1">insertWriter := libsq.NewDBWriter(
+                scratchDB,
+                tblDef.Name,
+                driver.OptRecordChannelSize.Get(scratchDB.Source().Options),
+        )
         err = execInsert(ctx, insertWriter, recMeta, mungers, recs, cr)
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -17308,7 +17339,7 @@ func mungeCSV2InsertRecord(ctx context.Context, mungers []kind.MungeFunc, csvRec
         a := make([]any, len(csvRec))
         for i := range csvRec </span><span class="cov8" title="1">{
                 if i &gt;= len(mungers) </span><span class="cov0" title="0">{
-                        lg.From(ctx).Error("no munger for field", lga.Index, i, lga.Val, csvRec[i])
+                        lg.FromContext(ctx).Error("no munger for field", lga.Index, i, lga.Val, csvRec[i])
                         // Maybe should panic here, or return an error?
                         // But, in future we may be able to handle ragged-edge records,
                         // so maybe logging the error is best.
@@ -17398,6 +17429,8 @@ type importJob struct {
         // flatten specifies that the fields of nested JSON objects are
         // imported as fields of the single top-level table, with a
         // scoped column name.
+        //
+        // TODO: flatten come from src.Options
         flatten bool
 }
 
@@ -17788,7 +17821,7 @@ type importSchema struct {
 func execSchemaDelta(ctx context.Context, drvr driver.SQLDriver, db sqlz.DB,
         curSchema, newSchema *importSchema,
 ) error <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         var err error
         if curSchema == nil </span><span class="cov8" title="1">{
                 for _, tblDef := range newSchema.tblDefs </span><span class="cov8" title="1">{
@@ -17941,7 +17974,7 @@ func execInsertions(ctx context.Context, drvr driver.SQLDriver, db sqlz.DB, inse
         //  We should be re-using the prepared statement, and probably
         //  should batch the inserts as well. See driver.BatchInsert.
 
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         var err error
         var execer *driver.StmtExecer
 
@@ -18015,127 +18048,127 @@ import (
 
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/stringz"
-        "github.com/neilotoole/sq/libsq/driver"
         "github.com/neilotoole/sq/libsq/source"
 )
 
-// DetectJSON implements source.DriverDetectFunc.
-// The function returns TypeJSON for two varieties of input:.
-func DetectJSON(ctx context.Context, openFn source.FileOpenFunc) (detected source.DriverType, score float32,
-        err error,
-) <span class="cov8" title="1">{
-        log := lg.From(ctx)
-        var r1, r2 io.ReadCloser
-        r1, err = openFn()
-        if err != nil </span><span class="cov0" title="0">{
-                return source.TypeNone, 0, errz.Err(err)
-        }</span>
-        <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r1)
+// DetectJSON returns a source.DriverDetectFunc that can detect JSON.
+func DetectJSON(sampleSize int) source.DriverDetectFunc <span class="cov8" title="1">{
+        return func(ctx context.Context, openFn source.FileOpenFunc) (detected source.DriverType, score float32,
+                err error,
+        ) </span><span class="cov8" title="1">{
+                log := lg.FromContext(ctx)
+                var r1, r2 io.ReadCloser
+                r1, err = openFn()
+                if err != nil </span><span class="cov0" title="0">{
+                        return source.TypeNone, 0, errz.Err(err)
+                }</span>
+                <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r1)
 
-        dec := stdj.NewDecoder(r1)
-        var tok stdj.Token
-        tok, err = dec.Token()
-        if err != nil </span><span class="cov8" title="1">{
-                return source.TypeNone, 0, nil
-        }</span>
+                dec := stdj.NewDecoder(r1)
+                var tok stdj.Token
+                tok, err = dec.Token()
+                if err != nil </span><span class="cov8" title="1">{
+                        return source.TypeNone, 0, nil
+                }</span>
 
-        <span class="cov8" title="1">delim, ok := tok.(stdj.Delim)
-        if !ok </span><span class="cov8" title="1">{
-                return source.TypeNone, 0, nil
-        }</span>
+                <span class="cov8" title="1">delim, ok := tok.(stdj.Delim)
+                if !ok </span><span class="cov8" title="1">{
+                        return source.TypeNone, 0, nil
+                }</span>
 
-        <span class="cov8" title="1">switch delim </span>{
-        default:<span class="cov0" title="0">
-                return source.TypeNone, 0, nil</span>
-        case leftBrace:<span class="cov8" title="1">
-                // The input is a single JSON object
-                r2, err = openFn()
+                <span class="cov8" title="1">switch delim </span>{
+                default:<span class="cov0" title="0">
+                        return source.TypeNone, 0, nil</span>
+                case leftBrace:<span class="cov8" title="1">
+                        // The input is a single JSON object
+                        r2, err = openFn()
 
-                // buf gets a copy of what is read from r2
-                buf := &amp;buffer{}
+                        // buf gets a copy of what is read from r2
+                        buf := &amp;buffer{}
 
+                        if err != nil </span><span class="cov0" title="0">{
+                                return source.TypeNone, 0, errz.Err(err)
+                        }</span>
+                        <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r2)
+
+                        dec = stdj.NewDecoder(io.TeeReader(r2, buf))
+                        var m map[string]any
+                        err = dec.Decode(&amp;m)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return source.TypeNone, 0, nil
+                        }</span>
+
+                        <span class="cov8" title="1">if dec.More() </span><span class="cov8" title="1">{
+                                // The input is supposed to be just a single object, so
+                                // it shouldn't have more tokens
+                                return source.TypeNone, 0, nil
+                        }</span>
+
+                        // If the input is all on a single line, then it could be
+                        // either JSON or JSONL. For single-line input, prefer JSONL.
+                        <span class="cov8" title="1">lineCount := stringz.LineCount(bytes.NewReader(buf.b), true)
+                        switch lineCount </span>{
+                        case -1:<span class="cov0" title="0">
+                                // should never happen
+                                return source.TypeNone, 0, errz.New("unknown problem reading JSON input")</span>
+                        case 0:<span class="cov0" title="0">
+                                // should never happen
+                                return source.TypeNone, 0, errz.New("JSON input is empty")</span>
+                        case 1:<span class="cov8" title="1">
+                                // If the input is a JSON object on a single line, it could
+                                // be TypeJSON or TypeJSONL. In deference to TypeJSONL, we
+                                // return 0.9 instead of 1.0
+                                return TypeJSON, 0.9, nil</span>
+                        default:<span class="cov8" title="1">
+                                return TypeJSON, 1.0, nil</span>
+                        }
+
+                case leftBracket:<span class="cov8" title="1"></span>
+                        // The input is one or more JSON objects inside an array
+                }
+
+                <span class="cov8" title="1">r2, err = openFn()
                 if err != nil </span><span class="cov0" title="0">{
                         return source.TypeNone, 0, errz.Err(err)
                 }</span>
                 <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r2)
 
-                dec = stdj.NewDecoder(io.TeeReader(r2, buf))
-                var m map[string]any
-                err = dec.Decode(&amp;m)
-                if err != nil </span><span class="cov0" title="0">{
-                        return source.TypeNone, 0, nil
-                }</span>
+                sc := newObjectInArrayScanner(r2)
+                var validObjCount int
+                var obj map[string]any
 
-                <span class="cov8" title="1">if dec.More() </span><span class="cov8" title="1">{
-                        // The input is supposed to be just a single object, so
-                        // it shouldn't have more tokens
-                        return source.TypeNone, 0, nil
-                }</span>
+                for </span><span class="cov8" title="1">{
+                        select </span>{
+                        case &lt;-ctx.Done():<span class="cov0" title="0">
+                                return source.TypeNone, 0, ctx.Err()</span>
+                        default:<span class="cov8" title="1"></span>
+                        }
 
-                // If the input is all on a single line, then it could be
-                // either JSON or JSONL. For single-line input, prefer JSONL.
-                <span class="cov8" title="1">lineCount := stringz.LineCount(bytes.NewReader(buf.b), true)
-                switch lineCount </span>{
-                case -1:<span class="cov0" title="0">
-                        // should never happen
-                        return source.TypeNone, 0, errz.New("unknown problem reading JSON input")</span>
-                case 0:<span class="cov0" title="0">
-                        // should never happen
-                        return source.TypeNone, 0, errz.New("JSON input is empty")</span>
-                case 1:<span class="cov8" title="1">
-                        // If the input is a JSON object on a single line, it could
-                        // be TypeJSON or TypeJSONL. In deference to TypeJSONL, we
-                        // return 0.9 instead of 1.0
-                        return TypeJSON, 0.9, nil</span>
-                default:<span class="cov8" title="1">
-                        return TypeJSON, 1.0, nil</span>
+                        <span class="cov8" title="1">obj, _, err = sc.next()
+                        if err != nil </span><span class="cov8" title="1">{
+                                return source.TypeNone, 0, ctx.Err()
+                        }</span>
+
+                        <span class="cov8" title="1">if obj == nil </span><span class="cov8" title="1">{ // end of input
+                                break</span>
+                        }
+
+                        <span class="cov8" title="1">validObjCount++
+                        if validObjCount &gt;= sampleSize </span><span class="cov8" title="1">{
+                                break</span>
+                        }
                 }
 
-        case leftBracket:<span class="cov8" title="1"></span>
-                // The input is one or more JSON objects inside an array
+                <span class="cov8" title="1">if validObjCount &gt; 0 </span><span class="cov8" title="1">{
+                        return TypeJSON, 1.0, nil
+                }</span>
+
+                <span class="cov0" title="0">return source.TypeNone, 0, nil</span>
         }
-
-        <span class="cov8" title="1">r2, err = openFn()
-        if err != nil </span><span class="cov0" title="0">{
-                return source.TypeNone, 0, errz.Err(err)
-        }</span>
-        <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r2)
-
-        sc := newObjectInArrayScanner(r2)
-        var validObjCount int
-        var obj map[string]any
-
-        for </span><span class="cov8" title="1">{
-                select </span>{
-                case &lt;-ctx.Done():<span class="cov0" title="0">
-                        return source.TypeNone, 0, ctx.Err()</span>
-                default:<span class="cov8" title="1"></span>
-                }
-
-                <span class="cov8" title="1">obj, _, err = sc.next()
-                if err != nil </span><span class="cov8" title="1">{
-                        return source.TypeNone, 0, ctx.Err()
-                }</span>
-
-                <span class="cov8" title="1">if obj == nil </span><span class="cov8" title="1">{ // end of input
-                        break</span>
-                }
-
-                <span class="cov8" title="1">validObjCount++
-                if validObjCount &gt;= driver.Tuning.SampleSize </span><span class="cov8" title="1">{
-                        break</span>
-                }
-        }
-
-        <span class="cov8" title="1">if validObjCount &gt; 0 </span><span class="cov8" title="1">{
-                return TypeJSON, 1.0, nil
-        }</span>
-
-        <span class="cov0" title="0">return source.TypeNone, 0, nil</span>
 }
 
 func importJSON(ctx context.Context, job importJob) error <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         r, err := job.openFn()
         if err != nil </span><span class="cov0" title="0">{
@@ -18515,80 +18548,82 @@ import (
         "github.com/neilotoole/sq/libsq/source"
 )
 
-// DetectJSONA implements source.DriverDetectFunc for TypeJSONA.
+// DetectJSONA returns a source.DriverDetectFunc for TypeJSONA.
 // Each line of input must be a valid JSON array.
-func DetectJSONA(ctx context.Context, openFn source.FileOpenFunc) (detected source.DriverType,
-        score float32, err error,
-) <span class="cov8" title="1">{
-        log := lg.From(ctx)
-        var r io.ReadCloser
-        r, err = openFn()
-        if err != nil </span><span class="cov0" title="0">{
-                return source.TypeNone, 0, errz.Err(err)
-        }</span>
-        <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r)
+func DetectJSONA(sampleSize int) source.DriverDetectFunc <span class="cov8" title="1">{
+        return func(ctx context.Context, openFn source.FileOpenFunc) (detected source.DriverType,
+                score float32, err error,
+        ) </span><span class="cov8" title="1">{
+                log := lg.FromContext(ctx)
+                var r io.ReadCloser
+                r, err = openFn()
+                if err != nil </span><span class="cov0" title="0">{
+                        return source.TypeNone, 0, errz.Err(err)
+                }</span>
+                <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r)
 
-        sc := bufio.NewScanner(r)
-        var validLines int
-        var line []byte
+                sc := bufio.NewScanner(r)
+                var validLines int
+                var line []byte
 
-        for sc.Scan() </span><span class="cov8" title="1">{
-                select </span>{
-                case &lt;-ctx.Done():<span class="cov0" title="0">
-                        return source.TypeNone, 0, ctx.Err()</span>
-                default:<span class="cov8" title="1"></span>
+                for sc.Scan() </span><span class="cov8" title="1">{
+                        select </span>{
+                        case &lt;-ctx.Done():<span class="cov0" title="0">
+                                return source.TypeNone, 0, ctx.Err()</span>
+                        default:<span class="cov8" title="1"></span>
+                        }
+
+                        <span class="cov8" title="1">if err = sc.Err(); err != nil </span><span class="cov0" title="0">{
+                                return source.TypeNone, 0, errz.Err(err)
+                        }</span>
+
+                        <span class="cov8" title="1">line = sc.Bytes()
+                        if len(line) == 0 </span><span class="cov8" title="1">{
+                                // Probably want to skip blank lines? Maybe
+                                continue</span>
+                        }
+
+                        // Each line of JSONA must open with left bracket
+                        <span class="cov8" title="1">if line[0] != '[' </span><span class="cov8" title="1">{
+                                return source.TypeNone, 0, nil
+                        }</span>
+
+                        // If the line is JSONA, it should marshall into []any
+                        <span class="cov8" title="1">var fields []any
+                        err = stdj.Unmarshal(line, &amp;fields)
+                        if err != nil </span><span class="cov8" title="1">{
+                                return source.TypeNone, 0, nil
+                        }</span>
+
+                        // JSONA must consist only of values, not objects. Any object
+                        // would get marshalled into a map[string]any, so
+                        // we check for that.
+                        <span class="cov8" title="1">for _, field := range fields </span><span class="cov8" title="1">{
+                                if _, ok := field.(map[string]any); ok </span><span class="cov8" title="1">{
+                                        return source.TypeNone, 0, nil
+                                }</span>
+                        }
+
+                        <span class="cov8" title="1">validLines++
+                        if validLines &gt;= sampleSize </span><span class="cov8" title="1">{
+                                break</span>
+                        }
                 }
 
                 <span class="cov8" title="1">if err = sc.Err(); err != nil </span><span class="cov0" title="0">{
                         return source.TypeNone, 0, errz.Err(err)
                 }</span>
 
-                <span class="cov8" title="1">line = sc.Bytes()
-                if len(line) == 0 </span><span class="cov8" title="1">{
-                        // Probably want to skip blank lines? Maybe
-                        continue</span>
-                }
-
-                // Each line of JSONA must open with left bracket
-                <span class="cov8" title="1">if line[0] != '[' </span><span class="cov8" title="1">{
-                        return source.TypeNone, 0, nil
+                <span class="cov8" title="1">if validLines &gt; 0 </span><span class="cov8" title="1">{
+                        return TypeJSONA, 1.0, nil
                 }</span>
 
-                // If the line is JSONA, it should marshall into []any
-                <span class="cov8" title="1">var fields []any
-                err = stdj.Unmarshal(line, &amp;fields)
-                if err != nil </span><span class="cov8" title="1">{
-                        return source.TypeNone, 0, nil
-                }</span>
-
-                // JSONA must consist only of values, not objects. Any object
-                // would get marshalled into a map[string]any, so
-                // we check for that.
-                <span class="cov8" title="1">for _, field := range fields </span><span class="cov8" title="1">{
-                        if _, ok := field.(map[string]any); ok </span><span class="cov8" title="1">{
-                                return source.TypeNone, 0, nil
-                        }</span>
-                }
-
-                <span class="cov8" title="1">validLines++
-                if validLines &gt;= driver.Tuning.SampleSize </span><span class="cov8" title="1">{
-                        break</span>
-                }
+                <span class="cov0" title="0">return source.TypeNone, 0, nil</span>
         }
-
-        <span class="cov8" title="1">if err = sc.Err(); err != nil </span><span class="cov0" title="0">{
-                return source.TypeNone, 0, errz.Err(err)
-        }</span>
-
-        <span class="cov8" title="1">if validLines &gt; 0 </span><span class="cov8" title="1">{
-                return TypeJSONA, 1.0, nil
-        }</span>
-
-        <span class="cov0" title="0">return source.TypeNone, 0, nil</span>
 }
 
 func importJSONA(ctx context.Context, job importJob) error <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         predictR, err := job.openFn()
         if err != nil </span><span class="cov0" title="0">{
@@ -18597,7 +18632,7 @@ func importJSONA(ctx context.Context, job importJob) error <span class="cov0" ti
 
         <span class="cov0" title="0">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, predictR)
 
-        colKinds, readMungeFns, err := detectColKindsJSONA(ctx, predictR)
+        colKinds, readMungeFns, err := detectColKindsJSONA(ctx, predictR, job.sampleSize)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -18629,7 +18664,11 @@ func importJSONA(ctx context.Context, job importJob) error <span class="cov0" ti
         }</span>
         <span class="cov0" title="0">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r)
 
-        insertWriter := libsq.NewDBWriter(job.destDB, tblDef.Name, driver.Tuning.RecordChSize)
+        insertWriter := libsq.NewDBWriter(
+                job.destDB,
+                tblDef.Name,
+                driver.OptRecordChannelSize.Get(job.destDB.Source().Options),
+        )
 
         var cancelFn context.CancelFunc
         ctx, cancelFn = context.WithCancel(ctx)
@@ -18724,7 +18763,7 @@ func startInsertJSONA(ctx context.Context, recordCh chan&lt;- sqlz.Record, errCh
 // detectColKindsJSONA reads JSONA lines from r, and returns
 // the kind of each field. The []readMungeFunc may contain a munge
 // func that should be applied to each value (or the element may be nil).
-func detectColKindsJSONA(ctx context.Context, r io.Reader) ([]kind.Kind, []kind.MungeFunc, error) <span class="cov8" title="1">{
+func detectColKindsJSONA(ctx context.Context, r io.Reader, sampleSize int) ([]kind.Kind, []kind.MungeFunc, error) <span class="cov8" title="1">{
         var (
                 err            error
                 totalLineCount int
@@ -18744,7 +18783,7 @@ func detectColKindsJSONA(ctx context.Context, r io.Reader) ([]kind.Kind, []kind.
                 default:<span class="cov8" title="1"></span>
                 }
 
-                <span class="cov8" title="1">if jLineCount &gt; driver.Tuning.SampleSize </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if jLineCount &gt; sampleSize </span><span class="cov8" title="1">{
                         break</span>
                 }
 
@@ -18851,75 +18890,79 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg"
 
         "github.com/neilotoole/sq/libsq/core/errz"
-        "github.com/neilotoole/sq/libsq/driver"
         "github.com/neilotoole/sq/libsq/source"
 )
 
-// DetectJSONL implements source.DriverDetectFunc.
-func DetectJSONL(ctx context.Context, openFn source.FileOpenFunc) (detected source.DriverType,
-        score float32, err error,
-) <span class="cov8" title="1">{
-        log := lg.From(ctx)
-        var r io.ReadCloser
-        r, err = openFn()
-        if err != nil </span><span class="cov0" title="0">{
-                return source.TypeNone, 0, errz.Err(err)
-        }</span>
-        <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r)
+// DetectJSONL returns a source.DriverDetectFunc that can
+// detect JSONL.
+func DetectJSONL(sampleSize int) source.DriverDetectFunc <span class="cov8" title="1">{
+        return func(ctx context.Context, openFn source.FileOpenFunc) (detected source.DriverType,
+                score float32, err error,
+        ) </span><span class="cov8" title="1">{
+                log := lg.FromContext(ctx)
+                var r io.ReadCloser
+                r, err = openFn()
+                if err != nil </span><span class="cov0" title="0">{
+                        return source.TypeNone, 0, errz.Err(err)
+                }</span>
+                <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, r)
 
-        sc := bufio.NewScanner(r)
-        var validLines int
-        var line []byte
+                sc := bufio.NewScanner(r)
+                var validLines int
+                var line []byte
 
-        for sc.Scan() </span><span class="cov8" title="1">{
-                select </span>{
-                case &lt;-ctx.Done():<span class="cov0" title="0">
-                        return source.TypeNone, 0, ctx.Err()</span>
-                default:<span class="cov8" title="1"></span>
+                for sc.Scan() </span><span class="cov8" title="1">{
+                        select </span>{
+                        case &lt;-ctx.Done():<span class="cov0" title="0">
+                                return source.TypeNone, 0, ctx.Err()</span>
+                        default:<span class="cov8" title="1"></span>
+                        }
+
+                        <span class="cov8" title="1">if err = sc.Err(); err != nil </span><span class="cov0" title="0">{
+                                return source.TypeNone, 0, errz.Err(err)
+                        }</span>
+
+                        <span class="cov8" title="1">line = sc.Bytes()
+                        line = bytes.TrimSpace(line)
+                        if len(line) == 0 </span><span class="cov8" title="1">{
+                                // Probably want to skip blank lines? Maybe
+                                continue</span>
+                        }
+
+                        // Each line of JSONL must be braced
+                        <span class="cov8" title="1">if line[0] != '{' || line[len(line)-1] != '}' </span><span class="cov8" title="1">{
+                                return source.TypeNone, 0, nil
+                        }</span>
+
+                        // If the line is JSONL, it should marshall into map[string]any
+                        <span class="cov8" title="1">var vals map[string]any
+                        err = stdj.Unmarshal(line, &amp;vals)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return source.TypeNone, 0, nil
+                        }</span>
+
+                        <span class="cov8" title="1">validLines++
+                        if validLines &gt;= sampleSize </span><span class="cov8" title="1">{
+                                break</span>
+                        }
                 }
 
                 <span class="cov8" title="1">if err = sc.Err(); err != nil </span><span class="cov0" title="0">{
                         return source.TypeNone, 0, errz.Err(err)
                 }</span>
 
-                <span class="cov8" title="1">line = sc.Bytes()
-                line = bytes.TrimSpace(line)
-                if len(line) == 0 </span><span class="cov8" title="1">{
-                        // Probably want to skip blank lines? Maybe
-                        continue</span>
-                }
-
-                // Each line of JSONL must be braced
-                <span class="cov8" title="1">if line[0] != '{' || line[len(line)-1] != '}' </span><span class="cov8" title="1">{
-                        return source.TypeNone, 0, nil
+                <span class="cov8" title="1">if validLines &gt; 0 </span><span class="cov8" title="1">{
+                        return TypeJSONL, 1.0, nil
                 }</span>
 
-                // If the line is JSONL, it should marshall into map[string]any
-                <span class="cov8" title="1">var vals map[string]any
-                err = stdj.Unmarshal(line, &amp;vals)
-                if err != nil </span><span class="cov0" title="0">{
-                        return source.TypeNone, 0, nil
-                }</span>
-
-                <span class="cov8" title="1">validLines++
-                if validLines &gt;= driver.Tuning.SampleSize </span><span class="cov8" title="1">{
-                        break</span>
-                }
+                <span class="cov0" title="0">return source.TypeNone, 0, nil</span>
         }
-
-        <span class="cov8" title="1">if err = sc.Err(); err != nil </span><span class="cov0" title="0">{
-                return source.TypeNone, 0, errz.Err(err)
-        }</span>
-
-        <span class="cov8" title="1">if validLines &gt; 0 </span><span class="cov8" title="1">{
-                return TypeJSONL, 1.0, nil
-        }</span>
-
-        <span class="cov0" title="0">return source.TypeNone, 0, nil</span>
 }
 
+// DetectJSONL implements source.DriverDetectFunc.
+
 func importJSONL(ctx context.Context, job importJob) error <span class="cov8" title="1">{ //nolint:gocognit
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         r, err := job.openFn()
         if err != nil </span><span class="cov0" title="0">{
@@ -19104,6 +19147,8 @@ import (
         "context"
         "database/sql"
 
+        "github.com/neilotoole/sq/drivers"
+
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
@@ -19190,7 +19235,7 @@ func (d *driveri) DriverMetadata() driver.Metadata <span class="cov8" title="1">
 
 // Open implements driver.DatabaseOpener.
 func (d *driveri) Open(ctx context.Context, src *source.Source) (driver.Database, error) <span class="cov0" title="0">{
-        lg.From(ctx).Debug(lgm.OpenSrc, lga.Src, src)
+        lg.FromContext(ctx).Debug(lgm.OpenSrc, lga.Src, src)
 
         dbase := &amp;database{log: d.log, src: src, clnup: cleanup.New(), files: d.files}
 
@@ -19210,8 +19255,8 @@ func (d *driveri) Open(ctx context.Context, src *source.Source) (driver.Database
                 fromSrc:    src,
                 openFn:     d.files.OpenFunc(src),
                 destDB:     dbase.impl,
-                sampleSize: driver.Tuning.SampleSize,
-                flatten:    true, // TODO: Should come from src.Options
+                sampleSize: drivers.OptIngestSampleSize.Get(src.Options),
+                flatten:    true,
         }
 
         err = d.importFn(ctx, job)
@@ -19327,12 +19372,6 @@ func (d *database) Close() error <span class="cov0" title="0">{
 
         return errz.Combine(d.impl.Close(), d.clnup.Run())
 }</span>
-
-var (
-        _ source.DriverDetectFunc = DetectJSON
-        _ source.DriverDetectFunc = DetectJSONA
-        _ source.DriverDetectFunc = DetectJSONL
-)
 </pre>
 		
 		<pre class="file" id="file91" style="display: none">package mysql
@@ -19344,6 +19383,8 @@ import (
         "reflect"
         "strings"
         "time"
+
+        "github.com/neilotoole/sq/libsq/core/options"
 
         "golang.org/x/sync/errgroup"
 
@@ -19517,7 +19558,7 @@ WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?`
 
 // getColumnMetadata returns column metadata for tblName.
 func getColumnMetadata(ctx context.Context, db sqlz.DB, tblName string) ([]*source.ColMetadata, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         const query = `SELECT column_name, data_type, column_type, ordinal_position, column_default,
        is_nullable, column_key, column_comment, extra
@@ -19583,6 +19624,8 @@ ORDER BY cols.ordinal_position ASC`
 // each SELECT COUNT(*) query. That said, the testing/benchmarking was
 // far from exhaustive, and this entire thing has a bit of a code smell.
 func getSourceMetadata(ctx context.Context, src *source.Source, db sqlz.DB) (*source.Metadata, error) <span class="cov0" title="0">{
+        ctx = options.NewContext(ctx, src.Options)
+
         md := &amp;source.Metadata{
                 SourceType:   Type,
                 DBDriverType: Type,
@@ -19591,7 +19634,7 @@ func getSourceMetadata(ctx context.Context, src *source.Source, db sqlz.DB) (*so
         }
 
         g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.Tuning.ErrgroupLimit)
+        g.SetLimit(driver.OptErrgroupLimit.Get(src.Options))
 
         g.Go(func() error </span><span class="cov0" title="0">{
                 return doRetry(gCtx, func() error </span><span class="cov0" title="0">{
@@ -19646,7 +19689,7 @@ func setSourceSummaryMeta(ctx context.Context, db sqlz.DB, md *source.Metadata) 
 
 // getDBVarsMeta returns the database variables.
 func getDBVarsMeta(ctx context.Context, db sqlz.DB) ([]source.DBVar, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         var dbVars []source.DBVar
 
         rows, err := db.QueryContext(ctx, "SHOW VARIABLES")
@@ -19678,7 +19721,7 @@ func getDBVarsMeta(ctx context.Context, db sqlz.DB) ([]source.DBVar, error) <spa
 // This function should be revisited to see if there's a better way
 // to implement it.
 func getAllTblMetas(ctx context.Context, db sqlz.DB) ([]*source.TableMetadata, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         const query = `SELECT t.TABLE_SCHEMA, t.TABLE_NAME, t.TABLE_TYPE, t.TABLE_COMMENT,
        (DATA_LENGTH + INDEX_LENGTH) AS table_size,
@@ -19712,7 +19755,7 @@ ORDER BY c.TABLE_NAME ASC, c.ORDINAL_POSITION ASC`
         // g is an errgroup for fetching the
         // row count for each table.
         g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.Tuning.ErrgroupLimit)
+        g.SetLimit(driver.OptErrgroupLimit.Get(options.FromContext(ctx)))
 
         rows, err := db.QueryContext(ctx, query)
         if err != nil </span><span class="cov0" title="0">{
@@ -19934,6 +19977,8 @@ import (
         "errors"
         "fmt"
         "strings"
+
+        "github.com/neilotoole/sq/libsq/core/options"
 
         "github.com/neilotoole/sq/libsq/core/retry"
 
@@ -20233,7 +20278,7 @@ func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName st
 
 // Open implements driver.DatabaseOpener.
 func (d *driveri) Open(ctx context.Context, src *source.Source) (driver.Database, error) <span class="cov0" title="0">{
-        lg.From(ctx).Debug(lgm.OpenSrc, lga.Src, src)
+        lg.FromContext(ctx).Debug(lgm.OpenSrc, lga.Src, src)
 
         db, err := d.doOpen(ctx, src)
         if err != nil </span><span class="cov0" title="0">{
@@ -20417,7 +20462,8 @@ func dsnFromLocation(src *source.Source, parseTime bool) (string, error) <span c
 
 // doRetry executes fn with retry on isErrTooManyConnections.
 func doRetry(ctx context.Context, fn func() error) error <span class="cov0" title="0">{
-        return retry.Do(ctx, driver.Tuning.MaxRetryInterval, fn, isErrTooManyConnections)
+        maxRetryInterval := driver.OptMaxRetryInterval.Get(options.FromContext(ctx))
+        return retry.Do(ctx, maxRetryInterval, fn, isErrTooManyConnections)
 }</span>
 </pre>
 		
@@ -20648,6 +20694,8 @@ import (
         "reflect"
         "strings"
 
+        "github.com/neilotoole/sq/libsq/core/options"
+
         "github.com/neilotoole/sq/libsq/driver"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
@@ -20817,7 +20865,8 @@ func toNullableScanType(log *slog.Logger, colName, dbTypeName string, knd kind.K
 }
 
 func getSourceMetadata(ctx context.Context, src *source.Source, db sqlz.DB) (*source.Metadata, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
+        ctx = options.NewContext(ctx, src.Options)
 
         md := &amp;source.Metadata{
                 Handle:       src.Handle,
@@ -20854,7 +20903,7 @@ current_setting('server_version'), version(), "current_user"()`
         }</span>
 
         <span class="cov0" title="0">g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.Tuning.ErrgroupLimit)
+        g.SetLimit(driver.OptErrgroupLimit.Get(src.Options))
         tblMetas := make([]*source.TableMetadata, len(tblNames))
         for i := range tblNames </span><span class="cov0" title="0">{
                 i := i
@@ -20910,7 +20959,7 @@ current_setting('server_version'), version(), "current_user"()`
 }
 
 func getPgSettings(ctx context.Context, db sqlz.DB) ([]source.DBVar, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         rows, err := db.QueryContext(ctx, "SELECT name, setting FROM pg_settings ORDER BY name")
         if err != nil </span><span class="cov0" title="0">{
                 return nil, errz.Err(err)
@@ -20939,7 +20988,7 @@ func getPgSettings(ctx context.Context, db sqlz.DB) ([]source.DBVar, error) <spa
 // getAllTable names returns all table (or view) names in the current
 // catalog &amp; schema.
 func getAllTableNames(ctx context.Context, db sqlz.DB) ([]string, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         const tblNamesQuery = `SELECT table_name FROM information_schema.tables
 WHERE table_catalog = current_catalog AND table_schema = current_schema()
@@ -20970,7 +21019,7 @@ ORDER BY table_name`
 }
 
 func getTableMetadata(ctx context.Context, db sqlz.DB, tblName string) (*source.TableMetadata, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         const tblsQueryTpl = `SELECT table_catalog, table_schema, table_name, table_type, is_insertable_into,
   (SELECT COUNT(*) FROM "%s") AS table_row_count,
@@ -21091,7 +21140,7 @@ type pgColumn struct {
 
 // getPgColumns queries the column metadata for tblName.
 func getPgColumns(ctx context.Context, db sqlz.DB, tblName string) ([]*pgColumn, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         // colsQuery gets column information from information_schema.columns.
         //
@@ -21189,7 +21238,7 @@ func colMetaFromPgColumn(log *slog.Logger, pgCol *pgColumn) *source.ColMetadata 
 // are returned. If tblName is specified, constraints just for that
 // table are returned.
 func getPgConstraints(ctx context.Context, db sqlz.DB, tblName string) ([]*pgConstraint, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         var args []any
         query := `SELECT kcu.table_catalog,kcu.table_schema,kcu.table_name,kcu.column_name,
@@ -21325,6 +21374,8 @@ import (
         "strconv"
         "strings"
 
+        "github.com/neilotoole/sq/libsq/core/options"
+
         "github.com/jackc/pgx/v5/pgconn"
 
         "github.com/neilotoole/sq/libsq/core/retry"
@@ -21434,7 +21485,7 @@ func (d *driveri) Renderer() *render.Renderer <span class="cov0" title="0">{
 
 // Open implements driver.DatabaseOpener.
 func (d *driveri) Open(ctx context.Context, src *source.Source) (driver.Database, error) <span class="cov0" title="0">{
-        lg.From(ctx).Debug(lgm.OpenSrc, lga.Src, src)
+        lg.FromContext(ctx).Debug(lgm.OpenSrc, lga.Src, src)
 
         db, err := d.doOpen(ctx, src)
         if err != nil </span><span class="cov0" title="0">{
@@ -21445,6 +21496,7 @@ func (d *driveri) Open(ctx context.Context, src *source.Source) (driver.Database
 }
 
 func (d *driveri) doOpen(ctx context.Context, src *source.Source) (*sql.DB, error) <span class="cov0" title="0">{
+        ctx = options.NewContext(ctx, src.Options)
         dbCfg, err := pgxpool.ParseConfig(src.Location)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, errz.Err(err)
@@ -21457,7 +21509,7 @@ func (d *driveri) doOpen(ctx context.Context, src *source.Source) (*sql.DB, erro
                 var dbErr error
                 db, dbErr = sql.Open(dbDrvr, connStr)
                 if dbErr != nil </span><span class="cov0" title="0">{
-                        lg.From(ctx).Error("postgres open, may retry", lga.Err, dbErr)
+                        lg.FromContext(ctx).Error("postgres open, may retry", lga.Err, dbErr)
                 }</span>
                 <span class="cov0" title="0">return dbErr</span>
         }); err != nil <span class="cov0" title="0">{
@@ -21765,7 +21817,7 @@ func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName st
 // getTableColumnNames consults postgres's information_schema.columns table,
 // returning the names of the table's columns in ordinal order.
 func getTableColumnNames(ctx context.Context, db sqlz.DB, tblName string) ([]string, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         const query = `SELECT column_name FROM information_schema.columns
         WHERE table_schema = CURRENT_SCHEMA()
         AND table_name = $1
@@ -21916,7 +21968,8 @@ func hasErrCode(err error, code string) bool <span class="cov8" title="1">{
 
 // doRetry executes fn with retry on isErrTooManyConnections.
 func doRetry(ctx context.Context, fn func() error) error <span class="cov0" title="0">{
-        return retry.Do(ctx, driver.Tuning.MaxRetryInterval, fn, isErrTooManyConnections)
+        maxRetryInterval := driver.OptMaxRetryInterval.Get(options.FromContext(ctx))
+        return retry.Do(ctx, maxRetryInterval, fn, isErrTooManyConnections)
 }</span>
 </pre>
 		
@@ -22306,7 +22359,7 @@ func DBTypeForKind(knd kind.Kind) string <span class="cov8" title="1">{
 
 // getTableMetadata returns metadata for tblName in db.
 func getTableMetadata(ctx context.Context, db sqlz.DB, tblName string) (*source.TableMetadata, error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         tblMeta := &amp;source.TableMetadata{Name: tblName}
         // Note that there's no easy way of getting the physical size of
         // a table, so tblMeta.Size remains nil.
@@ -22374,7 +22427,7 @@ func getTableMetadata(ctx context.Context, db sqlz.DB, tblName string) (*source.
 // getAllTblMeta gets metadata for each of the
 // non-system tables in db.
 func getAllTblMeta(ctx context.Context, db sqlz.DB) ([]*source.TableMetadata, error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         // This query returns a row for each column of each table,
         // order by table name then col id (ordinal).
         // Results will look like:
@@ -22481,7 +22534,7 @@ ORDER BY m.name, p.cid
 
 // getTblRowCounts returns the number of rows in each table.
 func getTblRowCounts(ctx context.Context, db sqlz.DB, tblNames []string) ([]int64, error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         // See: https://stackoverflow.com/questions/7524612/how-to-count-rows-from-multiple-tables-in-sqlite
         //
@@ -22786,7 +22839,7 @@ func (d *driveri) DriverMetadata() driver.Metadata <span class="cov8" title="1">
 
 // Open implements driver.DatabaseOpener.
 func (d *driveri) Open(ctx context.Context, src *source.Source) (driver.Database, error) <span class="cov8" title="1">{
-        lg.From(ctx).Debug(lgm.OpenSrc, lga.Src, src)
+        lg.FromContext(ctx).Debug(lgm.OpenSrc, lga.Src, src)
 
         db, err := d.doOpen(ctx, src)
         if err != nil </span><span class="cov0" title="0">{
@@ -23551,7 +23604,7 @@ func (d *database) Close() error <span class="cov8" title="1">{
 // src points at this file. The returned clnup func closes that
 // db file and deletes it.
 func NewScratchSource(ctx context.Context, name string) (src *source.Source, clnup func() error, err error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         name = stringz.SanitizeAlphaNumeric(name, '_')
         _, f, cleanFn, err := source.TempDirFile(name + ".sqlite")
         if err != nil </span><span class="cov0" title="0">{
@@ -23643,6 +23696,8 @@ import (
         "fmt"
         "strconv"
         "strings"
+
+        "github.com/neilotoole/sq/libsq/core/options"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
@@ -23750,7 +23805,8 @@ func setScanType(ct *sqlz.ColumnTypeData, knd kind.Kind) <span class="cov0" titl
 }
 
 func getSourceMetadata(ctx context.Context, src *source.Source, db sqlz.DB) (*source.Metadata, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
+        ctx = options.NewContext(ctx, src.Options)
 
         const query = `SELECT DB_NAME(), SCHEMA_NAME(), SERVERPROPERTY('ProductVersion'), @@VERSION,
 (SELECT SUM(size) * 8192
@@ -23779,7 +23835,7 @@ GROUP BY database_id) AS total_size_bytes`
         }</span>
 
         <span class="cov0" title="0">g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.Tuning.ErrgroupLimit)
+        g.SetLimit(driver.OptErrgroupLimit.Get(src.Options))
         tblMetas := make([]*source.TableMetadata, len(tblNames))
         for i := range tblNames </span><span class="cov0" title="0">{
                 i := i
@@ -23893,7 +23949,7 @@ func getTableMetadata(ctx context.Context, db sqlz.DB, tblCatalog,
                         Name:         dbCols[i].ColumnName,
                         Position:     dbCols[i].OrdinalPosition,
                         BaseType:     dbCols[i].DataType,
-                        Kind:         kindFromDBTypeName(lg.From(ctx), dbCols[i].ColumnName, dbCols[i].DataType),
+                        Kind:         kindFromDBTypeName(lg.FromContext(ctx), dbCols[i].ColumnName, dbCols[i].DataType),
                         Nullable:     dbCols[i].Nullable.Bool,
                         DefaultValue: dbCols[i].ColumnDefault.String,
                 }
@@ -23934,7 +23990,7 @@ func getTableMetadata(ctx context.Context, db sqlz.DB, tblCatalog,
 // getAllTables returns all of the table names, and the table types
 // (i.e. "BASE TABLE" or "VIEW").
 func getAllTables(ctx context.Context, db sqlz.DB) (tblNames, tblTypes []string, err error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         const query = `SELECT TABLE_NAME, TABLE_TYPE FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_TYPE='BASE TABLE' OR TABLE_TYPE='VIEW'
@@ -23965,7 +24021,7 @@ ORDER BY TABLE_NAME ASC, TABLE_TYPE ASC`
 }
 
 func getColumnMeta(ctx context.Context, db sqlz.DB, tblCatalog, tblSchema, tblName string) ([]columnMeta, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         // TODO: sq doesn't use all of these columns, no need to select them all.
         const query = `SELECT
@@ -24011,7 +24067,7 @@ func getColumnMeta(ctx context.Context, db sqlz.DB, tblCatalog, tblSchema, tblNa
 }
 
 func getConstraints(ctx context.Context, db sqlz.DB, tblCatalog, tblSchema, tblName string) ([]constraintMeta, error) <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         const query = `SELECT kcu.TABLE_CATALOG, kcu.TABLE_SCHEMA, kcu.TABLE_NAME,  tc.CONSTRAINT_TYPE,
        kcu.COLUMN_NAME, kcu.CONSTRAINT_NAME
@@ -24400,7 +24456,7 @@ func (d *driveri) Renderer() *render.Renderer <span class="cov0" title="0">{
 
 // Open implements driver.DatabaseOpener.
 func (d *driveri) Open(ctx context.Context, src *source.Source) (driver.Database, error) <span class="cov0" title="0">{
-        lg.From(ctx).Debug(lgm.OpenSrc, lga.Src, src)
+        lg.FromContext(ctx).Debug(lgm.OpenSrc, lga.Src, src)
 
         db, err := d.doOpen(ctx, src)
         if err != nil </span><span class="cov0" title="0">{
@@ -25320,7 +25376,7 @@ func (d *drvr) DriverMetadata() driver.Metadata <span class="cov8" title="1">{
 
 // Open implements driver.DatabaseOpener.
 func (d *drvr) Open(ctx context.Context, src *source.Source) (driver.Database, error) <span class="cov8" title="1">{
-        lg.From(ctx).Debug(lgm.OpenSrc, lga.Src, src)
+        lg.FromContext(ctx).Debug(lgm.OpenSrc, lga.Src, src)
 
         clnup := cleanup.New()
 
@@ -25620,7 +25676,7 @@ func Import(ctx context.Context, def *userdriver.DriverDef, data io.Reader, dest
         }</span>
 
         <span class="cov8" title="1">im := &amp;importer{
-                log:           lg.From(ctx),
+                log:           lg.FromContext(ctx),
                 def:           def,
                 selStack:      newSelStack(),
                 rowStack:      newRowStack(),
@@ -26221,7 +26277,7 @@ import (
 
 // xlsxToScratch loads the data in xlFile into scratchDB.
 func xlsxToScratch(ctx context.Context, src *source.Source, xlFile *xlsx.File, scratchDB driver.Database) error <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         start := time.Now()
         log.Debug("Beginning import from XLSX",
                 lga.Src, src,
@@ -26283,7 +26339,7 @@ func xlsxToScratch(ctx context.Context, src *source.Source, xlFile *xlsx.File, s
 func importSheetToTable(ctx context.Context, sheet *xlsx.Sheet, hasHeader bool,
         scratchDB driver.Database, tblDef *sqlmodel.TableDef,
 ) error <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         startTime := time.Now()
 
         conn, err := scratchDB.DB().Conn(ctx)
@@ -26381,7 +26437,7 @@ func buildTblDefsForSheets(ctx context.Context, sheets []*xlsx.Sheet, hasHeader 
                         default:<span class="cov8" title="1"></span>
                         }
 
-                        <span class="cov8" title="1">tblDef, err := buildTblDefForSheet(lg.From(gCtx), sheets[i], hasHeader)
+                        <span class="cov8" title="1">tblDef, err := buildTblDefForSheet(lg.FromContext(gCtx), sheets[i], hasHeader)
                         if err != nil </span><span class="cov0" title="0">{
                                 return err
                         }</span>
@@ -26838,7 +26894,7 @@ var _ source.DriverDetectFunc = DetectXLSX
 func DetectXLSX(ctx context.Context, openFn source.FileOpenFunc) (detected source.DriverType, score float32,
         err error,
 ) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         var r io.ReadCloser
         r, err = openFn()
         if err != nil </span><span class="cov0" title="0">{
@@ -26880,7 +26936,7 @@ func (d *Driver) DriverMetadata() driver.Metadata <span class="cov8" title="1">{
 
 // Open implements driver.DatabaseOpener.
 func (d *Driver) Open(ctx context.Context, src *source.Source) (driver.Database, error) <span class="cov8" title="1">{
-        lg.From(ctx).Debug(lgm.OpenSrc, lga.Src, src)
+        lg.FromContext(ctx).Debug(lgm.OpenSrc, lga.Src, src)
 
         r, err := d.files.Open(src)
         if err != nil </span><span class="cov0" title="0">{
@@ -37742,15 +37798,14 @@ import (
 type contextKey struct{}
 
 // NewContext returns a context that contains the given Logger.
-// Use From to retrieve the Logger.
+// Use FromContext to retrieve the Logger.
 func NewContext(ctx context.Context, l *slog.Logger) context.Context <span class="cov8" title="1">{
         return context.WithValue(ctx, contextKey{}, l)
 }</span>
 
-// From returns the Logger stored in ctx by NewContext, or the Discard
-// Logger if there is none. This function is typically named FromContext,
-// but we're experimenting with simply naming it From.
-func From(ctx context.Context) *slog.Logger <span class="cov8" title="1">{
+// FromContext returns the Logger stored in ctx by NewContext,
+// or the Discard logger if there is none.
+func FromContext(ctx context.Context) *slog.Logger <span class="cov8" title="1">{
         v := ctx.Value(contextKey{})
         if v == nil </span><span class="cov8" title="1">{
                 return Discard()
@@ -38431,6 +38486,7 @@ func (op Duration) Get(o Options) time.Duration <span class="cov8" title="1">{
 package options
 
 import (
+        "context"
         "fmt"
         "sync"
         "time"
@@ -38440,6 +38496,32 @@ import (
         "github.com/samber/lo"
         "golang.org/x/exp/slices"
 )
+
+type contextKey struct{}
+
+// NewContext returns a context that contains the given Options.
+// Use FromContext to retrieve the Options.
+//
+// NOTE: It's questionable whether we need to engage in this context
+// business with Options. This is a bit of an experiment.
+func NewContext(ctx context.Context, o Options) context.Context <span class="cov8" title="1">{
+        return context.WithValue(ctx, contextKey{}, o)
+}</span>
+
+// FromContext returns the Options stored in ctx by NewContext, or nil
+// if no such Options.
+func FromContext(ctx context.Context) Options <span class="cov8" title="1">{
+        v := ctx.Value(contextKey{})
+        if v == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">if v, ok := v.(Options); ok </span><span class="cov8" title="1">{
+                return v
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
 
 // Registry is a registry of Opt instances.
 type Registry struct {
@@ -39574,7 +39656,8 @@ func FormatFloat(f float64) string <span class="cov8" title="1">{
 }</span>
 
 // ByteSized returns a human-readable byte size, e.g. "2.1 MB", "3.0 TB", etc.
-// TODO: replace this usage with "github.com/c2h5oh/datasize"
+// TODO: replace this usage with "github.com/c2h5oh/datasize",
+// or maybe https://github.com/docker/go-units/.
 func ByteSized(size int64, precision int, sep string) string <span class="cov0" title="0">{
         f := float64(size)
         tpl := "%." + strconv.Itoa(precision) + "f" + sep
@@ -40316,7 +40399,7 @@ func (w *DBWriter) Open(ctx context.Context, cancelFn context.CancelFunc, recMet
 
                                         err = &lt;-w.bi.ErrCh // Wait for batch inserter to complete
                                         if err != nil </span><span class="cov0" title="0">{
-                                                lg.From(ctx).Error(err.Error())
+                                                lg.FromContext(ctx).Error(err.Error())
                                                 w.addErrs(err)
                                                 w.rollback(ctx, tx, err)
                                                 return
@@ -40324,10 +40407,10 @@ func (w *DBWriter) Open(ctx context.Context, cancelFn context.CancelFunc, recMet
 
                                         <span class="cov8" title="1">commitErr := errz.Err(tx.Commit())
                                         if commitErr != nil </span><span class="cov0" title="0">{
-                                                lg.From(ctx).Error(commitErr.Error())
+                                                lg.FromContext(ctx).Error(commitErr.Error())
                                                 w.addErrs(commitErr)
                                         }</span> else<span class="cov8" title="1"> {
-                                                lg.From(ctx).Debug("Tx commit success",
+                                                lg.FromContext(ctx).Debug("Tx commit success",
                                                         lga.Target, source.Target(w.destDB.Source(), w.destTbl))
                                         }</span>
 
@@ -40382,11 +40465,11 @@ func (w *DBWriter) addErrs(errs ...error) <span class="cov0" title="0">{
 // need to close those manually.
 func (w *DBWriter) rollback(ctx context.Context, tx *sql.Tx, causeErrs ...error) <span class="cov0" title="0">{
         // Guaranteed to be at least one causeErr
-        lg.From(ctx).Error("failed to insert to %s.%s: tx rollback due to: %s",
+        lg.FromContext(ctx).Error("failed to insert to %s.%s: tx rollback due to: %s",
                 w.destDB.Source().Handle, w.destTbl, causeErrs[0])
 
         rollbackErr := errz.Err(tx.Rollback())
-        lg.WarnIfError(lg.From(ctx), lgm.TxRollback, rollbackErr)
+        lg.WarnIfError(lg.FromContext(ctx), lgm.TxRollback, rollbackErr)
 
         w.addErrs(causeErrs...)
         w.addErrs(rollbackErr)
@@ -40506,7 +40589,7 @@ import (
 func ConfigureDB(ctx context.Context, db *sql.DB, o options.Options) <span class="cov8" title="1">{
         o2 := options.Effective(o, OptConnMaxOpen, OptConnMaxIdle, OptConnMaxIdleTime, OptConnMaxLifetime)
 
-        lg.From(ctx).Debug("Setting config on DB conn", "config", o2)
+        lg.FromContext(ctx).Debug("Setting config on DB conn", "config", o2)
 
         db.SetMaxOpenConns(OptConnMaxOpen.Get(o2))
         db.SetMaxIdleConns(OptConnMaxIdle.Get(o2))
@@ -40529,7 +40612,7 @@ A value of zero indicates no limit.`,
                 "conn.max-idle",
                 2,
                 "",
-                "source", "sql",
+                "source",
         )
 
         // OptConnMaxIdleTime controls sql.DB.SetConnMaxIdleTime.
@@ -40537,7 +40620,7 @@ A value of zero indicates no limit.`,
                 "conn.max-idle-time",
                 time.Second*2,
                 "",
-                "source", "sql",
+                "source",
         )
 
         // OptConnMaxLifetime controls sql.DB.SetConnMaxLifetime.
@@ -40545,7 +40628,41 @@ A value of zero indicates no limit.`,
                 "conn.max-lifetime",
                 time.Minute*10,
                 "",
-                "source", "sql",
+                "source",
+        )
+
+        // OptMaxRetryInterval is the maximum interval to wait
+        // between retries.
+        OptMaxRetryInterval = options.NewDuration(
+                "retry.max-interval",
+                time.Second*3,
+                `The maximum interval to wait between retries.
+If an operation is retryable (for example, if the DB has too many clients),
+repeated retry operations back off, typically using a Fibonacci or exponential
+backoff. This option controls the maximum interval between retry attempts.
+`,
+                "source",
+        )
+
+        // OptErrgroupLimit controls the maximum number of goroutines that can be spawned
+        // by an errgroup.
+        OptErrgroupLimit = options.NewInt("errgroup.limit",
+                16,
+                `Controls the maximum number of goroutines that can be spawned
+by an errgroup. Note that this is the limit for any one errgroup, but not a
+ceiling on the total number of goroutines spawned, as some errgroups may
+themselves start an errgroup.
+
+This knob is primarily for internal use. Ultimately this knob should go away,
+in favor of dynamic errgroup limit setting based on availability
+of additional DB conns, etc.`,
+                "internal")
+
+        // OptRecordChannelSize is the size of the buffer chan for record
+        // insertion/writing.
+        OptRecordChannelSize = options.NewInt("internal.record-buffer-size",
+                1024,
+                `Controls the size of the buffer channel for record insertion/writing.`,
         )
 )
 
@@ -40780,7 +40897,7 @@ func NewDatabases(log *slog.Logger, drvrs Provider, scratchSrcFn ScratchSrcFunc)
 //
 // Open implements DatabaseOpener.
 func (d *Databases) Open(ctx context.Context, src *source.Source) (Database, error) <span class="cov8" title="1">{
-        lg.From(ctx).Debug(lgm.OpenSrc, lga.Src, src)
+        lg.FromContext(ctx).Debug(lgm.OpenSrc, lga.Src, src)
 
         d.mu.Lock()
         defer d.mu.Unlock()
@@ -41301,7 +41418,7 @@ func (bi BatchInsert) Munge(rec []any) error <span class="cov8" title="1">{
 func NewBatchInsert(ctx context.Context, drvr SQLDriver, db sqlz.DB,
         destTbl string, destColNames []string, batchSize int,
 ) (*BatchInsert, error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         err := requireSingleConn(db)
         if err != nil </span><span class="cov0" title="0">{
@@ -41616,6 +41733,8 @@ import (
         "context"
         "fmt"
 
+        "github.com/neilotoole/sq/libsq/core/options"
+
         "github.com/neilotoole/sq/libsq/ast/render"
 
         "github.com/neilotoole/sq/libsq/core/lg"
@@ -41659,7 +41778,7 @@ type engine struct {
 }
 
 func newEngine(ctx context.Context, qc *QueryContext, query string) (*engine, error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         a, err := ast.Parse(log, query)
         if err != nil </span><span class="cov0" title="0">{
@@ -41712,7 +41831,7 @@ func (ng *engine) executeTasks(ctx context.Context) error <span class="cov8" tit
         }
 
         <span class="cov0" title="0">g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.Tuning.ErrgroupLimit)
+        g.SetLimit(driver.OptErrgroupLimit.Get(options.FromContext(ctx)))
 
         for _, task := range ng.tasks </span><span class="cov0" title="0">{
                 task := task
@@ -41907,7 +42026,7 @@ func (jt *joinCopyTask) executeTask(ctx context.Context) error <span class="cov0
 func execCopyTable(ctx context.Context, fromDB driver.Database, fromTblName string,
         destDB driver.Database, destTblName string,
 ) error <span class="cov0" title="0">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         createTblHook := func(ctx context.Context, originRecMeta sqlz.RecordMeta, destDB driver.Database,
                 tx sqlz.DB,
@@ -41924,7 +42043,12 @@ func execCopyTable(ctx context.Context, fromDB driver.Database, fromTblName stri
                 <span class="cov0" title="0">return nil</span>
         }
 
-        <span class="cov0" title="0">inserter := NewDBWriter(destDB, destTblName, driver.Tuning.RecordChSize, createTblHook)
+        <span class="cov0" title="0">inserter := NewDBWriter(
+                destDB,
+                destTblName,
+                driver.OptRecordChannelSize.Get(destDB.Source().Options),
+                createTblHook,
+        )
 
         query := "SELECT * FROM " + fromDB.SQLDriver().Dialect().Enquote(fromTblName)
         err := QuerySQL(ctx, fromDB, inserter, query)
@@ -42169,7 +42293,7 @@ func SLQ2SQL(ctx context.Context, qc *QueryContext, query string) (targetSQL str
 // to wait for recw to complete.
 // The caller is responsible for closing dbase.
 func QuerySQL(ctx context.Context, dbase driver.Database, recw RecordWriter, query string, args ...any) error <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
 
         rows, err := dbase.DB().QueryContext(ctx, query, args...)
         if err != nil </span><span class="cov0" title="0">{
@@ -43639,7 +43763,7 @@ type Files struct {
 
 // NewFiles returns a new Files instance.
 func NewFiles(ctx context.Context) (*Files, error) <span class="cov8" title="1">{
-        fs := &amp;Files{clnup: cleanup.New(), log: lg.From(ctx)}
+        fs := &amp;Files{clnup: cleanup.New(), log: lg.FromContext(ctx)}
 
         tmpdir, err := os.MkdirTemp("", "sq_files_fscache_*")
         if err != nil </span><span class="cov0" title="0">{
@@ -44053,7 +44177,7 @@ var _ DriverDetectFunc = DetectMagicNumber
 // the start of files.
 func DetectMagicNumber(ctx context.Context, openFn FileOpenFunc,
 ) (detected DriverType, score float32, err error) <span class="cov8" title="1">{
-        log := lg.From(ctx)
+        log := lg.FromContext(ctx)
         var r io.ReadCloser
         r, err = openFn()
         if err != nil </span><span class="cov0" title="0">{
@@ -46047,6 +46171,8 @@ import (
         "testing"
         "time"
 
+        "github.com/neilotoole/sq/drivers"
+
         "github.com/neilotoole/sq/cli"
         "github.com/neilotoole/sq/cli/buildinfo"
         "github.com/neilotoole/sq/cli/config/yamlstore"
@@ -46214,7 +46340,11 @@ func (h *Helper) init() <span class="cov8" title="1">{
                 h.registry.AddProvider(json.TypeJSON, jsonp)
                 h.registry.AddProvider(json.TypeJSONA, jsonp)
                 h.registry.AddProvider(json.TypeJSONL, jsonp)
-                h.files.AddDriverDetectors(json.DetectJSON, json.DetectJSONA, json.DetectJSONL)
+                h.files.AddDriverDetectors(
+                        json.DetectJSON(drivers.OptIngestSampleSize.Get(nil)),
+                        json.DetectJSONA(drivers.OptIngestSampleSize.Get(nil)),
+                        json.DetectJSONL(drivers.OptIngestSampleSize.Get(nil)),
+                )
 
                 h.registry.AddProvider(xlsx.Type, &amp;xlsx.Provider{Log: log, Scratcher: h.databases, Files: h.files})
                 h.files.AddDriverDetectors(xlsx.DetectXLSX)
@@ -46769,7 +46899,7 @@ func DriverDetectors() []source.DriverDetectFunc <span class="cov8" title="1">{
                 source.DetectMagicNumber,
                 xlsx.DetectXLSX,
                 csv.DetectCSV, csv.DetectTSV,
-                /*json.DetectJSON,*/ json.DetectJSONA, json.DetectJSONL, // FIXME: enable DetectJSON when it's ready
+                /*json.DetectJSON,*/ json.DetectJSONA(1000), json.DetectJSONL(1000), // FIXME: enable DetectJSON when it's ready
         }
 }</span>
 
