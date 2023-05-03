@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/neilotoole/sq/cli/buildinfo/buildinfo.go (22.7%)</option>
 				
-				<option value="file1">github.com/neilotoole/sq/cli/cli.go (78.0%)</option>
+				<option value="file1">github.com/neilotoole/sq/cli/cli.go (77.4%)</option>
 				
 				<option value="file2">github.com/neilotoole/sq/cli/cmd_add.go (44.0%)</option>
 				
@@ -65,7 +65,7 @@
 				
 				<option value="file4">github.com/neilotoole/sq/cli/cmd_config.go (50.0%)</option>
 				
-				<option value="file5">github.com/neilotoole/sq/cli/cmd_config_edit.go (2.7%)</option>
+				<option value="file5">github.com/neilotoole/sq/cli/cmd_config_edit.go (1.6%)</option>
 				
 				<option value="file6">github.com/neilotoole/sq/cli/cmd_config_get.go (20.6%)</option>
 				
@@ -173,11 +173,11 @@
 				
 				<option value="file58">github.com/neilotoole/sq/cli/output/markdownw/markdownw.go (84.1%)</option>
 				
-				<option value="file59">github.com/neilotoole/sq/cli/output/printing.go (100.0%)</option>
+				<option value="file59">github.com/neilotoole/sq/cli/output/printing.go (81.2%)</option>
 				
 				<option value="file60">github.com/neilotoole/sq/cli/output/raww/raww.go (76.2%)</option>
 				
-				<option value="file61">github.com/neilotoole/sq/cli/output/tablew/configw.go (4.8%)</option>
+				<option value="file61">github.com/neilotoole/sq/cli/output/tablew/configw.go (4.5%)</option>
 				
 				<option value="file62">github.com/neilotoole/sq/cli/output/tablew/errorwriter.go (100.0%)</option>
 				
@@ -209,11 +209,11 @@
 				
 				<option value="file76">github.com/neilotoole/sq/cli/output/yamlw/yamlw.go (0.0%)</option>
 				
-				<option value="file77">github.com/neilotoole/sq/cli/runcontext.go (61.0%)</option>
+				<option value="file77">github.com/neilotoole/sq/cli/runcontext.go (60.8%)</option>
 				
 				<option value="file78">github.com/neilotoole/sq/cli/source.go (69.6%)</option>
 				
-				<option value="file79">github.com/neilotoole/sq/cli/writers.go (62.6%)</option>
+				<option value="file79">github.com/neilotoole/sq/cli/writers.go (63.1%)</option>
 				
 				<option value="file80">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
 				
@@ -564,6 +564,8 @@ import (
         "strings"
         "sync"
 
+        "github.com/spf13/pflag"
+
         "github.com/neilotoole/sq/cli/flag"
 
         "github.com/neilotoole/sq/libsq/core/lg"
@@ -608,7 +610,7 @@ func ExecuteWith(ctx context.Context, rc *RunContext, args []string) error <span
         log.Debug("EXECUTE", "args", strings.Join(args, " "))
         log.Debug("Build info", "build", buildinfo.Info())
         log.Debug("Config",
-                lga.Version, rc.Config.Version,
+                "config.version", rc.Config.Version,
                 lga.Path, rc.ConfigStore.Location(),
         )
 
@@ -808,9 +810,24 @@ func addCmd(rc *RunContext, parentCmd, cmd *cobra.Command) *cobra.Command <span 
         <span class="cov8" title="1">cmd.SilenceErrors = true
         cmd.SilenceUsage = true
 
+        cmd.Flags().SetNormalizeFunc(applyFlagAliases)
+
         parentCmd.AddCommand(cmd)
 
         return cmd</span>
+}
+
+func applyFlagAliases(f *pflag.FlagSet, name string) pflag.NormalizedName <span class="cov8" title="1">{
+        if f == nil </span><span class="cov0" title="0">{
+                return pflag.NormalizedName(name)
+        }</span>
+        <span class="cov8" title="1">switch name </span>{
+        case "table":<span class="cov0" title="0">
+                // Legacy: flag --text was once named --table.
+                name = flag.Text</span>
+        default:<span class="cov8" title="1"></span>
+        }
+        <span class="cov8" title="1">return pflag.NormalizedName(name)</span>
 }
 </pre>
 		
@@ -1237,17 +1254,23 @@ func newConfigCmd() *cobra.Command <span class="cov8" title="1">{
                 Use:   "config",
                 Args:  cobra.NoArgs,
                 Short: "Manage config",
-                Long:  "Manage config.",
+                Long:  `Manage config. `,
                 RunE: func(cmd *cobra.Command, args []string) error </span><span class="cov0" title="0">{
                         return cmd.Help()
                 }</span>,
                 Example: `  # Print config location
   $ sq config location
 
-  # Show default options
+  # Show base config
   $ sq config get
 
-  # Edit default options
+  # Show base config including unset and default values.
+  $ sq config get -v
+
+  # Set config value
+  $ sq config set format json
+
+  # Edit base config
   $ sq config edit
 
   # Edit config for source
@@ -1275,7 +1298,7 @@ func newConfigLocationCmd() *cobra.Command <span class="cov8" title="1">{
   Origin: env`,
         }
 
-        cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
+        cmd.Flags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
         return cmd
@@ -1296,10 +1319,12 @@ func execConfigLocation(cmd *cobra.Command, _ []string) error <span class="cov0"
 		<pre class="file" id="file5" style="display: none">package cli
 
 import (
+        "bufio"
         "bytes"
-        "fmt"
         "os"
         "strings"
+
+        "github.com/neilotoole/sq/libsq/source"
 
         "github.com/neilotoole/sq/libsq/core/options"
 
@@ -1333,8 +1358,14 @@ func newConfigEditCmd() *cobra.Command <span class="cov8" title="1">{
                 Example: `  # Edit default options
   $ sq config edit
 
+  # Edit default options, but show additional help/context.
+  $ sq config edit -v
+
   # Edit config for source @sakila
   $ sq config edit @sakila
+
+  # Same as above, with additional help/context.
+  $ sq config edit @sakila -v
 
   # Use a different editor
   $ SQ_EDITOR=nano sq config edit`,
@@ -1348,8 +1379,17 @@ func execConfigEditOptions(cmd *cobra.Command, _ []string) error <span class="co
         ctx := cmd.Context()
         rc, log := RunContextFrom(ctx), logFrom(cmd)
         cfg := rc.Config
+        cmdOpts, err := getCmdOptions(cmd)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">verbose := OptVerbose.Get(cmdOpts)
 
-        before := []byte(getOptionsEditableText(rc.OptionsRegistry, rc.Config.Options))
+        optsText, err := getOptionsEditableText(rc.OptionsRegistry, rc.Config.Options, verbose)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">before := []byte(optsText)
 
         ed := shelleditor.NewDefaultEditor(editorEnvs...)
         after, tmpFile, err := ed.LaunchTempFile("sq", ".yml", bytes.NewReader(before))
@@ -1388,6 +1428,12 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
         rc, log := RunContextFrom(ctx), logFrom(cmd)
         cfg := rc.Config
 
+        cmdOpts, err := getCmdOptions(cmd)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">verbose := OptVerbose.Get(cmdOpts)
+
         src, err := cfg.Collection.Get(args[0])
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -1398,8 +1444,39 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
         srcReg := &amp;options.Registry{}
         srcReg.Add(opts...)
 
-        before := []byte(getOptionsEditableText(srcReg, src.Options))
+        tmpSrc := src.Clone()
+        tmpSrc.Options = nil
+        header, err := ioz.MarshalYAML(tmpSrc)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
 
+        <span class="cov0" title="0">sb := strings.Builder{}
+        sb.Write(header)
+        sb.WriteString("options:\n")
+
+        optionsText, err := getOptionsEditableText(srcReg, src.Options, verbose)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        // Add indentation
+        <span class="cov0" title="0">sc := bufio.NewScanner(strings.NewReader(optionsText))
+        var line string
+        for sc.Scan() </span><span class="cov0" title="0">{
+                line = sc.Text()
+                if line != "" </span><span class="cov0" title="0">{
+                        sb.WriteString("  ") // indent
+                }</span>
+                <span class="cov0" title="0">sb.WriteString(line)
+                sb.WriteRune('\n')</span>
+        }
+
+        <span class="cov0" title="0">if err = sc.Err(); err != nil </span><span class="cov0" title="0">{
+                return errz.Err(err)
+        }</span>
+
+        <span class="cov0" title="0">before := []byte(sb.String())
         ed := shelleditor.NewDefaultEditor(editorEnvs...)
         fname := strings.ReplaceAll(src.Handle[1:], "/", "__")
         after, tmpFile, err := ed.LaunchTempFile(fname, ".yml", bytes.NewReader(before))
@@ -1417,9 +1494,8 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
                 return nil
         }</span>
 
-        <span class="cov0" title="0">src2 := src.Clone()
-        src2.Options = options.Options{}
-        if err = ioz.UnmarshallYAML(after, &amp;src2.Options); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">src2 := &amp;source.Source{}
+        if err = ioz.UnmarshallYAML(after, &amp;src2); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -1434,10 +1510,7 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
 
         <span class="cov0" title="0">*src = *src2
 
-        // FIXME: We should really be able to edit the entire source,
-        // including location, handle, type, etc.
-
-        // TODO: if --verbose, show diff
+        // TODO: if --verbose, show diff between config before and after.
         if err = rc.ConfigStore.Save(ctx, cfg); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -1447,23 +1520,66 @@ func execConfigEditSource(cmd *cobra.Command, args []string) error <span class="
         return nil</span>
 }
 
-func getOptionsEditableText(reg *options.Registry, o options.Options) string <span class="cov0" title="0">{
+func getOptionsEditableText(reg *options.Registry, o options.Options, verbose bool) (string, error) <span class="cov0" title="0">{
         sb := strings.Builder{}
-        for i, opt := range reg.Opts() </span><span class="cov0" title="0">{
-                if i &gt; 0 </span><span class="cov0" title="0">{
-                        sb.WriteString("\n\n")
-                }</span>
-                <span class="cov0" title="0">sb.WriteString("# ")
-                sb.WriteString(strings.ReplaceAll(opt.Comment(), "\n", "\n# "))
-                sb.WriteRune('\n')
-                if !o.IsSet(opt) </span><span class="cov0" title="0">{
-                        sb.WriteString("# ")
-                }</span>
-                <span class="cov0" title="0">sb.WriteString(opt.Key())
-                sb.WriteString(fmt.Sprintf(": %v\n", opt.GetAny(o)))</span>
+        if verbose </span><span class="cov0" title="0">{
+                for i, opt := range reg.Opts() </span><span class="cov0" title="0">{
+                        if i &gt; 0 </span><span class="cov0" title="0">{
+                                sb.WriteString("\n")
+                        }</span>
+                        <span class="cov0" title="0">sb.WriteString("# ")
+                        sb.WriteString(strings.ReplaceAll(opt.Comment(), "\n", "\n# "))
+                        sb.WriteRune('\n')
+                        if !o.IsSet(opt) </span><span class="cov0" title="0">{
+                                sb.WriteString("#")
+                        }</span>
+
+                        <span class="cov0" title="0">b, err := ioz.MarshalYAML(map[string]any{opt.Key(): opt.GetAny(o)})
+                        if err != nil </span><span class="cov0" title="0">{
+                                return "", err
+                        }</span>
+
+                        <span class="cov0" title="0">sb.WriteString(string(b))</span>
+                }
+
+                <span class="cov0" title="0">return sb.String(), nil</span>
         }
 
-        <span class="cov0" title="0">return sb.String()</span>
+        // Not verbose
+        <span class="cov0" title="0">for _, opt := range reg.Opts() </span><span class="cov0" title="0">{
+                // First we print the opts that have been set
+                if !o.IsSet(opt) </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                <span class="cov0" title="0">b, err := ioz.MarshalYAML(map[string]any{opt.Key(): opt.GetAny(o)})
+                if err != nil </span><span class="cov0" title="0">{
+                        return "", err
+                }</span>
+
+                <span class="cov0" title="0">sb.WriteString(string(b))</span>
+        }
+
+        <span class="cov0" title="0">if len(o) &gt; 0 &amp;&amp; len(o) != len(reg.Opts()) </span><span class="cov0" title="0">{
+                sb.WriteRune('\n')
+        }</span>
+
+        // Now we print the unset opts
+        <span class="cov0" title="0">for _, opt := range reg.Opts() </span><span class="cov0" title="0">{
+                if o.IsSet(opt) </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                <span class="cov0" title="0">sb.WriteString("#")
+                b, err := ioz.MarshalYAML(map[string]any{opt.Key(): opt.GetAny(o)})
+                if err != nil </span><span class="cov0" title="0">{
+                        return "", err
+                }</span>
+
+                <span class="cov0" title="0">sb.WriteString(string(b))</span>
+        }
+
+        <span class="cov0" title="0">return sb.String(), nil</span>
 }
 </pre>
 		
@@ -1481,14 +1597,14 @@ func newConfigGetCmd() *cobra.Command <span class="cov8" title="1">{
                 Use:   "get",
                 Short: "Show config",
                 Long: `Show config. By default, only explicitly set options are shown.
-Use the --verbose flag (in text output format) to see default options.`,
+Use the --verbose flag (in text output format) to see all options.`,
                 Args:              cobra.MaximumNArgs(1),
                 ValidArgsFunction: completeOptKey,
                 RunE:              execConfigGet,
-                Example: `  # Show all config
+                Example: `  # Show base config
   $ sq config get
 
-  # Also show defaults
+  # Also show defaults and unset options.
   $ sq config get -v
 
   # Show individual option
@@ -1497,7 +1613,7 @@ Use the --verbose flag (in text output format) to see default options.`,
   # Show config for source
   $ sq config get --src @sakila
 
-  # Show config for source, including defaults
+  # Show config for source, including defaults and unset options.
   $ sq config get --src @sakila -v
 
   # Show individual option for src
@@ -1507,7 +1623,7 @@ Use the --verbose flag (in text output format) to see default options.`,
   $ sq config get --src @active`,
         }
 
-        cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
+        cmd.Flags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
 
@@ -1588,7 +1704,8 @@ func newConfigSetCmd() *cobra.Command <span class="cov8" title="1">{
                 Args:              cobra.ExactArgs(2),
                 ValidArgsFunction: completeConfigSet,
                 Short:             "Set config value",
-                Long:              `Set config value globally, or for a specific source.`,
+                Long: `Set config value globally, or for a specific source.
+Use "sq config get -v" to see available options.`,
                 Example: `  # Set default output format
   $ sq config set format json
 
@@ -1599,7 +1716,7 @@ func newConfigSetCmd() *cobra.Command <span class="cov8" title="1">{
   $ sq config set --src @sakila conn.max-open 50`,
         }
 
-        cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
+        cmd.Flags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
 
@@ -1705,7 +1822,7 @@ func newDriverListCmd() *cobra.Command <span class="cov8" title="1">{
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
-        cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
+        cmd.Flags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
         cmd.Flags().BoolP(flag.Header, flag.HeaderShort, false, flag.HeaderUsage)
         cmd.Flags().BoolP(flag.NoHeader, flag.NoHeaderShort, false, flag.NoHeaderUsage)
         cmd.MarkFlagsMutuallyExclusive(flag.Header, flag.NoHeader)
@@ -1866,7 +1983,7 @@ If @HANDLE is not provided, the active data source is assumed.`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
+        cmd.Flags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
 
         return cmd
@@ -2422,7 +2539,7 @@ The exit code is 1 if ping fails for any of the sources.`,
   $ sq ping --tsv @my1`,
         }
 
-        cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
+        cmd.Flags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
         cmd.Flags().BoolP(flag.CSV, flag.CSVShort, false, flag.CSVUsage)
         cmd.Flags().BoolP(flag.TSV, flag.TSVShort, false, flag.TSVUsage)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
@@ -3015,7 +3132,7 @@ func execSLQInsert(ctx context.Context, rc *RunContext, mArgs map[string]string,
         <span class="cov8" title="1">inserter := libsq.NewDBWriter(
                 destDB,
                 destTbl,
-                driver.OptRecordChannelSize.Get(destSrc.Options),
+                driver.OptTuningRecChanSize.Get(destSrc.Options),
                 libsq.DBWriterCreateTableIfNotExistsHook(destTbl),
         )
 
@@ -3202,7 +3319,7 @@ func addQueryCmdFlags(cmd *cobra.Command) <span class="cov8" title="1">{
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.JSONA, flag.JSONAShort, false, flag.JSONAUsage)
         cmd.Flags().BoolP(flag.JSONL, flag.JSONLShort, false, flag.JSONLUsage)
-        cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
+        cmd.Flags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
         cmd.Flags().BoolP(flag.XML, flag.XMLShort, false, flag.XMLUsage)
         cmd.Flags().BoolP(flag.XLSX, flag.XLSXShort, false, flag.XLSXUsage)
         cmd.Flags().BoolP(flag.CSV, flag.CSVShort, false, flag.CSVUsage)
@@ -3504,7 +3621,7 @@ func execSQLInsert(ctx context.Context, rc *RunContext, fromSrc, destSrc *source
         <span class="cov8" title="1">inserter := libsq.NewDBWriter(
                 destDB,
                 destTbl,
-                driver.OptRecordChannelSize.Get(destSrc.Options),
+                driver.OptTuningRecChanSize.Get(destSrc.Options),
                 libsq.DBWriterCreateTableIfNotExistsHook(destTbl),
         )
         err = libsq.QuerySQL(ctx, fromDB, inserter, args[0])
@@ -3753,7 +3870,7 @@ only applies to SQL sources.`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().BoolP(flag.Table, flag.TableShort, false, flag.TableUsage)
+        cmd.Flags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
 
         return cmd
 }</span>
@@ -5167,7 +5284,7 @@ func Upgrade(ctx context.Context, before []byte) (after []byte, err error) <span
 
         <span class="cov8" title="1">opts["format"] = opts["output_format"]
         delete(opts, "output_format")
-        opts["format.header"] = opts["output_header"]
+        opts["header"] = opts["output_header"]
         delete(opts, "output_header")
         opts["ping.timeout"] = opts["ping_timeout"]
         delete(opts, "ping_timeout")
@@ -5582,7 +5699,7 @@ func bootstrapIsFormatJSON(rc *RunContext) bool <span class="cov0" title="0">{
                 return false
         }</span>
 
-        <span class="cov0" title="0">defaultFormat := format.Table
+        <span class="cov0" title="0">defaultFormat := format.Text
         if rc.Config != nil </span><span class="cov0" title="0">{
                 defaultFormat = OptOutputFormat.Get(rc.Config.Options)
         }</span>
@@ -5929,21 +6046,24 @@ func applyCollectionOptions(cmd *cobra.Command, coll *source.Collection) error <
 func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
         reg.Add(
                 OptOutputFormat,
+                OptVerbose,
                 OptPrintHeader,
+                OptMonochrome,
+                OptPretty,
                 OptPingTimeout,
+                OptShellCompletionTimeout,
                 driver.OptConnMaxOpen,
                 driver.OptConnMaxIdle,
                 driver.OptConnMaxIdleTime,
                 driver.OptConnMaxLifetime,
                 driver.OptMaxRetryInterval,
-                driver.OptErrgroupLimit,
-                driver.OptRecordChannelSize,
+                driver.OptTuningErrgroupLimit,
+                driver.OptTuningRecChanSize,
+                OptTuningFlushThreshold,
                 drivers.OptIngestHeader,
                 drivers.OptIngestSampleSize,
                 csv.OptDelim,
                 csv.OptEmptyAsNull,
-                OptOutputFlushThreshold,
-                OptShellCompletionTimeout,
         )
 }</span>
 
@@ -6353,9 +6473,12 @@ func (f *Format) UnmarshalText(text []byte) error <span class="cov8" title="1">{
         switch Format(text) </span>{
         default:<span class="cov8" title="1">
                 return errz.Errorf("unknown output format {%s}", string(text))</span>
-        case JSON, JSONA, JSONL, Table, Raw,
+        case JSON, JSONA, JSONL, Text, Raw,
                 HTML, Markdown, XLSX, XML,
                 CSV, TSV, YAML:<span class="cov8" title="1"></span>
+        case "table":<span class="cov8" title="1"></span>
+                // Legacy: the "text" format used to be named "table".
+                // text = []byte(Text)
         }
 
         <span class="cov8" title="1">*f = Format(text)
@@ -6369,10 +6492,10 @@ func (f Format) String() string <span class="cov0" title="0">{
 
 // Output format values.
 const (
+        Text     Format = "text"
         JSON     Format = "json"
         JSONL    Format = "jsonl"
         JSONA    Format = "jsona"
-        Table    Format = "table"
         HTML     Format = "html"
         Markdown Format = "markdown"
         XLSX     Format = "xlsx"
@@ -6386,10 +6509,10 @@ const (
 // All returns a new slice containing all format.Format values.
 func All() []Format <span class="cov0" title="0">{
         return []Format{
+                Text,
                 JSON,
                 JSONL,
                 JSONA,
-                Table,
                 Raw,
                 HTML,
                 Markdown,
@@ -12916,7 +13039,10 @@ func escapeMarkdown(s string) string <span class="cov8" title="1">{
 		
 		<pre class="file" id="file59" style="display: none">package output
 
-import "github.com/fatih/color"
+import (
+        "github.com/fatih/color"
+        "golang.org/x/exp/slog"
+)
 
 // Printing describes color and pretty-printing options.
 type Printing struct {
@@ -13011,11 +13137,11 @@ type Printing struct {
 // are enabled. The default indent is two spaces.
 func NewPrinting() *Printing <span class="cov8" title="1">{
         pr := &amp;Printing{
-                FlushThreshold: 1000,
                 ShowHeader:     true,
                 Verbose:        false,
                 Pretty:         true,
                 Redact:         true,
+                FlushThreshold: 1000,
                 monochrome:     false,
                 Indent:         "  ",
                 Active:         color.New(color.FgGreen, color.Bold),
@@ -13027,21 +13153,39 @@ func NewPrinting() *Printing <span class="cov8" title="1">{
                 Error:          color.New(color.FgRed, color.Bold),
                 Faint:          color.New(color.Faint),
                 Handle:         color.New(color.FgBlue),
-                Header:         color.New(color.FgBlue, color.Bold),
-                Hilite:         color.New(color.FgHiBlue),
-                Key:            color.New(color.FgBlue, color.Bold),
-                Location:       color.New(color.FgGreen),
-                Normal:         color.New(),
-                Null:           color.New(color.Faint),
-                Number:         color.New(color.FgCyan),
-                Punc:           color.New(color.Bold),
-                String:         color.New(color.FgGreen),
-                Success:        color.New(color.FgGreen, color.Bold),
+                Header:         color.New(color.FgBlue),
+                // Header:         color.New(color.FgBlue, color.Bold),
+                Hilite:   color.New(color.FgHiBlue),
+                Key:      color.New(color.FgBlue, color.Bold),
+                Location: color.New(color.FgGreen),
+                Normal:   color.New(),
+                Null:     color.New(color.Faint),
+                Number:   color.New(color.FgCyan),
+                Punc:     color.New(color.Bold),
+                String:   color.New(color.FgGreen),
+                Success:  color.New(color.FgGreen, color.Bold),
         }
 
         pr.EnableColor(true)
         return pr
 }</span>
+
+// LogValue implements slog.LogValuer.
+func (pr *Printing) LogValue() slog.Value <span class="cov0" title="0">{
+        if pr == nil </span><span class="cov0" title="0">{
+                return slog.Value{}
+        }</span>
+
+        <span class="cov0" title="0">return slog.GroupValue(
+                slog.Bool("verbose", pr.Verbose),
+                slog.Bool("header", pr.ShowHeader),
+                slog.Bool("monochrome", pr.monochrome),
+                slog.Bool("pretty", pr.Pretty),
+                slog.Bool("redact", pr.Redact),
+                slog.Int("flush-threshold", pr.FlushThreshold),
+                slog.String("indent", pr.Indent),
+        )</span>
+}
 
 func (pr *Printing) colors() []*color.Color <span class="cov8" title="1">{
         return []*color.Color{
@@ -13288,8 +13432,6 @@ func (w *configWriter) doPrintOptions(reg *options.Registry, o options.Options, 
         setKeys := o.Keys()
         unsetKeys, _ := lo.Difference(allKeys, setKeys)
 
-        // keyColor := pr.
-
         for _, k := range unsetKeys </span><span class="cov0" title="0">{
                 opt := reg.Get(k)
                 row := []string{
@@ -13305,16 +13447,21 @@ func (w *configWriter) doPrintOptions(reg *options.Registry, o options.Options, 
 }
 
 // SetOption implements output.ConfigWriter.
-func (w *configWriter) SetOption(reg *options.Registry, o options.Options, opt options.Opt) error <span class="cov0" title="0">{
+func (w *configWriter) SetOption(_ *options.Registry, o options.Options, opt options.Opt) error <span class="cov0" title="0">{
         if !w.tbl.pr.Verbose </span><span class="cov0" title="0">{
                 // No output unless verbose
                 return nil
         }</span>
 
+        <span class="cov0" title="0">reg2 := &amp;options.Registry{}
+        reg2.Add(opt)
+        o = options.Options{opt.Key(): opt.GetAny(o)}
+
         // It's verbose
-        <span class="cov0" title="0">o = options.Effective(o, opt)
-        w.tbl.pr.ShowHeader = false
-        return w.Options(reg, o)</span>
+        o = options.Effective(o, opt)
+        w.tbl.pr.ShowHeader = true
+        w.doPrintOptions(reg2, o, false)
+        return nil</span>
 }
 
 func getOptColor(pr *output.Printing, opt options.Opt) *color.Color <span class="cov0" title="0">{
@@ -15833,7 +15980,11 @@ func (rc *RunContext) doInit(ctx context.Context) error <span class="cov8" title
                 rc.Out = f</span>
         }
 
-        <span class="cov8" title="1">rc.writers, rc.Out, rc.ErrOut = newWriters(rc.Cmd, rc.Config.Options, rc.Out, rc.ErrOut)
+        <span class="cov8" title="1">cmdOpts, err := getCmdOptions(rc.Cmd)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">rc.writers, rc.Out, rc.ErrOut = newWriters(rc.Cmd, cmdOpts, rc.Out, rc.ErrOut)
 
         var scratchSrcFunc driver.ScratchSrcFunc
 
@@ -15847,8 +15998,7 @@ func (rc *RunContext) doInit(ctx context.Context) error <span class="cov8" title
                 }</span>
         }
 
-        <span class="cov8" title="1">var err error
-        rc.files, err = source.NewFiles(ctx)
+        <span class="cov8" title="1">rc.files, err = source.NewFiles(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 lg.WarnIfFuncError(log, lga.Cleanup, rc.clnup.Run)
                 return err
@@ -16131,6 +16281,8 @@ import (
         "io"
         "os"
 
+        "github.com/neilotoole/sq/libsq/core/lg/lga"
+
         "github.com/neilotoole/sq/libsq/core/errz"
 
         "github.com/neilotoole/sq/libsq/core/options"
@@ -16155,7 +16307,7 @@ import (
 
 var (
         OptPrintHeader = options.NewBool(
-                "format.header",
+                "header",
                 true,
                 `Controls whether a header row is printed. This applies only
 to certain formats, such as "text" or "csv".`,
@@ -16163,7 +16315,7 @@ to certain formats, such as "text" or "csv".`,
         )
         OptOutputFormat = NewFormatOpt(
                 "format",
-                format.Table,
+                format.Text,
                 `Specify the output format. Some formats are only implemented
 for a subset of sq's commands. If the specified format is not available for
 a particular command, sq falls back to 'text'. Available formats:
@@ -16173,8 +16325,29 @@ a particular command, sq falls back to 'text'. Available formats:
                 "format",
         )
 
-        OptOutputFlushThreshold = options.NewInt(
-                "output.flush-threshold",
+        OptVerbose = options.NewBool(
+                "verbose",
+                false,
+                `Print verbose output.`,
+                "format",
+        )
+
+        OptMonochrome = options.NewBool(
+                "monochrome",
+                false,
+                `Don't print color output.`,
+                "format",
+        )
+
+        OptPretty = options.NewBool(
+                "pretty",
+                true,
+                `Prettyify output. Only applies to some output formats.`,
+                "format",
+        )
+
+        OptTuningFlushThreshold = options.NewInt(
+                "tuning.flush-threshold",
                 1000,
                 `Size in bytes after which output writers should flush any internal buffer.
 Generally, it is not necessary to fiddle this knob.`,
@@ -16220,7 +16393,7 @@ func newWriters(cmd *cobra.Command, opts options.Options, out, errOut io.Writer,
 
         // Invoke getFormat to see if the format was specified
         // via config or flag.
-        fm := getFormat(cmd, opts)
+        fm := getFormat(cmd, opts) // FIXME: is this still needed, or use standard opts mechanism?
 
         //nolint:exhaustive
         switch fm </span>{
@@ -16234,7 +16407,7 @@ func newWriters(cmd *cobra.Command, opts options.Options, out, errOut io.Writer,
                 w.pingw = jsonw.NewPingWriter(out2, pr)
                 w.configw = jsonw.NewConfigWriter(out2, pr)</span>
 
-        case format.Table:<span class="cov8" title="1"></span>
+        case format.Text:<span class="cov8" title="1"></span>
         // Table is the base format, already set above, no need to do anything.
 
         case format.TSV:<span class="cov0" title="0">
@@ -16279,21 +16452,17 @@ func newWriters(cmd *cobra.Command, opts options.Options, out, errOut io.Writer,
 // for the cmd arg to be nil. The caller should use the returned
 // io.Writer instances instead of the supplied writers, as they
 // may be decorated for dealing with color, etc.
-func getPrinting(cmd *cobra.Command, opts options.Options,
-        out, errOut io.Writer,
+// The supplied opts must already have flags merged into it
+// via getCmdOptions.
+func getPrinting(cmd *cobra.Command, opts options.Options, out, errOut io.Writer,
 ) (pr *output.Printing, out2, errOut2 io.Writer) <span class="cov8" title="1">{
         pr = output.NewPrinting()
-        pr.FlushThreshold = OptOutputFlushThreshold.Get(opts)
 
-        if cmdFlagChanged(cmd, flag.Pretty) </span><span class="cov0" title="0">{
-                pr.Pretty, _ = cmd.Flags().GetBool(flag.Pretty)
-        }</span>
+        pr.Verbose = OptVerbose.Get(opts)
+        pr.FlushThreshold = OptTuningFlushThreshold.Get(opts)
+        pr.Pretty = OptPretty.Get(opts)
 
-        <span class="cov8" title="1">if cmdFlagChanged(cmd, flag.Verbose) </span><span class="cov8" title="1">{
-                pr.Verbose, _ = cmd.Flags().GetBool(flag.Verbose)
-        }</span>
-
-        <span class="cov8" title="1">switch </span>{
+        switch </span>{
         case cmdFlagChanged(cmd, flag.Header):<span class="cov8" title="1">
                 pr.ShowHeader, _ = cmd.Flags().GetBool(flag.Header)</span>
         case cmdFlagChanged(cmd, flag.NoHeader):<span class="cov0" title="0">
@@ -16303,20 +16472,15 @@ func getPrinting(cmd *cobra.Command, opts options.Options,
                 pr.ShowHeader = OptPrintHeader.Get(opts)</span>
         }
 
-        // TODO: Should get this default value from config
-        <span class="cov8" title="1">colorize := true
+        <span class="cov8" title="1">colorize := !OptMonochrome.Get(opts)
 
         if cmdFlagChanged(cmd, flag.Output) </span><span class="cov8" title="1">{
                 // We're outputting to a file, thus no color.
                 colorize = false
-        }</span> else<span class="cov8" title="1"> if cmdFlagChanged(cmd, flag.Monochrome) </span><span class="cov0" title="0">{
-                if mono, _ := cmd.Flags().GetBool(flag.Monochrome); mono </span><span class="cov0" title="0">{
-                        colorize = false
-                }</span>
-        }
+        }</span>
 
         <span class="cov8" title="1">if !colorize </span><span class="cov8" title="1">{
-                color.NoColor = true // TODO: shouldn't rely on package-level var
+                color.NoColor = true
                 pr.EnableColor(false)
                 out2 = out
                 errOut2 = errOut
@@ -16346,7 +16510,9 @@ func getPrinting(cmd *cobra.Command, opts options.Options,
                 errOut2 = colorable.NewNonColorable(errOut)
         }</span>
 
-        <span class="cov0" title="0">return pr, out2, errOut2</span>
+        <span class="cov0" title="0">logFrom(cmd).Debug("Constructed output.Printing", lga.Val, pr)
+
+        return pr, out2, errOut2</span>
 }
 
 func getFormat(cmd *cobra.Command, defaults options.Options) format.Format <span class="cov8" title="1">{
@@ -16368,8 +16534,8 @@ func getFormat(cmd *cobra.Command, defaults options.Options) format.Format <span
                 fm = format.HTML</span>
         case cmdFlagChanged(cmd, flag.Markdown):<span class="cov0" title="0">
                 fm = format.Markdown</span>
-        case cmdFlagChanged(cmd, flag.Table):<span class="cov0" title="0">
-                fm = format.Table</span>
+        case cmdFlagChanged(cmd, flag.Text):<span class="cov0" title="0">
+                fm = format.Text</span>
         case cmdFlagChanged(cmd, flag.JSONL):<span class="cov0" title="0">
                 fm = format.JSONL</span>
         case cmdFlagChanged(cmd, flag.JSONA):<span class="cov0" title="0">
@@ -16700,7 +16866,7 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
 
 // Close implements driver.Database.
 func (d *database) Close() error <span class="cov8" title="1">{
-        d.log.Debug(lgm.CloseDB, lga.Src, d.src)
+        d.log.Debug(lgm.CloseDB, lga.Handle, d.src.Handle)
 
         return errz.Err(d.impl.Close())
 }</span>
@@ -17097,7 +17263,7 @@ func importCSV(ctx context.Context, src *source.Source, openFn source.FileOpenFu
         <span class="cov8" title="1">insertWriter := libsq.NewDBWriter(
                 scratchDB,
                 tblDef.Name,
-                driver.OptRecordChannelSize.Get(scratchDB.Source().Options),
+                driver.OptTuningRecChanSize.Get(scratchDB.Source().Options),
         )
         err = execInsert(ctx, insertWriter, recMeta, mungers, recs, cr)
         if err != nil </span><span class="cov0" title="0">{
@@ -18702,7 +18868,7 @@ func importJSONA(ctx context.Context, job importJob) error <span class="cov0" ti
         insertWriter := libsq.NewDBWriter(
                 job.destDB,
                 tblDef.Name,
-                driver.OptRecordChannelSize.Get(job.destDB.Source().Options),
+                driver.OptTuningRecChanSize.Get(job.destDB.Source().Options),
         )
 
         var cancelFn context.CancelFunc
@@ -19403,7 +19569,7 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
 
 // Close implements driver.Database.
 func (d *database) Close() error <span class="cov0" title="0">{
-        d.log.Debug(lgm.CloseDB, lga.Src, d.src)
+        d.log.Debug(lgm.CloseDB, lga.Handle, d.src.Handle)
 
         return errz.Combine(d.impl.Close(), d.clnup.Run())
 }</span>
@@ -19669,7 +19835,7 @@ func getSourceMetadata(ctx context.Context, src *source.Source, db sqlz.DB) (*so
         }
 
         g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.OptErrgroupLimit.Get(src.Options))
+        g.SetLimit(driver.OptTuningErrgroupLimit.Get(src.Options))
 
         g.Go(func() error </span><span class="cov0" title="0">{
                 return doRetry(gCtx, func() error </span><span class="cov0" title="0">{
@@ -19790,7 +19956,7 @@ ORDER BY c.TABLE_NAME ASC, c.ORDINAL_POSITION ASC`
         // g is an errgroup for fetching the
         // row count for each table.
         g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.OptErrgroupLimit.Get(options.FromContext(ctx)))
+        g.SetLimit(driver.OptTuningErrgroupLimit.Get(options.FromContext(ctx)))
 
         rows, err := db.QueryContext(ctx, query)
         if err != nil </span><span class="cov0" title="0">{
@@ -20437,7 +20603,7 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
 
 // Close implements driver.Database.
 func (d *database) Close() error <span class="cov0" title="0">{
-        d.log.Debug(lgm.CloseDB, lga.Src, d.src)
+        d.log.Debug(lgm.CloseDB, lga.Handle, d.src.Handle)
         return errz.Err(d.db.Close())
 }</span>
 
@@ -20938,7 +21104,7 @@ current_setting('server_version'), version(), "current_user"()`
         }</span>
 
         <span class="cov0" title="0">g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.OptErrgroupLimit.Get(src.Options))
+        g.SetLimit(driver.OptTuningErrgroupLimit.Get(src.Options))
         tblMetas := make([]*source.TableMetadata, len(tblNames))
         for i := range tblNames </span><span class="cov0" title="0">{
                 i := i
@@ -21963,7 +22129,7 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
 
 // Close implements driver.Database.
 func (d *database) Close() error <span class="cov0" title="0">{
-        d.log.Debug(lgm.CloseDB, lga.Src, d.src)
+        d.log.Debug(lgm.CloseDB, lga.Handle, d.src.Handle)
 
         err := d.db.Close()
         if err != nil </span><span class="cov0" title="0">{
@@ -23628,7 +23794,7 @@ func (d *database) Close() error <span class="cov8" title="1">{
                 return nil
         }</span>
 
-        <span class="cov8" title="1">d.log.Debug(lgm.CloseDB, lga.Src, d.src)
+        <span class="cov8" title="1">d.log.Debug(lgm.CloseDB, lga.Handle, d.src.Handle)
         err := errz.Err(d.db.Close())
         d.closed = true
         return err</span>
@@ -23870,7 +24036,7 @@ GROUP BY database_id) AS total_size_bytes`
         }</span>
 
         <span class="cov0" title="0">g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.OptErrgroupLimit.Get(src.Options))
+        g.SetLimit(driver.OptTuningErrgroupLimit.Get(src.Options))
         tblMetas := make([]*source.TableMetadata, len(tblNames))
         for i := range tblNames </span><span class="cov0" title="0">{
                 i := i
@@ -24880,7 +25046,7 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
 
 // Close implements driver.Database.
 func (d *database) Close() error <span class="cov0" title="0">{
-        d.log.Debug(lgm.CloseDB, lga.Src, d.src)
+        d.log.Debug(lgm.CloseDB, lga.Handle, d.src.Handle)
 
         return errz.Err(d.db.Close())
 }</span>
@@ -25520,7 +25686,7 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
 
 // Close implements driver.Database.
 func (d *database) Close() error <span class="cov8" title="1">{
-        d.log.Debug(lgm.CloseDB, lga.Src, d.src)
+        d.log.Debug(lgm.CloseDB, lga.Handle, d.src.Handle)
 
         // We don't need to explicitly invoke c.impl.Close
         // because that's already been added to c.cleanup.
@@ -27181,7 +27347,7 @@ func (d *database) TableMetadata(_ context.Context, tblName string) (*source.Tab
 
 // Close implements driver.Database.
 func (d *database) Close() error <span class="cov8" title="1">{
-        d.log.Debug(lgm.CloseDB, lga.Src, d.src)
+        d.log.Debug(lgm.CloseDB, lga.Handle, d.src.Handle)
 
         // No need to explicitly invoke c.impl.Close because
         // that's already added to c.clnup
@@ -40688,14 +40854,13 @@ If n &lt;= 0, connections are not closed due to a connection's age.`,
                 time.Second*3,
                 `The maximum interval to wait between retries.
 If an operation is retryable (for example, if the DB has too many clients),
-repeated retry operations back off, typically using a Fibonacci or exponential
-backoff. This option controls the maximum interval between retry attempts.`,
+repeated retry operations back off, typically using a Fibonacci backoff.`,
                 "source",
         )
 
-        // OptErrgroupLimit controls the maximum number of goroutines that can be spawned
+        // OptTuningErrgroupLimit controls the maximum number of goroutines that can be spawned
         // by an errgroup.
-        OptErrgroupLimit = options.NewInt("errgroup.limit",
+        OptTuningErrgroupLimit = options.NewInt("tuning.errgroup-limit",
                 16,
                 `Controls the maximum number of goroutines that can be spawned
 by an errgroup. Note that this is the limit for any one errgroup, but not a
@@ -40705,13 +40870,14 @@ themselves start an errgroup.
 This knob is primarily for internal use. Ultimately it should go away
 in favor of dynamic errgroup limit setting based on availability
 of additional DB conns, etc.`,
-                "internal")
+                "tuning")
 
-        // OptRecordChannelSize is the size of the buffer chan for record
+        // OptTuningRecChanSize is the size of the buffer chan for record
         // insertion/writing.
-        OptRecordChannelSize = options.NewInt("internal.record-buffer-size",
+        OptTuningRecChanSize = options.NewInt("tuning.record-buffer",
                 1024,
                 `Controls the size of the buffer channel for record insertion/writing.`,
+                "tuning",
         )
 )
 
@@ -41037,7 +41203,7 @@ func (d *Databases) OpenJoin(ctx context.Context, src1, src2 *source.Source, src
 
 // Close closes d, invoking Close on any instances opened via d.Open.
 func (d *Databases) Close() error <span class="cov8" title="1">{
-        d.log.Debug("Closing databases(s)", lga.Count, d.clnup.Len())
+        d.log.Debug("Closing databases(s)...", lga.Count, d.clnup.Len())
         return d.clnup.Run()
 }</span>
 
@@ -41608,7 +41774,7 @@ func MaxBatchRows(drvr SQLDriver, numCols int) int <span class="cov8" title="1">
 // that checks the values of rec against destMeta and
 // performs necessary munging. For example, if any element
 // is a ptr to an empty string and the dest type
-// is a not of kind Text, the empty string was probably
+// is not of kind Text, the empty string was probably
 // intended to mean nil. This happens when the original
 // source doesn't handle nil, e.g. with CSV, where nil is
 // effectively represented by "".
@@ -41855,7 +42021,8 @@ func newEngine(ctx context.Context, qc *QueryContext, query string) (*engine, er
 func (ng *engine) execute(ctx context.Context, recw RecordWriter) error <span class="cov8" title="1">{
         ng.log.Debug(
                 "Execute SQL query",
-                lga.Target, ng.targetDB.Source().Handle,
+                lga.Src, ng.targetDB.Source(),
+                // lga.Target, ng.targetDB.Source().Handle,
                 lga.SQL, ng.targetSQL,
         )
 
@@ -41880,7 +42047,7 @@ func (ng *engine) executeTasks(ctx context.Context) error <span class="cov8" tit
         }
 
         <span class="cov0" title="0">g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.OptErrgroupLimit.Get(options.FromContext(ctx)))
+        g.SetLimit(driver.OptTuningErrgroupLimit.Get(options.FromContext(ctx)))
 
         for _, task := range ng.tasks </span><span class="cov0" title="0">{
                 task := task
@@ -42095,7 +42262,7 @@ func execCopyTable(ctx context.Context, fromDB driver.Database, fromTblName stri
         <span class="cov0" title="0">inserter := NewDBWriter(
                 destDB,
                 destTblName,
-                driver.OptRecordChannelSize.Get(destDB.Source().Options),
+                driver.OptTuningRecChanSize.Get(destDB.Source().Options),
                 createTblHook,
         )
 
@@ -43801,7 +43968,7 @@ import (
 // the implementation currently requires that we read the entire source
 // file into fscache before it's available to be read (which is awful
 // if we're reading long-running pipe from stdin). This entire thing
-// needs to be revisited.
+// needs to be revisited. Maybe Files even becomes a fs.FS.
 type Files struct {
         log       *slog.Logger
         mu        sync.Mutex
