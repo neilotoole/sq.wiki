@@ -93,7 +93,7 @@
 				
 				<option value="file18">github.com/neilotoole/sq/cli/cmd_scratch.go (9.1%)</option>
 				
-				<option value="file19">github.com/neilotoole/sq/cli/cmd_slq.go (60.9%)</option>
+				<option value="file19">github.com/neilotoole/sq/cli/cmd_slq.go (61.1%)</option>
 				
 				<option value="file20">github.com/neilotoole/sq/cli/cmd_sql.go (78.3%)</option>
 				
@@ -123,9 +123,9 @@
 				
 				<option value="file33">github.com/neilotoole/sq/cli/flags.go (43.5%)</option>
 				
-				<option value="file34">github.com/neilotoole/sq/cli/logging.go (15.9%)</option>
+				<option value="file34">github.com/neilotoole/sq/cli/logging.go (16.6%)</option>
 				
-				<option value="file35">github.com/neilotoole/sq/cli/options.go (85.5%)</option>
+				<option value="file35">github.com/neilotoole/sq/cli/options.go (70.9%)</option>
 				
 				<option value="file36">github.com/neilotoole/sq/cli/output/adapter.go (71.7%)</option>
 				
@@ -219,7 +219,7 @@
 				
 				<option value="file81">github.com/neilotoole/sq/cli/term.go (33.3%)</option>
 				
-				<option value="file82">github.com/neilotoole/sq/cli/writers.go (63.4%)</option>
+				<option value="file82">github.com/neilotoole/sq/cli/writers.go (67.0%)</option>
 				
 				<option value="file83">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
 				
@@ -365,7 +365,7 @@
 				
 				<option value="file154">github.com/neilotoole/sq/libsq/core/lg/userlogdir/userlogdir.go (40.0%)</option>
 				
-				<option value="file155">github.com/neilotoole/sq/libsq/core/options/opt.go (71.5%)</option>
+				<option value="file155">github.com/neilotoole/sq/libsq/core/options/opt.go (70.8%)</option>
 				
 				<option value="file156">github.com/neilotoole/sq/libsq/core/options/options.go (84.0%)</option>
 				
@@ -1542,7 +1542,7 @@ func getOptionsEditableText(reg *options.Registry, o options.Options, verbose bo
                                 sb.WriteString("\n")
                         }</span>
                         <span class="cov0" title="0">sb.WriteString("# ")
-                        sb.WriteString(strings.ReplaceAll(opt.Comment(), "\n", "\n# "))
+                        sb.WriteString(strings.ReplaceAll(opt.Doc(), "\n", "\n# "))
                         sb.WriteRune('\n')
                         if !o.IsSet(opt) </span><span class="cov0" title="0">{
                                 sb.WriteString("#")
@@ -2560,8 +2560,10 @@ import (
 // OptPingTimeout controls ping timeout.
 var OptPingTimeout = options.NewDuration(
         "ping.timeout",
+        0,
         time.Second*10,
-        "How long to wait before ping timeout occurs.",
+        "ping timeout duration",
+        "How long to wait before ping timeout occurs. For example: 500ms or 2m10s.",
 )
 
 func newPingCmd() *cobra.Command <span class="cov8" title="1">{
@@ -3397,6 +3399,9 @@ func addQueryCmdFlags(cmd *cobra.Command) <span class="cov8" title="1">{
         cmd.Flags().BoolP(flag.XLSX, flag.XLSXShort, false, flag.XLSXUsage)
         cmd.Flags().BoolP(flag.XML, flag.XMLShort, false, flag.XMLUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
+
+        _ = addOptionFlag(cmd.Flags(), OptTimestampFormat)
+        // FIXME: Add completion function for OptTimestampFormat
 
         cmd.Flags().StringP(flag.Output, flag.OutputShort, "", flag.OutputUsage)
 
@@ -4293,7 +4298,9 @@ import (
 // giving up.
 var OptShellCompletionTimeout = options.NewDuration(
         "shell-completion.timeout",
+        0,
         time.Millisecond*500,
+        "shell completion timeout",
         `How long shell completion should wait before giving up. This can
 become relevant when shell completion inspects a source's metadata, e.g. to
 offer a list of tables in a source.`,
@@ -5808,7 +5815,7 @@ func bootstrapIsFormatJSON(rc *RunContext) bool <span class="cov0" title="0">{
 
         <span class="cov0" title="0">defaultFormat := format.Text
         if rc.Config != nil </span><span class="cov0" title="0">{
-                defaultFormat = OptOutputFormat.Get(rc.Config.Options)
+                defaultFormat = OptFormat.Get(rc.Config.Options)
         }</span>
 
         // If args were provided, create a new flag set and check
@@ -5933,19 +5940,26 @@ import (
 var (
         OptLogEnabled = options.NewBool(
                 "log",
+                0,
                 false,
+                "Enable logging",
                 "Enable logging.",
         )
 
         OptLogFile = options.NewString(
                 "log.file",
+                0,
                 getDefaultLogFilePath(),
-                `Path to log file. Empty value disables logging.`)
+                "Log file path",
+                `Path to log file. Empty value disables logging.`,
+        )
 
         OptLogLevel = NewLogLevelOpt(
                 "log.level",
                 slog.LevelDebug,
-                `Log level, one of DEBUG, INFO, WARN, ERROR.`)
+                `Log level, one of: DEBUG, INFO, WARN, ERROR`,
+                "Log level, one of: DEBUG, INFO, WARN, ERROR.",
+        )
 )
 
 // defaultLogging returns a *slog.Logger, its slog.Handler, and
@@ -6218,45 +6232,15 @@ func getDefaultLogFilePath() string <span class="cov8" title="1">{
 var _ options.Opt = LogLevelOpt{}
 
 // NewLogLevelOpt returns a new LogLevelOpt instance.
-func NewLogLevelOpt(key string, defaultVal slog.Level, comment string, tags ...string) LogLevelOpt <span class="cov8" title="1">{
-        return LogLevelOpt{key: key, defaultVal: defaultVal, comment: comment, tags: tags}
+func NewLogLevelOpt(key string, defaultVal slog.Level, usage, doc string) LogLevelOpt <span class="cov8" title="1">{
+        opt := options.NewBaseOpt(key, 0, usage, doc)
+        return LogLevelOpt{BaseOpt: opt, defaultVal: defaultVal}
 }</span>
 
 // LogLevelOpt is an options.Opt for slog.Level.
 type LogLevelOpt struct {
-        key        string
-        comment    string
+        options.BaseOpt
         defaultVal slog.Level
-        tags       []string
-}
-
-// Comment implements options.Opt.
-func (op LogLevelOpt) Comment() string <span class="cov0" title="0">{
-        return op.comment
-}</span>
-
-// Tags implements options.Opt.
-func (op LogLevelOpt) Tags() []string <span class="cov8" title="1">{
-        return op.tags
-}</span>
-
-// Key implements options.Opt.
-func (op LogLevelOpt) Key() string <span class="cov8" title="1">{
-        return op.key
-}</span>
-
-// String implements options.Opt.
-func (op LogLevelOpt) String() string <span class="cov0" title="0">{
-        return op.key
-}</span>
-
-// IsSet implements options.Opt.
-func (op LogLevelOpt) IsSet(o options.Options) bool <span class="cov0" title="0">{
-        if o == nil </span><span class="cov0" title="0">{
-                return false
-        }</span>
-
-        <span class="cov0" title="0">return o.IsSet(op)</span>
 }
 
 // Process implements options.Processor. It converts matching
@@ -6268,7 +6252,8 @@ func (op LogLevelOpt) Process(o options.Options) (options.Options, error) <span 
                 return nil, nil
         }</span>
 
-        <span class="cov8" title="1">v, ok := o[op.key]
+        <span class="cov8" title="1">key := op.Key()
+        v, ok := o[key]
         if !ok || v == nil </span><span class="cov8" title="1">{
                 return o, nil
         }</span>
@@ -6284,30 +6269,25 @@ func (op LogLevelOpt) Process(o options.Options) (options.Options, error) <span 
                 return o, nil</span>
         default:<span class="cov0" title="0">
                 return nil, errz.Errorf("option {%s} should be {%T} or {%T} but got {%T}: %v",
-                        op.key, slog.LevelDebug, "", x, x)</span>
+                        key, slog.LevelDebug, "", x, x)</span>
         }
 
         <span class="cov8" title="1">var s string
         s, ok = v.(string)
         if !ok </span><span class="cov0" title="0">{
                 return nil, errz.Errorf("option {%s} should be {%T} but got {%T}: %v",
-                        op.key, s, v, v)
+                        key, s, v, v)
         }</span>
 
         <span class="cov8" title="1">var lvl slog.Level
         if err := lvl.UnmarshalText([]byte(s)); err != nil </span><span class="cov0" title="0">{
-                return nil, errz.Wrapf(err, "option {%s} is not a valid {%T}", op.key, lvl)
+                return nil, errz.Wrapf(err, "option {%s} is not a valid {%T}", key, lvl)
         }</span>
 
         <span class="cov8" title="1">o = o.Clone()
-        o[op.key] = lvl
+        o[key] = lvl
         return o, nil</span>
 }
-
-// GetAny implements options.Opt.
-func (op LogLevelOpt) GetAny(o options.Options) any <span class="cov0" title="0">{
-        return op.Get(o)
-}</span>
 
 // Get returns op's value in o. If o is nil, or no value
 // is set, op's default value is returned.
@@ -6316,7 +6296,7 @@ func (op LogLevelOpt) Get(o options.Options) slog.Level <span class="cov0" title
                 return op.defaultVal
         }</span>
 
-        <span class="cov0" title="0">v, ok := o[op.key]
+        <span class="cov0" title="0">v, ok := o[op.Key()]
         if !ok </span><span class="cov0" title="0">{
                 return op.defaultVal
         }</span>
@@ -6334,6 +6314,7 @@ func (op LogLevelOpt) Get(o options.Options) slog.Level <span class="cov0" title
 		<pre class="file" id="file35" style="display: none">package cli
 
 import (
+        "fmt"
         "strings"
 
         "github.com/neilotoole/sq/drivers"
@@ -6462,7 +6443,8 @@ func applyCollectionOptions(cmd *cobra.Command, coll *source.Collection) error <
 // that the CLI knows about.
 func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
         reg.Add(
-                OptOutputFormat,
+                OptFormat,
+                OptTimestampFormat,
                 OptVerbose,
                 OptPrintHeader,
                 OptMonochrome,
@@ -6522,6 +6504,51 @@ func filterOptionsForSrc(typ source.DriverType, opts ...options.Opt) []options.O
         })
 
         <span class="cov8" title="1">return opts</span>
+}
+
+// addOptionFlag adds a flag derived from opt to flags, returning the key.
+func addOptionFlag(flags *pflag.FlagSet, opt options.Opt) (key string) <span class="cov8" title="1">{
+        key = opt.Key()
+        switch opt := opt.(type) </span>{
+        case options.Int:<span class="cov0" title="0">
+                if opt.Short() == 0 </span><span class="cov0" title="0">{
+                        flags.Int(key, opt.Get(nil), opt.Usage())
+                        return key
+                }</span>
+
+                <span class="cov0" title="0">flags.IntP(key, string(opt.Short()), opt.Get(nil), opt.Usage())
+                return key</span>
+        case options.Bool:<span class="cov0" title="0">
+                if opt.Short() == 0 </span><span class="cov0" title="0">{
+                        flags.Bool(key, opt.Get(nil), opt.Usage())
+                        return key
+                }</span>
+
+                <span class="cov0" title="0">flags.BoolP(key, string(opt.Short()), opt.Get(nil), opt.Usage())
+                return</span>
+        case options.Duration:<span class="cov0" title="0">
+                if opt.Short() == 0 </span><span class="cov0" title="0">{
+                        flags.Duration(key, opt.Get(nil), opt.Usage())
+                        return key
+                }</span>
+
+                <span class="cov0" title="0">flags.DurationP(key, string(opt.Short()), opt.Get(nil), opt.Usage())</span>
+        default:<span class="cov8" title="1"></span>
+                // Treat as string
+        }
+
+        <span class="cov8" title="1">defVal := ""
+        if v := opt.GetAny(nil); v != nil </span><span class="cov8" title="1">{
+                defVal = fmt.Sprintf("%v", v)
+        }</span>
+
+        <span class="cov8" title="1">if opt.Short() == 0 </span><span class="cov8" title="1">{
+                flags.String(key, defVal, opt.Usage())
+                return key
+        }</span>
+
+        <span class="cov0" title="0">flags.StringP(key, string(opt.Short()), defVal, opt.Usage())
+        return key</span>
 }
 </pre>
 		
@@ -13537,7 +13564,7 @@ func NewVerboseOpt(opt options.Opt, o options.Options) VerboseOpt <span class="c
                 Key:          opt.Key(),
                 DefaultValue: opt.GetAny(nil),
                 IsSet:        o.IsSet(opt),
-                Comment:      opt.Comment(),
+                Comment:      opt.Doc(),
                 Value:        opt.GetAny(o),
                 Type:         reflect.TypeOf(opt.GetAny(nil)).String(),
         }
@@ -17074,49 +17101,69 @@ import (
 var (
         OptPrintHeader = options.NewBool(
                 "header",
+                0,
                 true,
+                "Print header row",
                 `Controls whether a header row is printed. This applies only
 to certain formats, such as "text" or "csv".`,
                 "format",
         )
-        OptOutputFormat = NewFormatOpt(
+        OptFormat = NewFormatOpt(
                 "format",
                 format.Text,
+                "Output format",
                 `Specify the output format. Some formats are only implemented
 for a subset of sq's commands. If the specified format is not available for
 a particular command, sq falls back to 'text'. Available formats:
   text, csv, tsv, xlsx,
   json, jsona, jsonl,
   markdown, html, xml, yaml, raw`,
-                "format",
         )
 
         OptVerbose = options.NewBool(
                 "verbose",
+                'v',
                 false,
+                "Print verbose output",
                 `Print verbose output.`,
                 "format",
         )
 
         OptMonochrome = options.NewBool(
                 "monochrome",
+                'M',
                 false,
+                "Don't print color output",
                 `Don't print color output.`,
                 "format",
         )
 
         OptCompact = options.NewBool(
                 "compact",
+                'c',
                 false,
-                `Compact instead of pretty-printed output`,
+                "Compact instead of pretty-printed output",
+                `Compact instead of pretty-printed output.`,
                 "format",
         )
 
         OptTuningFlushThreshold = options.NewInt(
                 "tuning.flush-threshold",
+                0,
                 1000,
+                "Output writer buffer flush threshold in bytes",
                 `Size in bytes after which output writers should flush any internal buffer.
 Generally, it is not necessary to fiddle this knob.`,
+        )
+
+        OptTimestampFormat = options.NewString(
+                "format.timestamp",
+                0,
+                "RFC3339",
+                "Timestamp format: constant such as RFC3339 or a strftime format",
+                `Timestamp format. This can be one of several predefined constants such
+as "RFC3339" or "unix", or a strftime format such as "%Y-%m-%d %H:%M:%S".`,
+                // TODO: List valid constants for format.timestamp
         )
 )
 
@@ -17312,7 +17359,7 @@ func getFormat(cmd *cobra.Command, o options.Options) format.Format <span class=
                 fm = format.YAML</span>
         default:<span class="cov8" title="1">
                 // no format flag, use the config value
-                fm = OptOutputFormat.Get(o)</span>
+                fm = OptFormat.Get(o)</span>
         }
         <span class="cov8" title="1">return fm</span>
 }
@@ -17320,45 +17367,15 @@ func getFormat(cmd *cobra.Command, o options.Options) format.Format <span class=
 var _ options.Opt = FormatOpt{}
 
 // NewFormatOpt returns a new FormatOpt instance.
-func NewFormatOpt(key string, defaultVal format.Format, comment string, tags ...string) FormatOpt <span class="cov8" title="1">{
-        return FormatOpt{key: key, defaultVal: defaultVal, comment: comment, tags: tags}
+func NewFormatOpt(key string, defaultVal format.Format, usage, doc string) FormatOpt <span class="cov8" title="1">{
+        opt := options.NewBaseOpt(key, 0, usage, doc)
+        return FormatOpt{BaseOpt: opt, defaultVal: defaultVal}
 }</span>
 
 // FormatOpt is an options.Opt for format.Format.
 type FormatOpt struct {
-        key        string
-        comment    string
+        options.BaseOpt
         defaultVal format.Format
-        tags       []string
-}
-
-// Comment implements options.Opt.
-func (op FormatOpt) Comment() string <span class="cov0" title="0">{
-        return op.comment
-}</span>
-
-// Tags implements options.Opt.
-func (op FormatOpt) Tags() []string <span class="cov8" title="1">{
-        return op.tags
-}</span>
-
-// Key implements options.Opt.
-func (op FormatOpt) Key() string <span class="cov8" title="1">{
-        return op.key
-}</span>
-
-// String implements options.Opt.
-func (op FormatOpt) String() string <span class="cov0" title="0">{
-        return op.key
-}</span>
-
-// IsSet implements options.Opt.
-func (op FormatOpt) IsSet(o options.Options) bool <span class="cov0" title="0">{
-        if o == nil </span><span class="cov0" title="0">{
-                return false
-        }</span>
-
-        <span class="cov0" title="0">return o.IsSet(op)</span>
 }
 
 // Process implements options.Processor. It converts matching
@@ -17370,7 +17387,8 @@ func (op FormatOpt) Process(o options.Options) (options.Options, error) <span cl
                 return nil, nil
         }</span>
 
-        <span class="cov8" title="1">v, ok := o[op.key]
+        <span class="cov8" title="1">key := op.Key()
+        v, ok := o[key]
         if !ok || v == nil </span><span class="cov8" title="1">{
                 return o, nil
         }</span>
@@ -17383,30 +17401,25 @@ func (op FormatOpt) Process(o options.Options) (options.Options, error) <span cl
                 return o, nil</span>
         default:<span class="cov0" title="0">
                 return nil, errz.Errorf("option {%s} should be {%T} or {%T} but got {%T}: %v",
-                        op.key, format.Format(""), "", v, v)</span>
+                        key, format.Format(""), "", v, v)</span>
         }
 
         <span class="cov8" title="1">var s string
         s, ok = v.(string)
         if !ok </span><span class="cov0" title="0">{
                 return nil, errz.Errorf("option {%s} should be {%T} but got {%T}: %v",
-                        op.key, s, v, v)
+                        key, s, v, v)
         }</span>
 
         <span class="cov8" title="1">var f format.Format
         if err := f.UnmarshalText([]byte(s)); err != nil </span><span class="cov8" title="1">{
-                return nil, errz.Wrapf(err, "option {%s} is not a valid {%T}", op.key, f)
+                return nil, errz.Wrapf(err, "option {%s} is not a valid {%T}", key, f)
         }</span>
 
         <span class="cov8" title="1">o = o.Clone()
-        o[op.key] = f
+        o[key] = f
         return o, nil</span>
 }
-
-// GetAny implements options.Opt.
-func (op FormatOpt) GetAny(o options.Options) any <span class="cov0" title="0">{
-        return op.Get(o)
-}</span>
 
 // Get returns op's value in o. If o is nil, or no value
 // is set, op's default value is returned.
@@ -17415,7 +17428,7 @@ func (op FormatOpt) Get(o options.Options) format.Format <span class="cov8" titl
                 return op.defaultVal
         }</span>
 
-        <span class="cov8" title="1">v, ok := o[op.key]
+        <span class="cov8" title="1">v, ok := o[op.Key()]
         if !ok </span><span class="cov8" title="1">{
                 return op.defaultVal
         }</span>
@@ -17945,19 +17958,25 @@ import (
 // or as the zero value for the kind of that field.
 var OptEmptyAsNull = options.NewBool(
         "driver.csv.empty-as-null",
+        0,
         true,
-        `When true, empty CSV cells are treated as NULL. When false,
+        "Treat ingest empty CSV fields as NULL",
+        `When true, empty CSV fields are treated as NULL. When false,
 the zero value for that type is used, e.g. empty string or 0.`,
-        "source", "csv",
+        "source",
+        "csv",
 )
 
 // OptDelim specifies the CSV delimiter to use.
 var OptDelim = options.NewString(
         "driver.csv.delim",
-        "comma",
+        0,
+        delimCommaKey,
+        "Delimiter for ingest CSV data",
         `Delimiter to use for CSV files. Default is "comma".
 Possible values are: comma, space, pipe, tab, colon, semi, period.`,
-        "source", "csv",
+        "source",
+        "csv",
 )
 
 // importCSV loads the src CSV data into scratchDB.
@@ -39114,8 +39133,17 @@ type Opt interface {
         // Key returns the Opt key, such as "ping.timeout".
         Key() string
 
-        // Comment returns the Opt's comment.
-        Comment() string
+        // Short is the short key. The zero value indicates no short key.
+        // For example, if the key is "json", the short key could be 'j'.
+        Short() rune
+
+        // Usage is a one-line description of the Opt. Additional detail can be
+        // found in Doc.
+        Usage() string
+
+        // Doc returns the Opt's doc text, which typically provides more detail
+        // than Usage.
+        Doc() string
 
         // String returns a log/debug friendly representation.
         String() string
@@ -39129,6 +39157,10 @@ type Opt interface {
         // returned.
         GetAny(o Options) any
 
+        // DefaultAny returns the default value of this Opt. Generally, prefer
+        // use of the concrete strongly-typed Default method.
+        DefaultAny() any
+
         // Tags returns any tags on this Opt instance. For example, an Opt might
         // have tags [source, csv].
         Tags() []string
@@ -39138,24 +39170,49 @@ type Opt interface {
         Process(o Options) (Options, error)
 }
 
-type baseOpt struct {
-        key     string
-        comment string
-        tags    []string
+// BaseOpt is a partial implementation of options.Opt that concrete
+// types can build on.
+type BaseOpt struct {
+        key   string
+        short rune
+        usage string
+        doc   string
+        tags  []string
 }
 
+// NewBaseOpt returns a new BaseOpt.
+func NewBaseOpt(key string, short rune, usage, doc string, tags ...string) BaseOpt <span class="cov8" title="1">{
+        return BaseOpt{
+                key:   key,
+                short: short,
+                usage: usage,
+                doc:   doc,
+                tags:  tags,
+        }
+}</span>
+
 // Key implements options.Opt.
-func (op baseOpt) Key() string <span class="cov8" title="1">{
+func (op BaseOpt) Key() string <span class="cov8" title="1">{
         return op.key
 }</span>
 
-// Comment implements options.Opt.
-func (op baseOpt) Comment() string <span class="cov0" title="0">{
-        return op.comment
+// Short implements options.Opt.
+func (op BaseOpt) Short() rune <span class="cov8" title="1">{
+        return op.short
+}</span>
+
+// Usage implements options.Opt.
+func (op BaseOpt) Usage() string <span class="cov8" title="1">{
+        return op.usage
+}</span>
+
+// Doc implements options.Opt.
+func (op BaseOpt) Doc() string <span class="cov0" title="0">{
+        return op.doc
 }</span>
 
 // IsSet implements options.Opt.
-func (op baseOpt) IsSet(o Options) bool <span class="cov8" title="1">{
+func (op BaseOpt) IsSet(o Options) bool <span class="cov8" title="1">{
         if o == nil </span><span class="cov8" title="1">{
                 return false
         }</span>
@@ -39165,38 +39222,43 @@ func (op baseOpt) IsSet(o Options) bool <span class="cov8" title="1">{
 
 // GetAny is required by options.Opt. It needs to be implemented
 // by the concrete type.
-func (op baseOpt) GetAny(_ Options) any <span class="cov0" title="0">{
+func (op BaseOpt) GetAny(_ Options) any <span class="cov0" title="0">{
         panic("not implemented")</span>
 }
 
+// DefaultAny implements options.Opt.
+func (op BaseOpt) DefaultAny() any <span class="cov0" title="0">{
+        return op.GetAny(nil)
+}</span>
+
 // String implements options.Opt.
-func (op baseOpt) String() string <span class="cov0" title="0">{
+func (op BaseOpt) String() string <span class="cov0" title="0">{
         return op.key
 }</span>
 
 // Tags implements options.Opt.
-func (op baseOpt) Tags() []string <span class="cov8" title="1">{
+func (op BaseOpt) Tags() []string <span class="cov8" title="1">{
         return op.tags
 }</span>
 
 // Process implements options.Opt.
-func (op baseOpt) Process(o Options) (Options, error) <span class="cov8" title="1">{
+func (op BaseOpt) Process(o Options) (Options, error) <span class="cov8" title="1">{
         return o, nil
 }</span>
 
 var _ Opt = String{}
 
 // NewString returns an options.String instance.
-func NewString(key, defaultVal, comment string, tags ...string) String <span class="cov8" title="1">{
+func NewString(key string, short rune, defaultVal, usage, doc string, tags ...string) String <span class="cov8" title="1">{
         return String{
-                baseOpt:    baseOpt{key: key, comment: comment, tags: tags},
+                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, doc: doc, tags: tags},
                 defaultVal: defaultVal,
         }
 }</span>
 
 // String is an options.Opt for type string.
 type String struct {
-        baseOpt
+        BaseOpt
         defaultVal string
 }
 
@@ -39205,10 +39267,15 @@ func (op String) GetAny(o Options) any <span class="cov8" title="1">{
         return op.Get(o)
 }</span>
 
+// Default returns the default value of op.
+func (op String) Default() string <span class="cov0" title="0">{
+        return op.defaultVal
+}</span>
+
 // Get returns op's value in o. If o is nil, or no value
 // is set, op's default value is returned.
 func (op String) Get(o Options) string <span class="cov8" title="1">{
-        if o == nil </span><span class="cov0" title="0">{
+        if o == nil </span><span class="cov8" title="1">{
                 return op.defaultVal
         }</span>
 
@@ -39229,18 +39296,23 @@ func (op String) Get(o Options) string <span class="cov8" title="1">{
 var _ Opt = Int{}
 
 // NewInt returns an options.Int instance.
-func NewInt(key string, defaultVal int, comment string, tags ...string) Int <span class="cov8" title="1">{
+func NewInt(key string, short rune, defaultVal int, usage, doc string, tags ...string) Int <span class="cov8" title="1">{
         return Int{
-                baseOpt:    baseOpt{key: key, comment: comment, tags: tags},
+                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, doc: doc, tags: tags},
                 defaultVal: defaultVal,
         }
 }</span>
 
 // Int is an options.Opt for type int.
 type Int struct {
-        baseOpt
+        BaseOpt
         defaultVal int
 }
+
+// Default returns the default value of op.
+func (op Int) Default() int <span class="cov0" title="0">{
+        return op.defaultVal
+}</span>
 
 // GetAny implements options.Opt.
 func (op Int) GetAny(o Options) any <span class="cov8" title="1">{
@@ -39346,16 +39418,16 @@ func (op Int) Process(o Options) (Options, error) <span class="cov8" title="1">{
 var _ Opt = Bool{}
 
 // NewBool returns an options.Bool instance.
-func NewBool(key string, defaultVal bool, comment string, tags ...string) Bool <span class="cov8" title="1">{
+func NewBool(key string, short rune, defaultVal bool, usage, doc string, tags ...string) Bool <span class="cov8" title="1">{
         return Bool{
-                baseOpt:    baseOpt{key: key, comment: comment, tags: tags},
+                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, doc: doc, tags: tags},
                 defaultVal: defaultVal,
         }
 }</span>
 
 // Bool is an options.Opt for type bool.
 type Bool struct {
-        baseOpt
+        BaseOpt
         defaultVal bool
 }
 
@@ -39384,6 +39456,11 @@ func (op Bool) Get(o Options) bool <span class="cov8" title="1">{
 
         <span class="cov8" title="1">return b</span>
 }
+
+// Default returns the default value of op.
+func (op Bool) Default() bool <span class="cov0" title="0">{
+        return op.defaultVal
+}</span>
 
 // Process implements options.Opt. It converts matching
 // string values in o into bool. If no match found,
@@ -39438,16 +39515,16 @@ func (op Bool) Process(o Options) (Options, error) <span class="cov8" title="1">
 var _ Opt = Duration{}
 
 // NewDuration returns an options.Duration instance.
-func NewDuration(key string, defaultVal time.Duration, comment string, tags ...string) Duration <span class="cov8" title="1">{
+func NewDuration(key string, short rune, defaultVal time.Duration, usage, doc string, tags ...string) Duration <span class="cov8" title="1">{
         return Duration{
-                baseOpt:    baseOpt{key: key, comment: comment, tags: tags},
+                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, doc: doc, tags: tags},
                 defaultVal: defaultVal,
         }
 }</span>
 
 // Duration is an options.Opt for time.Duration.
 type Duration struct {
-        baseOpt
+        BaseOpt
         defaultVal time.Duration
 }
 
@@ -41656,15 +41733,20 @@ var (
         OptConnMaxOpen = options.NewInt(
                 "conn.max-open",
                 0,
+                0,
+                "Max open connections to DB",
                 `Maximum number of open connections to the database.
 A value of zero indicates no limit.`,
-                "source", "sql",
+                "source",
+                "sql",
         )
 
         // OptConnMaxIdle controls sql.DB.SetMaxIdleConns.
         OptConnMaxIdle = options.NewInt(
                 "conn.max-idle",
+                0,
                 2,
+                "Max connections in idle connection pool",
                 `Set the maximum number of connections in the idle connection pool.
 If conn.max-open is greater than 0 but less than the new conn.max-idle,
 then the new conn.max-idle will be reduced to match the conn.max-open limit.
@@ -41675,7 +41757,9 @@ If n &lt;= 0, no idle connections are retained.`,
         // OptConnMaxIdleTime controls sql.DB.SetConnMaxIdleTime.
         OptConnMaxIdleTime = options.NewDuration(
                 "conn.max-idle-time",
+                0,
                 time.Second*2,
+                "Max connection idle time",
                 `Sets the maximum amount of time a connection may be idle.
 Expired connections may be closed lazily before reuse. If n &lt;= 0,
 connections are not closed due to a connection's idle time.`,
@@ -41685,7 +41769,9 @@ connections are not closed due to a connection's idle time.`,
         // OptConnMaxLifetime controls sql.DB.SetConnMaxLifetime.
         OptConnMaxLifetime = options.NewDuration(
                 "conn.max-lifetime",
+                0,
                 time.Minute*10,
+                "Max connection lifetime",
                 `Set the maximum amount of time a connection may be reused.
 Expired connections may be closed lazily before reuse.
 If n &lt;= 0, connections are not closed due to a connection's age.`,
@@ -41696,7 +41782,9 @@ If n &lt;= 0, connections are not closed due to a connection's age.`,
         // between retries.
         OptMaxRetryInterval = options.NewDuration(
                 "retry.max-interval",
+                0,
                 time.Second*3,
+                "Max interval between retries",
                 `The maximum interval to wait between retries.
 If an operation is retryable (for example, if the DB has too many clients),
 repeated retry operations back off, typically using a Fibonacci backoff.`,
@@ -41705,8 +41793,11 @@ repeated retry operations back off, typically using a Fibonacci backoff.`,
 
         // OptTuningErrgroupLimit controls the maximum number of goroutines that can be spawned
         // by an errgroup.
-        OptTuningErrgroupLimit = options.NewInt("tuning.errgroup-limit",
+        OptTuningErrgroupLimit = options.NewInt(
+                "tuning.errgroup-limit",
+                0,
                 16,
+                "Max goroutines in any one errgroup",
                 `Controls the maximum number of goroutines that can be spawned
 by an errgroup. Note that this is the limit for any one errgroup, but not a
 ceiling on the total number of goroutines spawned, as some errgroups may
@@ -41715,12 +41806,16 @@ themselves start an errgroup.
 This knob is primarily for internal use. Ultimately it should go away
 in favor of dynamic errgroup limit setting based on availability
 of additional DB conns, etc.`,
-                "tuning")
+                "tuning",
+        )
 
         // OptTuningRecChanSize is the size of the buffer chan for record
         // insertion/writing.
-        OptTuningRecChanSize = options.NewInt("tuning.record-buffer",
+        OptTuningRecChanSize = options.NewInt(
+                "tuning.record-buffer",
+                0,
                 1024,
+                "Size of record buffer",
                 `Controls the size of the buffer channel for record insertion/writing.`,
                 "tuning",
         )
