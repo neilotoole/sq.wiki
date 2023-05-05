@@ -973,7 +973,7 @@ More examples:
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
 
         cmd.Flags().StringP(flag.AddDriver, flag.AddDriverShort, "", flag.AddDriverUsage)
@@ -1263,7 +1263,7 @@ func newConfigCmd() *cobra.Command <span class="cov8" title="1">{
                 Use:   "config",
                 Args:  cobra.NoArgs,
                 Short: "Manage config",
-                Long:  `View and edit base and source-specific config.`,
+                Long:  `View and edit config.`,
                 RunE: func(cmd *cobra.Command, args []string) error </span><span class="cov0" title="0">{
                         return cmd.Help()
                 }</span>,
@@ -1276,14 +1276,17 @@ func newConfigCmd() *cobra.Command <span class="cov8" title="1">{
   # Show base config including unset and default values.
   $ sq config get -v
 
-  # Set config value
+  # Set option value
   $ sq config set format json
 
   # Edit base config
   $ sq config edit
 
   # Edit config for source
-  $ sq config edit @sakila`,
+  $ sq config edit @sakila
+
+  # Delete option (reset to default value)
+  $ sq config set -D log.level`,
         }
 
         <span class="cov8" title="1">return cmd</span>
@@ -1605,7 +1608,8 @@ func newConfigGetCmd() *cobra.Command <span class="cov8" title="1">{
                 Use:   "get",
                 Short: "Show config",
                 Long: `Show config. By default, only explicitly set options are shown.
-Use the --verbose flag (in text output format) to see all options.`,
+Use the -v flag to see all options. When flag --src is provided, show config
+just for that source.`,
                 Args:              cobra.MaximumNArgs(1),
                 ValidArgsFunction: completeOptKey,
                 RunE:              execConfigGet,
@@ -1633,7 +1637,7 @@ Use the --verbose flag (in text output format) to see all options.`,
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
 
         cmd.Flags().String(flag.ConfigSrc, "", flag.ConfigSrcUsage)
         panicOn(cmd.RegisterFlagCompletionFunc(flag.ConfigSrc, completeHandle(1)))
@@ -1721,7 +1725,7 @@ Use "sq config get -v" to see available options.`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
 
         cmd.Flags().String(flag.ConfigSrc, "", flag.ConfigSrcUsage)
@@ -1865,7 +1869,7 @@ func newDriverListCmd() *cobra.Command <span class="cov8" title="1">{
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
 
         return cmd
 }</span>
@@ -1913,7 +1917,7 @@ Use 'sq ls -g' to list groups.`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
 
         return cmd
@@ -2027,7 +2031,7 @@ If @HANDLE is not provided, the active data source is assumed.`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
 
         return cmd
@@ -2178,7 +2182,7 @@ any further descendants.
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
         cmd.Flags().BoolP(flag.ListGroup, flag.ListGroupShort, false, flag.ListGroupUsage)
 
@@ -2310,7 +2314,7 @@ source handles are files, and groups are directories.`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
 
         return cmd
@@ -2591,7 +2595,7 @@ The exit code is 1 if ping fails for any of the sources.`,
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.CSV, flag.CSVShort, false, flag.CSVUsage)
         cmd.Flags().BoolP(flag.TSV, flag.TSVShort, false, flag.TSVUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
 
         cmd.Flags().Duration(flag.PingTimeout, time.Second*10, flag.PingTimeoutUsage)
         return cmd
@@ -2794,7 +2798,7 @@ may have changed, if that source or group was removed.`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
         return cmd
 }</span>
@@ -3389,7 +3393,7 @@ func addQueryCmdFlags(cmd *cobra.Command) <span class="cov8" title="1">{
         cmd.Flags().BoolP(flag.Raw, flag.RawShort, false, flag.RawUsage)
         cmd.Flags().BoolP(flag.XLSX, flag.XLSXShort, false, flag.XLSXUsage)
         cmd.Flags().BoolP(flag.XML, flag.XMLShort, false, flag.XMLUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
 
         cmd.Flags().StringP(flag.Output, flag.OutputShort, "", flag.OutputUsage)
 
@@ -3725,7 +3729,7 @@ source. Otherwise, set @HANDLE as the active data source.`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
 
         return cmd
@@ -3816,7 +3820,7 @@ func newTblCopyCmd() *cobra.Command <span class="cov8" title="1">{
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().Bool(flag.TblData, true, flag.TblDataUsage)
 
         return cmd
@@ -4144,7 +4148,7 @@ Before upgrading, check the changelog: https://sq.io/changelog`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
-        cmd.Flags().Bool(flag.Pretty, true, flag.PrettyUsage)
+        cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
 
         return cmd
 }</span>
@@ -6459,7 +6463,7 @@ func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
                 OptVerbose,
                 OptPrintHeader,
                 OptMonochrome,
-                OptPretty,
+                OptCompact,
                 OptPingTimeout,
                 OptShellCompletionTimeout,
                 OptLogEnabled,
@@ -7383,7 +7387,7 @@ type punc struct {
 func newPunc(pr *output.Printing) punc <span class="cov8" title="1">{
         var p punc
 
-        if pr == nil || pr.IsMonochrome() || !pr.Pretty </span><span class="cov8" title="1">{
+        if pr == nil || pr.IsMonochrome() || pr.Compact </span><span class="cov8" title="1">{
                 p.comma = append(p.comma, ',')
                 p.colon = append(p.colon, ':')
                 p.lBrace = append(p.lBrace, '{')
@@ -7615,7 +7619,7 @@ func (w *errorWriter) Error(err error) <span class="cov8" title="1">{
         val := w.pr.Error.Sprint(string(b)) // trim the newline
 
         var s string
-        if w.pr.Pretty </span><span class="cov8" title="1">{
+        if !w.pr.Compact </span><span class="cov8" title="1">{
                 s = fmt.Sprintf(tplPretty, key, val)
         }</span> else<span class="cov8" title="1"> {
                 s = fmt.Sprintf(tplNoPretty, key, val)
@@ -12649,7 +12653,7 @@ func writeJSON(out io.Writer, pr *output.Printing, v any) error <span class="cov
         enc := jcolorenc.NewEncoder(out)
         enc.SetColors(internal.NewColors(pr))
         enc.SetEscapeHTML(false)
-        if pr.Pretty </span><span class="cov8" title="1">{
+        if !pr.Compact </span><span class="cov8" title="1">{
                 enc.SetIndent("", pr.Indent)
         }</span>
 
@@ -12918,7 +12922,7 @@ func (w *stdWriter) Close() error <span class="cov8" title="1">{
                 return w.err
         }</span>
 
-        <span class="cov8" title="1">if w.recsWritten &amp;&amp; w.pr.Pretty </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if w.recsWritten &amp;&amp; !w.pr.Compact </span><span class="cov8" title="1">{
                 w.outBuf.WriteRune('\n')
         }</span>
 
@@ -12953,7 +12957,7 @@ func newStdTemplate(recMeta sqlz.RecordMeta, pr *output.Printing) (*stdTemplate,
                 }</span>
         }
 
-        <span class="cov8" title="1">if !pr.Pretty </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if pr.Compact </span><span class="cov8" title="1">{
                 tpl[0] = append(tpl[0], pnc.lBrace...)
                 tpl[0] = append(tpl[0], fieldNames[0]...)
                 tpl[0] = append(tpl[0], pnc.colon...)
@@ -13160,20 +13164,20 @@ func newJSONObjectsTemplate(recMeta sqlz.RecordMeta, pr *output.Printing) ([][]b
         <span class="cov8" title="1">tpl[0] = append(tpl[0], pnc.lBrace...)
         tpl[0] = append(tpl[0], fieldNames[0]...)
         tpl[0] = append(tpl[0], pnc.colon...)
-        if pr.Pretty </span><span class="cov8" title="1">{
+        if !pr.Compact </span><span class="cov8" title="1">{
                 tpl[0] = append(tpl[0], ' ')
         }</span>
 
         <span class="cov8" title="1">for i := 1; i &lt; len(fieldNames); i++ </span><span class="cov8" title="1">{
                 tpl[i] = append(tpl[i], pnc.comma...)
-                if pr.Pretty </span><span class="cov8" title="1">{
+                if !pr.Compact </span><span class="cov8" title="1">{
                         tpl[i] = append(tpl[i], ' ')
                 }</span>
 
                 <span class="cov8" title="1">tpl[i] = append(tpl[i], fieldNames[i]...)
 
                 tpl[i] = append(tpl[i], pnc.colon...)
-                if pr.Pretty </span><span class="cov8" title="1">{
+                if !pr.Compact </span><span class="cov8" title="1">{
                         tpl[i] = append(tpl[i], ' ')
                 }</span>
         }
@@ -13192,7 +13196,7 @@ func newJSONArrayTemplate(recMeta sqlz.RecordMeta, pr *output.Printing) ([][]byt
 
         for i := 1; i &lt; len(recMeta); i++ </span><span class="cov8" title="1">{
                 tpl[i] = append(tpl[i], pnc.comma...)
-                if pr.Pretty </span><span class="cov8" title="1">{
+                if !pr.Compact </span><span class="cov8" title="1">{
                         tpl[i] = append(tpl[i], ' ')
                 }</span>
         }
@@ -13555,10 +13559,10 @@ type Printing struct {
         // applicable.
         Verbose bool
 
-        // Pretty indicates that output should be pretty-printed.
+        // Compact indicates that output should not be pretty-printed.
         // Typically this means indentation, new lines, etc., but
         // varies by output format.
-        Pretty bool
+        Compact bool
 
         // Indent is the indent string to use when pretty-printing,
         // typically two spaces.
@@ -13634,7 +13638,7 @@ func NewPrinting() *Printing <span class="cov8" title="1">{
         pr := &amp;Printing{
                 ShowHeader:     true,
                 Verbose:        false,
-                Pretty:         true,
+                Compact:        false,
                 Redact:         true,
                 FlushThreshold: 1000,
                 monochrome:     false,
@@ -13675,7 +13679,7 @@ func (pr *Printing) LogValue() slog.Value <span class="cov0" title="0">{
                 slog.Bool("verbose", pr.Verbose),
                 slog.Bool("header", pr.ShowHeader),
                 slog.Bool("monochrome", pr.monochrome),
-                slog.Bool("pretty", pr.Pretty),
+                slog.Bool("compact", pr.Compact),
                 slog.Bool("redact", pr.Redact),
                 slog.Int("flush-threshold", pr.FlushThreshold),
                 slog.String("indent", pr.Indent),
@@ -15921,7 +15925,7 @@ func (w *recordWriter) Open(recMeta sqlz.RecordMeta) error <span class="cov8" ti
         w.recMeta = recMeta
 
         var indent, newline string
-        if w.pr.Pretty </span><span class="cov8" title="1">{
+        if !w.pr.Compact </span><span class="cov8" title="1">{
                 indent = w.pr.Indent
                 newline = "\n"
         }</span>
@@ -17085,10 +17089,10 @@ a particular command, sq falls back to 'text'. Available formats:
                 "format",
         )
 
-        OptPretty = options.NewBool(
-                "pretty",
-                true,
-                `Prettyify output. Only applies to some output formats.`,
+        OptCompact = options.NewBool(
+                "compact",
+                false,
+                `Compact instead of pretty-printed output`,
                 "format",
         )
 
@@ -17207,7 +17211,7 @@ func getPrinting(cmd *cobra.Command, opts options.Options, out, errOut io.Writer
 
         pr.Verbose = OptVerbose.Get(opts)
         pr.FlushThreshold = OptTuningFlushThreshold.Get(opts)
-        pr.Pretty = OptPretty.Get(opts)
+        pr.Compact = OptCompact.Get(opts)
 
         switch </span>{
         case cmdFlagChanged(cmd, flag.Header):<span class="cov8" title="1">
@@ -47185,6 +47189,7 @@ const (
         PathCSVActor         = "drivers/csv/testdata/sakila-csv/actor.csv"
         PathCSVActorNoHeader = "drivers/csv/testdata/sakila-csv-noheader/actor.csv"
         PathTSVActor         = "drivers/csv/testdata/sakila-tsv/actor.tsv"
+        PathTSVActorNoHeader = "drivers/csv/testdata/sakila-tsv-noheader/actor.tsv"
 )
 </pre>
 		
