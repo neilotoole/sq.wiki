@@ -381,49 +381,51 @@
 				
 				<option value="file162">github.com/neilotoole/sq/libsq/core/sqlz/sqlz.go (75.0%)</option>
 				
-				<option value="file163">github.com/neilotoole/sq/libsq/core/stringz/stringz.go (80.9%)</option>
+				<option value="file163">github.com/neilotoole/sq/libsq/core/stringz/stringz.go (84.0%)</option>
 				
-				<option value="file164">github.com/neilotoole/sq/libsq/dbwriter.go (62.8%)</option>
+				<option value="file164">github.com/neilotoole/sq/libsq/core/timez/timez.go (64.1%)</option>
 				
-				<option value="file165">github.com/neilotoole/sq/libsq/driver/dialect/dialect.go (80.0%)</option>
+				<option value="file165">github.com/neilotoole/sq/libsq/dbwriter.go (62.8%)</option>
 				
-				<option value="file166">github.com/neilotoole/sq/libsq/driver/driver.go (68.5%)</option>
+				<option value="file166">github.com/neilotoole/sq/libsq/driver/dialect/dialect.go (80.0%)</option>
 				
-				<option value="file167">github.com/neilotoole/sq/libsq/driver/record.go (36.5%)</option>
+				<option value="file167">github.com/neilotoole/sq/libsq/driver/driver.go (68.5%)</option>
 				
-				<option value="file168">github.com/neilotoole/sq/libsq/driver/registry.go (79.4%)</option>
+				<option value="file168">github.com/neilotoole/sq/libsq/driver/record.go (36.5%)</option>
 				
-				<option value="file169">github.com/neilotoole/sq/libsq/engine.go (44.8%)</option>
+				<option value="file169">github.com/neilotoole/sq/libsq/driver/registry.go (79.4%)</option>
 				
-				<option value="file170">github.com/neilotoole/sq/libsq/libsq.go (55.6%)</option>
+				<option value="file170">github.com/neilotoole/sq/libsq/engine.go (44.8%)</option>
 				
-				<option value="file171">github.com/neilotoole/sq/libsq/prepare.go (53.3%)</option>
+				<option value="file171">github.com/neilotoole/sq/libsq/libsq.go (55.6%)</option>
 				
-				<option value="file172">github.com/neilotoole/sq/libsq/source/collection.go (68.1%)</option>
+				<option value="file172">github.com/neilotoole/sq/libsq/prepare.go (53.3%)</option>
 				
-				<option value="file173">github.com/neilotoole/sq/libsq/source/fetcher/fetcher.go (61.1%)</option>
+				<option value="file173">github.com/neilotoole/sq/libsq/source/collection.go (68.1%)</option>
 				
-				<option value="file174">github.com/neilotoole/sq/libsq/source/files.go (77.6%)</option>
+				<option value="file174">github.com/neilotoole/sq/libsq/source/fetcher/fetcher.go (61.1%)</option>
 				
-				<option value="file175">github.com/neilotoole/sq/libsq/source/handle.go (92.6%)</option>
+				<option value="file175">github.com/neilotoole/sq/libsq/source/files.go (77.6%)</option>
 				
-				<option value="file176">github.com/neilotoole/sq/libsq/source/location.go (86.8%)</option>
+				<option value="file176">github.com/neilotoole/sq/libsq/source/handle.go (92.6%)</option>
 				
-				<option value="file177">github.com/neilotoole/sq/libsq/source/metadata.go (22.0%)</option>
+				<option value="file177">github.com/neilotoole/sq/libsq/source/location.go (86.8%)</option>
 				
-				<option value="file178">github.com/neilotoole/sq/libsq/source/source.go (67.9%)</option>
+				<option value="file178">github.com/neilotoole/sq/libsq/source/metadata.go (22.0%)</option>
 				
-				<option value="file179">github.com/neilotoole/sq/testh/fixt/fixt.go (60.0%)</option>
+				<option value="file179">github.com/neilotoole/sq/libsq/source/source.go (67.9%)</option>
 				
-				<option value="file180">github.com/neilotoole/sq/testh/proj/proj.go (72.4%)</option>
+				<option value="file180">github.com/neilotoole/sq/testh/fixt/fixt.go (60.0%)</option>
 				
-				<option value="file181">github.com/neilotoole/sq/testh/record.go (92.0%)</option>
+				<option value="file181">github.com/neilotoole/sq/testh/proj/proj.go (72.4%)</option>
 				
-				<option value="file182">github.com/neilotoole/sq/testh/sakila/sakila.go (88.9%)</option>
+				<option value="file182">github.com/neilotoole/sq/testh/record.go (92.0%)</option>
 				
-				<option value="file183">github.com/neilotoole/sq/testh/testh.go (88.7%)</option>
+				<option value="file183">github.com/neilotoole/sq/testh/sakila/sakila.go (88.9%)</option>
 				
-				<option value="file184">github.com/neilotoole/sq/testh/tutil/tutil.go (71.2%)</option>
+				<option value="file184">github.com/neilotoole/sq/testh/testh.go (88.7%)</option>
+				
+				<option value="file185">github.com/neilotoole/sq/testh/tutil/tutil.go (71.2%)</option>
 				
 				</select>
 			</div>
@@ -448,11 +450,12 @@ import (
         "os"
         "strings"
 
+        "github.com/neilotoole/sq/libsq/core/timez"
+
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "golang.org/x/exp/slog"
 
-        "github.com/neilotoole/sq/libsq/core/stringz"
         "golang.org/x/mod/semver"
 )
 
@@ -523,7 +526,7 @@ func init() <span class="cov8" title="1">{ //nolint:gochecknoinits
 
         <span class="cov8" title="1">if Timestamp != "" </span><span class="cov0" title="0">{
                 // Make sure Timestamp is normalized
-                t := stringz.TimestampToRFC3339(Timestamp)
+                t := timez.TimestampToRFC3339(Timestamp)
                 if t != "" </span><span class="cov0" title="0">{
                         Timestamp = t
                 }</span>
@@ -6715,10 +6718,11 @@ import (
         "strconv"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/timez"
+
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/kind"
         "github.com/neilotoole/sq/libsq/core/sqlz"
-        "github.com/neilotoole/sq/libsq/core/stringz"
 )
 
 const (
@@ -6796,11 +6800,11 @@ func (w *RecordWriter) WriteRecords(recs []sqlz.Record) error <span class="cov8"
                         case *time.Time:<span class="cov8" title="1">
                                 switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                                 default:<span class="cov8" title="1">
-                                        fields[i] = val.Format(stringz.DatetimeFormat)</span>
+                                        fields[i] = val.Format(timez.DatetimeFormat)</span>
                                 case kind.Time:<span class="cov8" title="1">
-                                        fields[i] = val.Format(stringz.TimeFormat)</span>
+                                        fields[i] = val.Format(timez.TimeFormat)</span>
                                 case kind.Date:<span class="cov8" title="1">
-                                        fields[i] = val.Format(stringz.DateFormat)</span>
+                                        fields[i] = val.Format(timez.DateFormat)</span>
                                 }
                         }
                 }
@@ -6954,6 +6958,8 @@ import (
         "strconv"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/timez"
+
         "github.com/neilotoole/sq/cli/output"
         "github.com/neilotoole/sq/libsq/core/kind"
 
@@ -7056,11 +7062,11 @@ func (w *recordWriter) writeRecord(rec sqlz.Record) error <span class="cov8" tit
                 case *time.Time:<span class="cov8" title="1">
                         switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                         default:<span class="cov8" title="1">
-                                s = val.Format(stringz.DatetimeFormat)</span>
+                                s = val.Format(timez.DatetimeFormat)</span>
                         case kind.Time:<span class="cov0" title="0">
-                                s = val.Format(stringz.TimeFormat)</span>
+                                s = val.Format(timez.TimeFormat)</span>
                         case kind.Date:<span class="cov0" title="0">
-                                s = val.Format(stringz.DateFormat)</span>
+                                s = val.Format(timez.DateFormat)</span>
                         }
                 }
 
@@ -7191,6 +7197,8 @@ import (
         "time"
         "unicode/utf8"
 
+        "github.com/neilotoole/sq/libsq/core/timez"
+
         "github.com/neilotoole/sq/cli/output"
         "github.com/neilotoole/sq/cli/output/jsonw/internal"
         "github.com/neilotoole/sq/libsq/core/errz"
@@ -7204,15 +7212,15 @@ import (
 type monoEncoder struct{}
 
 func (e monoEncoder) encodeTime(b []byte, v any) ([]byte, error) <span class="cov8" title="1">{
-        return e.doEncodeTime(b, v, stringz.TimeFormat)
+        return e.doEncodeTime(b, v, timez.TimeFormat)
 }</span>
 
 func (e monoEncoder) encodeDatetime(b []byte, v any) ([]byte, error) <span class="cov8" title="1">{
-        return e.doEncodeTime(b, v, stringz.DatetimeFormat)
+        return e.doEncodeTime(b, v, timez.DatetimeFormat)
 }</span>
 
 func (e monoEncoder) encodeDate(b []byte, v any) ([]byte, error) <span class="cov8" title="1">{
-        return e.doEncodeTime(b, v, stringz.DateFormat)
+        return e.doEncodeTime(b, v, timez.DateFormat)
 }</span>
 
 func (e monoEncoder) doEncodeTime(b []byte, v any, layout string) ([]byte, error) <span class="cov8" title="1">{
@@ -7267,7 +7275,7 @@ func (e monoEncoder) encodeAny(b []byte, v any) ([]byte, error) <span class="cov
 
         case *time.Time:<span class="cov0" title="0">
                 b = append(b, '"')
-                b = v.AppendFormat(b, stringz.DatetimeFormat)
+                b = v.AppendFormat(b, timez.DatetimeFormat)
                 b = append(b, '"')
                 return b, nil</span>
         }
@@ -7280,15 +7288,15 @@ type colorEncoder struct {
 }
 
 func (e *colorEncoder) encodeTime(b []byte, v any) ([]byte, error) <span class="cov0" title="0">{
-        return e.doEncodeTime(b, v, stringz.TimeFormat)
+        return e.doEncodeTime(b, v, timez.TimeFormat)
 }</span>
 
 func (e *colorEncoder) encodeDatetime(b []byte, v any) ([]byte, error) <span class="cov0" title="0">{
-        return e.doEncodeTime(b, v, stringz.DatetimeFormat)
+        return e.doEncodeTime(b, v, timez.DatetimeFormat)
 }</span>
 
 func (e *colorEncoder) encodeDate(b []byte, v any) ([]byte, error) <span class="cov0" title="0">{
-        return e.doEncodeTime(b, v, stringz.DateFormat)
+        return e.doEncodeTime(b, v, timez.DateFormat)
 }</span>
 
 func (e *colorEncoder) doEncodeTime(b []byte, v any, layout string) ([]byte, error) <span class="cov0" title="0">{
@@ -7364,7 +7372,7 @@ func (e *colorEncoder) encodeAny(b []byte, v any) ([]byte, error) <span class="c
         case *time.Time:<span class="cov0" title="0">
                 b = append(b, e.clrs.Time.Prefix...)
                 b = append(b, '"')
-                b = v.AppendFormat(b, stringz.DatetimeFormat)
+                b = v.AppendFormat(b, timez.DatetimeFormat)
                 b = append(b, '"')
                 return append(b, e.clrs.Time.Suffix...), nil</span>
         }
@@ -13381,6 +13389,8 @@ import (
         "strings"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/timez"
+
         "github.com/neilotoole/sq/libsq/core/kind"
         "github.com/neilotoole/sq/libsq/core/sqlz"
         "github.com/neilotoole/sq/libsq/core/stringz"
@@ -13461,11 +13471,11 @@ func (w *RecordWriter) writeRecord(rec sqlz.Record) error <span class="cov8" tit
                 case *time.Time:<span class="cov8" title="1">
                         switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                         default:<span class="cov8" title="1">
-                                s = val.Format(stringz.DatetimeFormat)</span>
+                                s = val.Format(timez.DatetimeFormat)</span>
                         case kind.Time:<span class="cov0" title="0">
-                                s = val.Format(stringz.TimeFormat)</span>
+                                s = val.Format(timez.TimeFormat)</span>
                         case kind.Date:<span class="cov0" title="0">
-                                s = val.Format(stringz.DateFormat)</span>
+                                s = val.Format(timez.DateFormat)</span>
                         }
                 }
 
@@ -13727,6 +13737,8 @@ import (
         "strconv"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/timez"
+
         "github.com/neilotoole/sq/libsq/core/kind"
         "github.com/neilotoole/sq/libsq/core/stringz"
 
@@ -13783,11 +13795,11 @@ func (w *recordWriter) WriteRecords(recs []sqlz.Record) error <span class="cov8"
                         case *time.Time:<span class="cov8" title="1">
                                 switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                                 default:<span class="cov8" title="1">
-                                        fmt.Fprint(w.out, val.Format(stringz.DatetimeFormat))</span>
+                                        fmt.Fprint(w.out, val.Format(timez.DatetimeFormat))</span>
                                 case kind.Time:<span class="cov0" title="0">
-                                        fmt.Fprint(w.out, val.Format(stringz.TimeFormat))</span>
+                                        fmt.Fprint(w.out, val.Format(timez.TimeFormat))</span>
                                 case kind.Date:<span class="cov0" title="0">
-                                        fmt.Fprint(w.out, val.Format(stringz.DateFormat))</span>
+                                        fmt.Fprint(w.out, val.Format(timez.DateFormat))</span>
                                 }
                         default:<span class="cov0" title="0">
                                 // should never happen
@@ -15440,6 +15452,8 @@ import (
         "strconv"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/timez"
+
         "github.com/fatih/color"
 
         "github.com/neilotoole/sq/cli/output"
@@ -15583,11 +15597,11 @@ func (t *table) renderResultCell(knd kind.Kind, val any) string <span class="cov
                 <span class="cov8" title="1">var s string
                 switch knd </span>{ //nolint:exhaustive
                 default:<span class="cov8" title="1">
-                        s = val.Format(stringz.DatetimeFormat)</span>
+                        s = val.Format(timez.DatetimeFormat)</span>
                 case kind.Time:<span class="cov0" title="0">
-                        s = val.Format(stringz.TimeFormat)</span>
+                        s = val.Format(timez.TimeFormat)</span>
                 case kind.Date:<span class="cov0" title="0">
-                        s = val.Format(stringz.DateFormat)</span>
+                        s = val.Format(timez.DateFormat)</span>
                 }
 
                 <span class="cov8" title="1">return t.pr.Datetime.Sprint(s)</span>
@@ -15757,10 +15771,10 @@ import (
         "io"
         "time"
 
-        "github.com/neilotoole/sq/libsq/core/kind"
-        "github.com/neilotoole/sq/libsq/core/stringz"
+        "github.com/neilotoole/sq/libsq/core/timez"
 
         "github.com/neilotoole/sq/cli/output"
+        "github.com/neilotoole/sq/libsq/core/kind"
 
         "github.com/tealeg/xlsx/v2"
 
@@ -15849,7 +15863,7 @@ func (w *recordWriter) WriteRecords(recs []sqlz.Record) error <span class="cov8"
                                         // TODO: Maybe there's a way of setting a specific
                                         //  time (as opposed to date or datetime) value, but
                                         //  for now we just use a string.
-                                        cell.SetValue(val.Format(stringz.TimeFormat))</span>
+                                        cell.SetValue(val.Format(timez.TimeFormat))</span>
                                 }
                         default:<span class="cov0" title="0">
                                 // should never happen
@@ -15873,6 +15887,8 @@ import (
         "io"
         "strconv"
         "time"
+
+        "github.com/neilotoole/sq/libsq/core/timez"
 
         "github.com/fatih/color"
 
@@ -16062,11 +16078,11 @@ func (w *recordWriter) writeRecord(rec sqlz.Record) error <span class="cov8" tit
                 case *time.Time:<span class="cov8" title="1">
                         switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                         default:<span class="cov8" title="1">
-                                w.fieldPrintFns[i](w.outBuf, val.Format(stringz.DatetimeFormat))</span>
+                                w.fieldPrintFns[i](w.outBuf, val.Format(timez.DatetimeFormat))</span>
                         case kind.Time:<span class="cov0" title="0">
-                                w.fieldPrintFns[i](w.outBuf, val.Format(stringz.TimeFormat))</span>
+                                w.fieldPrintFns[i](w.outBuf, val.Format(timez.TimeFormat))</span>
                         case kind.Date:<span class="cov8" title="1">
-                                w.fieldPrintFns[i](w.outBuf, val.Format(stringz.DateFormat))</span>
+                                w.fieldPrintFns[i](w.outBuf, val.Format(timez.DateFormat))</span>
                         }
                 }
 
@@ -38127,6 +38143,8 @@ import (
         "strings"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/timez"
+
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/stringz"
 )
@@ -38475,7 +38493,7 @@ func detectKindTime(s string) (ok bool, format string) <span class="cov8" title=
         }</span>
 
         <span class="cov8" title="1">const timeNoSecsFormat = "15:04"
-        formats := []string{stringz.TimeFormat, timeNoSecsFormat, time.Kitchen}
+        formats := []string{timez.TimeFormat, timeNoSecsFormat, time.Kitchen}
         var err error
 
         for _, f := range formats </span><span class="cov8" title="1">{
@@ -38498,7 +38516,7 @@ func detectKindDate(s string) (ok bool, format string) <span class="cov8" title=
                 format3 = "2006-01-02"
         )
 
-        formats := []string{stringz.DateFormat, format1, format2, format3}
+        formats := []string{timez.DateFormat, format1, format2, format3}
         var err error
 
         for _, f := range formats </span><span class="cov8" title="1">{
@@ -38516,7 +38534,7 @@ func detectKindDatetime(s string) (ok bool, format string) <span class="cov8" ti
         }</span>
 
         <span class="cov8" title="1">formats := []string{
-                stringz.DatetimeFormat, // RFC3339Nano
+                timez.DatetimeFormat, // RFC3339Nano
                 time.ANSIC,
                 time.UnixDate,
                 time.RubyDate,
@@ -40906,17 +40924,6 @@ func SuffixSlice(a []string, w string) []string <span class="cov0" title="0">{
         <span class="cov0" title="0">return a</span>
 }
 
-const (
-        // DateFormat is the layout for dates (without a time component), such as 2006-01-02.
-        DateFormat = "2006-01-02"
-
-        // TimeFormat is the layout for 24-hour time (without a date component), such as 15:04:05.
-        TimeFormat = "15:04:05"
-
-        // DatetimeFormat is the layout for a date/time timestamp.
-        DatetimeFormat = time.RFC3339Nano
-)
-
 // UniqTableName returns a new lower-case table name based on
 // tbl, with a unique suffix, and a maximum length of 63. This
 // value of 63 is chosen because it's less than the maximum table name
@@ -40999,134 +41006,6 @@ func TrimLen(s string, maxLen int) string <span class="cov8" title="1">{
         }</span>
 
         <span class="cov8" title="1">return s[:maxLen]</span>
-}
-
-const (
-        // RFC3339Milli is an RFC3339 format with millisecond precision.
-        RFC3339Milli = "2006-01-02T15:04:05.000Z07:00"
-
-        // RFC3339MilliZulu is the same as RFC3339Milli, but in zulu time.
-        RFC3339MilliZulu = "2006-01-02T15:04:05.000Z"
-
-        // rfc3339variant is a variant using "-0700" suffix.
-        rfc3339variant = "2006-01-02T15:04:05-0700"
-
-        // RFC3339Zulu is an RFC3339 format, in Zulu time.
-        RFC3339Zulu = "2006-01-02T15:04:05Z"
-
-        // ISO8601 is similar to RFC3339Milli, but doesn't have the colon
-        // in the timezone offset.
-        ISO8601 = "2006-01-02T15:04:05.000Z0700"
-
-        // DateOnly is a date-only format.
-        DateOnly = "2006-01-02"
-)
-
-// TimestampUTC returns the RFC3339Milli representation of t in UTC.
-func TimestampUTC(t time.Time) string <span class="cov8" title="1">{
-        return t.UTC().Format(RFC3339Milli)
-}</span>
-
-// DateUTC returns a date representation (2020-10-31) of t in UTC.
-func DateUTC(t time.Time) string <span class="cov0" title="0">{
-        return t.UTC().Format(DateOnly)
-}</span>
-
-// TimestampToRFC3339 takes a RFC3339Milli, ISO8601 or RFC3339
-// timestamp, and returns RFC3339. That is, the milliseconds are dropped.
-// On error, the empty string is returned.
-func TimestampToRFC3339(s string) string <span class="cov8" title="1">{
-        t, err := ParseTimestampUTC(s)
-        if err != nil </span><span class="cov0" title="0">{
-                return ""
-        }</span>
-        <span class="cov8" title="1">return t.UTC().Format(RFC3339Zulu)</span>
-}
-
-// TimestampToDate takes a RFC3339Milli, ISO8601 or RFC3339
-// timestamp, and returns just the date component.
-// On error, the empty string is returned.
-func TimestampToDate(s string) string <span class="cov0" title="0">{
-        t, err := ParseTimestampUTC(s)
-        if err != nil </span><span class="cov0" title="0">{
-                return ""
-        }</span>
-        <span class="cov0" title="0">return t.UTC().Format(DateOnly)</span>
-}
-
-// ParseTimestampUTC is the counterpart of TimestampUTC. It attempts
-// to parse s first in RFC3339Milli, then time.RFC3339 format, falling
-// back to the subtly different ISO8601 format.
-func ParseTimestampUTC(s string) (time.Time, error) <span class="cov8" title="1">{
-        t, err := time.Parse(RFC3339Milli, s)
-        if err == nil </span><span class="cov8" title="1">{
-                return t.UTC(), nil
-        }</span>
-
-        // Fallback to RFC3339
-        <span class="cov8" title="1">t, err = time.Parse(time.RFC3339, s)
-        if err == nil </span><span class="cov8" title="1">{
-                return t.UTC(), nil
-        }</span>
-
-        // Fallback to ISO8601
-        <span class="cov8" title="1">t, err = time.Parse(ISO8601, s)
-        if err == nil </span><span class="cov8" title="1">{
-                return t.UTC(), nil
-        }</span>
-
-        <span class="cov8" title="1">t, err = time.Parse(rfc3339variant, s)
-        if err == nil </span><span class="cov8" title="1">{
-                return t.UTC(), nil
-        }</span>
-
-        <span class="cov0" title="0">return time.Time{}, errz.Errorf("failed to parse timestamp {%s}", s)</span>
-}
-
-// ParseLocalDate accepts a date string s, returning the local midnight
-// time of that date. Arg s must in format "2006-01-02".
-func ParseLocalDate(s string) (time.Time, error) <span class="cov0" title="0">{
-        if !strings.ContainsRune(s, 'T') </span><span class="cov0" title="0">{
-                // It's a date
-                t, err := time.ParseInLocation("2006-01-02", s, time.Local)
-                if err != nil </span><span class="cov0" title="0">{
-                        return t, err
-                }</span>
-
-                <span class="cov0" title="0">return t, nil</span>
-        }
-
-        // There's a 'T' in s, which means its probably a timestamp.
-        <span class="cov0" title="0">return time.Time{}, errz.Errorf("invalid date format: %s", s)</span>
-}
-
-// ParseUTCDate accepts a date string s, returning the UTC midnight
-// time of that date. Arg s must in format "2006-01-02".
-func ParseUTCDate(s string) (time.Time, error) <span class="cov8" title="1">{
-        if !strings.ContainsRune(s, 'T') </span><span class="cov8" title="1">{
-                // It's a date
-                t, err := time.ParseInLocation("2006-01-02", s, time.UTC)
-                if err != nil </span><span class="cov8" title="1">{
-                        return t, err
-                }</span>
-
-                <span class="cov8" title="1">return t, nil</span>
-        }
-
-        // There's a 'T' in s, which means it's probably a timestamp.
-        <span class="cov0" title="0">return time.Time{}, errz.Errorf("invalid date format: %s", s)</span>
-}
-
-// ParseDateOrTimestampUTC attempts to parse s as either
-// a date (see ParseUTCDate), or timestamp (see ParseTimestampUTC).
-// The returned time is in UTC.
-func ParseDateOrTimestampUTC(s string) (time.Time, error) <span class="cov8" title="1">{
-        if strings.ContainsRune(s, 'T') </span><span class="cov8" title="1">{
-                return ParseTimestampUTC(s)
-        }</span>
-
-        <span class="cov8" title="1">t, err := ParseUTCDate(s)
-        return t.UTC(), err</span>
 }
 
 // DoubleQuote double-quotes (and escapes) s.
@@ -41277,7 +41156,156 @@ func Val(i any) any <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file164" style="display: none">package libsq
+		<pre class="file" id="file164" style="display: none">package timez
+
+import (
+        "strings"
+        "time"
+
+        "github.com/neilotoole/sq/libsq/core/errz"
+)
+
+const (
+        // DateFormat is the layout for dates (without a time component), such as 2006-01-02.
+        DateFormat = "2006-01-02"
+
+        // TimeFormat is the layout for 24-hour time (without a date component), such as 15:04:05.
+        TimeFormat = "15:04:05"
+
+        // DatetimeFormat is the layout for a date/time timestamp.
+        DatetimeFormat = time.RFC3339Nano
+)
+
+const (
+        // RFC3339Milli is an RFC3339 format with millisecond precision.
+        RFC3339Milli = "2006-01-02T15:04:05.000Z07:00"
+
+        // RFC3339MilliZulu is the same as RFC3339Milli, but in zulu time.
+        RFC3339MilliZulu = "2006-01-02T15:04:05.000Z"
+
+        // rfc3339variant is a variant using "-0700" suffix.
+        rfc3339variant = "2006-01-02T15:04:05-0700"
+
+        // RFC3339Zulu is an RFC3339 format, in Zulu time.
+        RFC3339Zulu = "2006-01-02T15:04:05Z"
+
+        // ISO8601 is similar to RFC3339Milli, but doesn't have the colon
+        // in the timezone offset.
+        ISO8601 = "2006-01-02T15:04:05.000Z0700"
+
+        // DateOnly is a date-only format.
+        DateOnly = "2006-01-02"
+)
+
+// TimestampUTC returns the RFC3339Milli representation of t in UTC.
+func TimestampUTC(t time.Time) string <span class="cov8" title="1">{
+        return t.UTC().Format(RFC3339Milli)
+}</span>
+
+// DateUTC returns a date representation (2020-10-31) of t in UTC.
+func DateUTC(t time.Time) string <span class="cov0" title="0">{
+        return t.UTC().Format(DateOnly)
+}</span>
+
+// TimestampToRFC3339 takes a RFC3339Milli, ISO8601 or RFC3339
+// timestamp, and returns RFC3339. That is, the milliseconds are dropped.
+// On error, the empty string is returned.
+func TimestampToRFC3339(s string) string <span class="cov8" title="1">{
+        t, err := ParseTimestampUTC(s)
+        if err != nil </span><span class="cov0" title="0">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">return t.UTC().Format(RFC3339Zulu)</span>
+}
+
+// TimestampToDate takes a RFC3339Milli, ISO8601 or RFC3339
+// timestamp, and returns just the date component.
+// On error, the empty string is returned.
+func TimestampToDate(s string) string <span class="cov0" title="0">{
+        t, err := ParseTimestampUTC(s)
+        if err != nil </span><span class="cov0" title="0">{
+                return ""
+        }</span>
+        <span class="cov0" title="0">return t.UTC().Format(DateOnly)</span>
+}
+
+// ParseTimestampUTC is the counterpart of TimestampUTC. It attempts
+// to parse s first in RFC3339Milli, then time.RFC3339 format, falling
+// back to the subtly different ISO8601 format.
+func ParseTimestampUTC(s string) (time.Time, error) <span class="cov8" title="1">{
+        t, err := time.Parse(RFC3339Milli, s)
+        if err == nil </span><span class="cov8" title="1">{
+                return t.UTC(), nil
+        }</span>
+
+        // Fallback to RFC3339
+        <span class="cov8" title="1">t, err = time.Parse(time.RFC3339, s)
+        if err == nil </span><span class="cov8" title="1">{
+                return t.UTC(), nil
+        }</span>
+
+        // Fallback to ISO8601
+        <span class="cov8" title="1">t, err = time.Parse(ISO8601, s)
+        if err == nil </span><span class="cov8" title="1">{
+                return t.UTC(), nil
+        }</span>
+
+        <span class="cov8" title="1">t, err = time.Parse(rfc3339variant, s)
+        if err == nil </span><span class="cov8" title="1">{
+                return t.UTC(), nil
+        }</span>
+
+        <span class="cov0" title="0">return time.Time{}, errz.Errorf("failed to parse timestamp {%s}", s)</span>
+}
+
+// ParseLocalDate accepts a date string s, returning the local midnight
+// time of that date. Arg s must in format "2006-01-02".
+func ParseLocalDate(s string) (time.Time, error) <span class="cov0" title="0">{
+        if !strings.ContainsRune(s, 'T') </span><span class="cov0" title="0">{
+                // It's a date
+                t, err := time.ParseInLocation("2006-01-02", s, time.Local)
+                if err != nil </span><span class="cov0" title="0">{
+                        return t, err
+                }</span>
+
+                <span class="cov0" title="0">return t, nil</span>
+        }
+
+        // There's a 'T' in s, which means its probably a timestamp.
+        <span class="cov0" title="0">return time.Time{}, errz.Errorf("invalid date format: %s", s)</span>
+}
+
+// ParseUTCDate accepts a date string s, returning the UTC midnight
+// time of that date. Arg s must in format "2006-01-02".
+func ParseUTCDate(s string) (time.Time, error) <span class="cov8" title="1">{
+        if !strings.ContainsRune(s, 'T') </span><span class="cov8" title="1">{
+                // It's a date
+                t, err := time.ParseInLocation("2006-01-02", s, time.UTC)
+                if err != nil </span><span class="cov8" title="1">{
+                        return t, err
+                }</span>
+
+                <span class="cov8" title="1">return t, nil</span>
+        }
+
+        // There's a 'T' in s, which means it's probably a timestamp.
+        <span class="cov0" title="0">return time.Time{}, errz.Errorf("invalid date format: %s", s)</span>
+}
+
+// ParseDateOrTimestampUTC attempts to parse s as either
+// a date (see ParseUTCDate), or timestamp (see ParseTimestampUTC).
+// The returned time is in UTC.
+func ParseDateOrTimestampUTC(s string) (time.Time, error) <span class="cov8" title="1">{
+        if strings.ContainsRune(s, 'T') </span><span class="cov8" title="1">{
+                return ParseTimestampUTC(s)
+        }</span>
+
+        <span class="cov8" title="1">t, err := ParseUTCDate(s)
+        return t.UTC(), err</span>
+}
+</pre>
+		
+		<pre class="file" id="file165" style="display: none">package libsq
 
 import (
         "context"
@@ -41518,7 +41546,7 @@ func (w *DBWriter) doInsert(ctx context.Context, rec sqlz.Record) error <span cl
 }
 </pre>
 		
-		<pre class="file" id="file165" style="display: none">// Package dialect contains functionality for SQL dialects.
+		<pre class="file" id="file166" style="display: none">// Package dialect contains functionality for SQL dialects.
 package dialect
 
 import "github.com/neilotoole/sq/libsq/source"
@@ -41581,7 +41609,7 @@ func DefaultOps() map[string]string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file166" style="display: none">package driver
+		<pre class="file" id="file167" style="display: none">package driver
 
 import (
         "context"
@@ -42038,7 +42066,7 @@ func requireSingleConn(db sqlz.DB) error <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file167" style="display: none">package driver
+		<pre class="file" id="file168" style="display: none">package driver
 
 import (
         "context"
@@ -42658,7 +42686,7 @@ func mungeSetZeroValue(i int, rec []any, destMeta sqlz.RecordMeta) <span class="
 }</span>
 </pre>
 		
-		<pre class="file" id="file168" style="display: none">package driver
+		<pre class="file" id="file169" style="display: none">package driver
 
 import (
         "sync"
@@ -42759,7 +42787,7 @@ func (r *Registry) Drivers() []Driver <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file169" style="display: none">package libsq
+		<pre class="file" id="file170" style="display: none">package libsq
 
 import (
         "context"
@@ -43207,7 +43235,7 @@ func buildQueryModel(log *slog.Logger, a *ast.AST) (*queryModel, error) <span cl
 }
 </pre>
 		
-		<pre class="file" id="file170" style="display: none">// Package libsq implements the core sq functionality.
+		<pre class="file" id="file171" style="display: none">// Package libsq implements the core sq functionality.
 // The ExecuteSLQ function is the entrypoint for executing
 // a SLQ query, which may interact with several data sources.
 // The QuerySQL function executes a SQL query against a single
@@ -43465,7 +43493,7 @@ func QuerySQL(ctx context.Context, dbase driver.Database, recw RecordWriter, que
 }
 </pre>
 		
-		<pre class="file" id="file171" style="display: none">package libsq
+		<pre class="file" id="file172" style="display: none">package libsq
 
 import (
         "context"
@@ -43549,7 +43577,7 @@ func (ng *engine) prepare(ctx context.Context, qm *queryModel) error <span class
 }
 </pre>
 		
-		<pre class="file" id="file172" style="display: none">package source
+		<pre class="file" id="file173" style="display: none">package source
 
 import (
         "encoding/json"
@@ -44635,7 +44663,7 @@ func SortGroups(groups []*Group) <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file173" style="display: none">// Package fetcher provides a mechanism for fetching files
+		<pre class="file" id="file174" style="display: none">// Package fetcher provides a mechanism for fetching files
 // from URLs.
 package fetcher
 
@@ -44747,7 +44775,7 @@ func (f *Fetcher) Supported(loc string) bool <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file174" style="display: none">package source
+		<pre class="file" id="file175" style="display: none">package source
 
 import (
         "context"
@@ -45292,7 +45320,7 @@ func TempDirFile(filename string) (dir string, f *os.File, cleanFn func() error,
 }
 </pre>
 		
-		<pre class="file" id="file175" style="display: none">package source
+		<pre class="file" id="file176" style="display: none">package source
 
 import (
         "fmt"
@@ -45551,7 +45579,7 @@ func Contains[S *Source | ~string](srcs []*Source, s S) bool <span class="cov8" 
 }
 </pre>
 		
-		<pre class="file" id="file176" style="display: none">package source
+		<pre class="file" id="file177" style="display: none">package source
 
 import (
         "net/url"
@@ -45873,7 +45901,7 @@ func isFpath(loc string) (fpath string, ok bool) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file177" style="display: none">package source
+		<pre class="file" id="file178" style="display: none">package source
 
 import (
         "encoding/json"
@@ -46138,7 +46166,7 @@ func TableFromSourceMetadata(srcMeta *Metadata, tblName string) (*TableMetadata,
 }
 </pre>
 		
-		<pre class="file" id="file178" style="display: none">// Package source provides functionality for dealing with data sources.
+		<pre class="file" id="file179" style="display: none">// Package source provides functionality for dealing with data sources.
 package source
 
 import (
@@ -46402,7 +46430,7 @@ func validSource(s *Source) error <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file179" style="display: none">// Package fixt contains common test fixture values.
+		<pre class="file" id="file180" style="display: none">// Package fixt contains common test fixture values.
 // It exists as its own package separate from testh mostly
 // for semantic convenience. Broadly speaking, for any one
 // database column, we want to test three values: the zero value,
@@ -46414,8 +46442,9 @@ package fixt
 import (
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/timez"
+
         "github.com/neilotoole/sq/libsq/core/kind"
-        "github.com/neilotoole/sq/libsq/core/stringz"
 )
 
 // These consts are test fixtures for various data types.
@@ -46450,8 +46479,8 @@ var (
         BytesZ    = []byte("")
         Datetime  = mustParseTime(time.RFC3339, "2017-07-07T07:07:07-00:00").UTC()
         DatetimeZ = mustParseTime(time.RFC3339, "1989-11-09T00:00:00-00:00").UTC()
-        Date      = mustParseTime(stringz.DateFormat, "2017-07-07").UTC()
-        DateZ     = mustParseTime(stringz.DateFormat, "1989-11-09").UTC()
+        Date      = mustParseTime(timez.DateFormat, "2017-07-07").UTC()
+        DateZ     = mustParseTime(timez.DateFormat, "1989-11-09").UTC()
 )
 
 func mustParseTime(layout, value string) time.Time <span class="cov8" title="1">{
@@ -46500,7 +46529,7 @@ const (
 )
 </pre>
 		
-		<pre class="file" id="file180" style="display: none">// Package proj contains test utilities for dealing with project
+		<pre class="file" id="file181" style="display: none">// Package proj contains test utilities for dealing with project
 // paths and the like. The sq project dir is accessed via the
 // Dir function. When proj's init function returns, certain envars
 // such as SQ_ROOT are guaranteed to be set. Thus the following
@@ -46709,7 +46738,7 @@ func BoolEnvar(envar string) bool <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file181" style="display: none">package testh
+		<pre class="file" id="file182" style="display: none">package testh
 
 import (
         "fmt"
@@ -46953,7 +46982,7 @@ func KindScanType(knd kind.Kind) reflect.Type <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file182" style="display: none">// Package sakila holds test constants and such for the sakila test sources.
+		<pre class="file" id="file183" style="display: none">// Package sakila holds test constants and such for the sakila test sources.
 package sakila
 
 import (
@@ -47193,7 +47222,7 @@ const (
 )
 </pre>
 		
-		<pre class="file" id="file183" style="display: none">// Package testh (test helper) contains functionality
+		<pre class="file" id="file184" style="display: none">// Package testh (test helper) contains functionality
 // for testing.
 package testh
 
@@ -47951,7 +47980,7 @@ func SetBuildVersion(t testing.TB, vers string) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file184" style="display: none">// Package tutil contains basic generic test utilities.
+		<pre class="file" id="file185" style="display: none">// Package tutil contains basic generic test utilities.
 package tutil
 
 import (
