@@ -125,7 +125,7 @@
 				
 				<option value="file34">github.com/neilotoole/sq/cli/logging.go (16.4%)</option>
 				
-				<option value="file35">github.com/neilotoole/sq/cli/options.go (72.8%)</option>
+				<option value="file35">github.com/neilotoole/sq/cli/options.go (76.6%)</option>
 				
 				<option value="file36">github.com/neilotoole/sq/cli/output/adapter.go (71.7%)</option>
 				
@@ -139,7 +139,7 @@
 				
 				<option value="file41">github.com/neilotoole/sq/cli/output/jsonw/configwriter.go (3.4%)</option>
 				
-				<option value="file42">github.com/neilotoole/sq/cli/output/jsonw/encode.go (34.3%)</option>
+				<option value="file42">github.com/neilotoole/sq/cli/output/jsonw/encode.go (34.8%)</option>
 				
 				<option value="file43">github.com/neilotoole/sq/cli/output/jsonw/errorwriter.go (100.0%)</option>
 				
@@ -219,17 +219,17 @@
 				
 				<option value="file81">github.com/neilotoole/sq/cli/term.go (33.3%)</option>
 				
-				<option value="file82">github.com/neilotoole/sq/cli/writers.go (67.0%)</option>
+				<option value="file82">github.com/neilotoole/sq/cli/writers.go (67.6%)</option>
 				
 				<option value="file83">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
 				
 				<option value="file84">github.com/neilotoole/sq/drivers/csv/detect_field_kinds.go (94.1%)</option>
 				
-				<option value="file85">github.com/neilotoole/sq/drivers/csv/detect_header.go (84.2%)</option>
+				<option value="file85">github.com/neilotoole/sq/drivers/csv/detect_header.go (85.0%)</option>
 				
 				<option value="file86">github.com/neilotoole/sq/drivers/csv/detect_type.go (92.9%)</option>
 				
-				<option value="file87">github.com/neilotoole/sq/drivers/csv/import.go (77.3%)</option>
+				<option value="file87">github.com/neilotoole/sq/drivers/csv/ingest.go (77.3%)</option>
 				
 				<option value="file88">github.com/neilotoole/sq/drivers/csv/insert.go (67.3%)</option>
 				
@@ -381,7 +381,7 @@
 				
 				<option value="file162">github.com/neilotoole/sq/libsq/core/sqlz/sqlz.go (75.0%)</option>
 				
-				<option value="file163">github.com/neilotoole/sq/libsq/core/stringz/stringz.go (84.0%)</option>
+				<option value="file163">github.com/neilotoole/sq/libsq/core/stringz/stringz.go (84.8%)</option>
 				
 				<option value="file164">github.com/neilotoole/sq/libsq/core/timez/timefmt.go (100.0%)</option>
 				
@@ -1544,7 +1544,7 @@ func getOptionsEditableText(reg *options.Registry, o options.Options, verbose bo
                                 sb.WriteString("\n")
                         }</span>
                         <span class="cov0" title="0">sb.WriteString("# ")
-                        sb.WriteString(strings.ReplaceAll(opt.Doc(), "\n", "\n# "))
+                        sb.WriteString(strings.ReplaceAll(opt.Help(), "\n", "\n# "))
                         sb.WriteRune('\n')
                         if !o.IsSet(opt) </span><span class="cov0" title="0">{
                                 sb.WriteString("#")
@@ -3058,6 +3058,8 @@ import (
         "fmt"
         "strings"
 
+        "github.com/neilotoole/sq/libsq/core/lg/lga"
+
         "github.com/neilotoole/sq/cli/flag"
         "github.com/neilotoole/sq/drivers/csv"
         "golang.org/x/exp/slices"
@@ -3383,7 +3385,8 @@ func preprocessUserSLQ(ctx context.Context, rc *RunContext, args []string) (stri
         <span class="cov0" title="0">query := strings.Join(args, " ")
         query = fmt.Sprintf("%s | %s", activeSrc.Handle, query)
 
-        log.Debug("The query didn't start with @handle, so the active src was prepended: ", query)
+        log.Debug("The query didn't start with @handle, so the active src was prepended",
+                lga.Query, query)
 
         return query, nil</span>
 }
@@ -3402,7 +3405,7 @@ func addQueryCmdFlags(cmd *cobra.Command) <span class="cov8" title="1">{
         cmd.Flags().BoolP(flag.XML, flag.XMLShort, false, flag.XMLUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
 
-        addTimeFormatOptions(cmd)
+        addTimeFormatOptsFlags(cmd)
 
         cmd.Flags().StringP(flag.Output, flag.OutputShort, "", flag.OutputUsage)
 
@@ -4328,6 +4331,11 @@ func completeStrings(max int, a ...string) completionFunc <span class="cov8" tit
                 <span class="cov0" title="0">return a, cobra.ShellCompDirectiveNoFileComp</span>
         }
 }
+
+// completeBool returns "true" and "false".
+func completeBool(_ *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) <span class="cov0" title="0">{
+        return []string{"true", "false"}, cobra.ShellCompDirectiveNoFileComp
+}</span>
 
 // completeHandle is a completionFunc that suggests handles.
 // The max arg is the maximum number of completions. Collection to 0
@@ -6239,8 +6247,8 @@ func getDefaultLogFilePath() string <span class="cov8" title="1">{
 var _ options.Opt = LogLevelOpt{}
 
 // NewLogLevelOpt returns a new LogLevelOpt instance.
-func NewLogLevelOpt(key string, defaultVal slog.Level, usage, doc string) LogLevelOpt <span class="cov8" title="1">{
-        opt := options.NewBaseOpt(key, 0, usage, doc)
+func NewLogLevelOpt(key string, defaultVal slog.Level, usage, help string) LogLevelOpt <span class="cov8" title="1">{
+        opt := options.NewBaseOpt(key, 0, usage, help)
         return LogLevelOpt{BaseOpt: opt, defaultVal: defaultVal}
 }</span>
 
@@ -6459,6 +6467,7 @@ func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
         reg.Add(
                 OptFormat,
                 OptDatetimeFormat,
+                OptDatetimeFormatAsNumber,
                 OptDateFormat,
                 OptTimeFormat,
                 OptVerbose,
@@ -6534,8 +6543,8 @@ func addOptionFlag(flags *pflag.FlagSet, opt options.Opt) (key string) <span cla
 
                 <span class="cov0" title="0">flags.IntP(key, string(opt.Short()), opt.Get(nil), opt.Usage())
                 return key</span>
-        case options.Bool:<span class="cov0" title="0">
-                if opt.Short() == 0 </span><span class="cov0" title="0">{
+        case options.Bool:<span class="cov8" title="1">
+                if opt.Short() == 0 </span><span class="cov8" title="1">{
                         flags.Bool(key, opt.Get(nil), opt.Usage())
                         return key
                 }</span>
@@ -6567,9 +6576,14 @@ func addOptionFlag(flags *pflag.FlagSet, opt options.Opt) (key string) <span cla
         return key</span>
 }
 
-func addTimeFormatOptions(cmd *cobra.Command) <span class="cov8" title="1">{
+// addTimeFormatOptsFlags adds the time format Opts flags to cmd.
+// See: OptDatetimeFormat, OptDateFormat, OptTimeFormat.
+func addTimeFormatOptsFlags(cmd *cobra.Command) <span class="cov8" title="1">{
         key := addOptionFlag(cmd.Flags(), OptDatetimeFormat)
         panicOn(cmd.RegisterFlagCompletionFunc(key, completeStrings(-1, timez.NamedLayouts()...)))
+        key = addOptionFlag(cmd.Flags(), OptDatetimeFormatAsNumber)
+        panicOn(cmd.RegisterFlagCompletionFunc(key, completeBool))
+
         key = addOptionFlag(cmd.Flags(), OptDateFormat)
         panicOn(cmd.RegisterFlagCompletionFunc(key, completeStrings(-1, timez.NamedLayouts()...)))
         key = addOptionFlag(cmd.Flags(), OptTimeFormat)
@@ -7260,30 +7274,39 @@ import (
 // monoEncoder provides methods for encoding JSON values
 // without colorization (that is, in monochrome).
 type monoEncoder struct {
-        formatDatetime func(time.Time) string
-        formatDate     func(time.Time) string
-        formatTime     func(time.Time) string
+        formatDatetime         func(time.Time) string
+        formatDatetimeAsNumber bool
+        formatDate             func(time.Time) string
+        formatDateAsNumber     bool
+        formatTime             func(time.Time) string
+        formatTimeAsNumber     bool
 }
 
 func (e monoEncoder) encodeTime(b []byte, v any) ([]byte, error) <span class="cov8" title="1">{
-        return e.doEncodeTime(b, v, e.formatTime)
+        return e.doEncodeTime(b, v, e.formatTime, e.formatTimeAsNumber)
 }</span>
 
 func (e monoEncoder) encodeDatetime(b []byte, v any) ([]byte, error) <span class="cov8" title="1">{
-        return e.doEncodeTime(b, v, e.formatDatetime)
+        return e.doEncodeTime(b, v, e.formatDatetime, e.formatDatetimeAsNumber)
 }</span>
 
 func (e monoEncoder) encodeDate(b []byte, v any) ([]byte, error) <span class="cov8" title="1">{
-        return e.doEncodeTime(b, v, e.formatDate)
+        return e.doEncodeTime(b, v, e.formatDate, e.formatDateAsNumber)
 }</span>
 
-func (e monoEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string) ([]byte, error) <span class="cov8" title="1">{
+func (e monoEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string, asNumber bool) ([]byte, error) <span class="cov8" title="1">{
         switch v := v.(type) </span>{
         case nil:<span class="cov8" title="1">
                 return append(b, "null"...), nil</span>
         case *time.Time:<span class="cov8" title="1">
-                b = append(b, '"')
                 s := fn(*v)
+                if asNumber </span><span class="cov0" title="0">{
+                        if i, err := strconv.ParseInt(s, 10, 64); err == nil </span><span class="cov0" title="0">{
+                                b = strconv.AppendInt(b, i, 10)
+                                return b, nil
+                        }</span>
+                }
+                <span class="cov8" title="1">b = append(b, '"')
                 b = append(b, []byte(s)...)
                 b = append(b, '"')
                 return b, nil</span>
@@ -7329,38 +7352,37 @@ func (e monoEncoder) encodeAny(b []byte, v any) ([]byte, error) <span class="cov
                 <span class="cov8" title="1">return b, nil</span>
 
         case *time.Time:<span class="cov0" title="0">
-                // We really shouldn't hit this path... instead, we should be
-                // hitting encodeTime.
-                b = append(b, '"')
-                s := e.formatDatetime(*v)
-                b = append(b, []byte(s)...)
-                b = append(b, '"')
-                return b, nil</span>
+                // We really shouldn't be hitting this path? Instead should
+                // hit encodeTime.
+                return e.doEncodeTime(b, v, e.formatDatetime, e.formatDatetimeAsNumber)</span>
         }
 }
 
 // colorEncoder provides methods for encoding JSON values
 // with color.
 type colorEncoder struct {
-        clrs           internal.Colors
-        formatDatetime func(time.Time) string
-        formatDate     func(time.Time) string
-        formatTime     func(time.Time) string
+        clrs                   internal.Colors
+        formatDatetime         func(time.Time) string
+        formatDatetimeAsNumber bool
+        formatDate             func(time.Time) string
+        formatDateAsNumber     bool
+        formatTime             func(time.Time) string
+        formatTimeAsNumber     bool
 }
 
 func (e *colorEncoder) encodeTime(b []byte, v any) ([]byte, error) <span class="cov0" title="0">{
-        return e.doEncodeTime(b, v, e.formatTime)
+        return e.doEncodeTime(b, v, e.formatTime, e.formatTimeAsNumber)
 }</span>
 
 func (e *colorEncoder) encodeDatetime(b []byte, v any) ([]byte, error) <span class="cov0" title="0">{
-        return e.doEncodeTime(b, v, e.formatDatetime)
+        return e.doEncodeTime(b, v, e.formatDatetime, e.formatDatetimeAsNumber)
 }</span>
 
 func (e *colorEncoder) encodeDate(b []byte, v any) ([]byte, error) <span class="cov0" title="0">{
-        return e.doEncodeTime(b, v, e.formatDate)
+        return e.doEncodeTime(b, v, e.formatDate, e.formatDateAsNumber)
 }</span>
 
-func (e *colorEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string) ([]byte, error) <span class="cov0" title="0">{
+func (e *colorEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string, asNumber bool) ([]byte, error) <span class="cov0" title="0">{
         start := len(b)
 
         switch v := v.(type) </span>{
@@ -7368,12 +7390,22 @@ func (e *colorEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string) 
                 return e.clrs.AppendNull(b), nil</span>
         case *time.Time:<span class="cov0" title="0">
                 b = append(b, e.clrs.Time.Prefix...)
-                b = append(b, '"')
                 s := fn(*v)
+
+                if asNumber </span><span class="cov0" title="0">{
+                        if i, err := strconv.ParseInt(s, 10, 64); err == nil </span><span class="cov0" title="0">{
+                                b = strconv.AppendInt(b, i, 10)
+                                b = append(b, e.clrs.Time.Suffix...)
+                                return b, nil
+                        }</span>
+                }
+
+                <span class="cov0" title="0">b = append(b, '"')
                 b = append(b, []byte(s)...)
                 b = append(b, '"')
                 b = append(b, e.clrs.Time.Suffix...)
                 return b, nil</span>
+
         case *string:<span class="cov0" title="0">
                 // If we've got a string, assume it's in the correct format
                 b = append(b, e.clrs.Time.Prefix...)
@@ -7432,14 +7464,16 @@ func (e *colorEncoder) encodeAny(b []byte, v any) ([]byte, error) <span class="c
                 <span class="cov0" title="0">return append(b, e.clrs.String.Suffix...), nil</span>
 
         case *time.Time:<span class="cov0" title="0">
-                b = append(b, e.clrs.Time.Prefix...)
-                b = append(b, '"')
                 // We really shouldn't be hitting this path? Instead should
                 // hit encodeTime.
-                s := e.formatDatetime(*v)
-                b = append(b, []byte(s)...)
-                b = append(b, '"')
-                return append(b, e.clrs.Time.Suffix...), nil</span>
+                return e.doEncodeTime(b, v, e.formatDatetime, e.formatDatetimeAsNumber)</span>
+                // b = append(b, e.clrs.Time.Prefix...)
+                // b = append(b, '"')
+
+                // s := e.formatDatetime(*v)
+                // b = append(b, []byte(s)...)
+                // b = append(b, '"')
+                // return append(b, e.clrs.Time.Suffix...), nil
         }
 }
 
@@ -7487,9 +7521,10 @@ func getFieldEncoders(recMeta sqlz.RecordMeta, pr *output.Printing) []func(b []b
 
         if pr.IsMonochrome() </span><span class="cov8" title="1">{
                 enc := monoEncoder{
-                        formatDatetime: pr.FormatDatetime,
-                        formatDate:     pr.FormatDate,
-                        formatTime:     pr.FormatTime,
+                        formatDatetime:         pr.FormatDatetime,
+                        formatDatetimeAsNumber: pr.FormatDatetimeAsNumber,
+                        formatDate:             pr.FormatDate,
+                        formatTime:             pr.FormatTime,
                 }
 
                 for i := 0; i &lt; len(recMeta); i++ </span><span class="cov8" title="1">{
@@ -7512,10 +7547,11 @@ func getFieldEncoders(recMeta sqlz.RecordMeta, pr *output.Printing) []func(b []b
 
         // Else, we want color encoders
         enc := &amp;colorEncoder{
-                clrs:           clrs,
-                formatDatetime: pr.FormatDatetime,
-                formatDate:     pr.FormatDate,
-                formatTime:     pr.FormatTime,
+                clrs:                   clrs,
+                formatDatetime:         pr.FormatDatetime,
+                formatDatetimeAsNumber: pr.FormatDatetimeAsNumber,
+                formatDate:             pr.FormatDate,
+                formatTime:             pr.FormatTime,
         }
         for i := 0; i &lt; len(recMeta); i++ </span><span class="cov0" title="0">{
                 switch recMeta[i].Kind() </span>{ //nolint:exhaustive
@@ -13597,22 +13633,25 @@ import (
 )
 
 // VerboseOpt is a verbose realization of an options.Opt value.
+// This is used primarily to print metadata about the opt.
 type VerboseOpt struct {
         Key          string `json:"key"`
+        Usage        string `json:"usage"`
         Type         string `json:"type"`
         IsSet        bool   `json:"is_set"`
         DefaultValue any    `json:"default_value"`
         Value        any    `json:"value"`
-        Comment      string `json:"comment"`
+        Doc          string `json:"doc"`
 }
 
 // NewVerboseOpt returns a VerboseOpt built from opt and o.
 func NewVerboseOpt(opt options.Opt, o options.Options) VerboseOpt <span class="cov0" title="0">{
         v := VerboseOpt{
                 Key:          opt.Key(),
+                Usage:        opt.Usage(),
                 DefaultValue: opt.GetAny(nil),
                 IsSet:        o.IsSet(opt),
-                Comment:      opt.Doc(),
+                Doc:          opt.Help(),
                 Value:        opt.GetAny(o),
                 Type:         reflect.TypeOf(opt.GetAny(nil)).String(),
         }
@@ -13634,6 +13673,7 @@ import (
 
 // Printing describes color and pretty-printing options.
 type Printing struct {
+        // monochrome is controlled by EnableColor.
         monochrome bool
 
         // FlushThreshold is the size in bytes after which an output writer
@@ -13664,15 +13704,20 @@ type Printing struct {
         Redact bool
 
         // FormatDatetime formats a timestamp e.g. 2020-11-12T13:14:15Z.
-        // Defaults to timefmt.DefaultDatetime.
+        // Defaults to timez.DefaultDatetime.
         FormatDatetime func(time time.Time) string
 
+        // FormatDatetimeAsNumber indicates that datetime values should be
+        // rendered as naked numbers (instead of as a string) if possible.
+        // See cli.OptDatetimeFormatNumber.
+        FormatDatetimeAsNumber bool
+
         // FormatTime formats a time of day, e.g. 13:14:15.
-        // Defaults to timefmt.DefaultTime.
+        // Defaults to timez.DefaultTime.
         FormatTime func(time time.Time) string
 
         // FormatDate formats a date, e.g. 2020-11-12.
-        // Defaults to timefmt.DefaultDate.
+        // Defaults to timez.DefaultDate.
         FormatDate func(time time.Time) string
 
         // Active is the color for an active handle (or group, etc).
@@ -17137,6 +17182,11 @@ func isColorTerminal(w io.Writer) bool <span class="cov8" title="1">{
 import (
         "io"
         "os"
+        "strings"
+
+        "github.com/neilotoole/sq/libsq/core/stringz"
+
+        "github.com/mitchellh/go-wordwrap"
 
         "github.com/neilotoole/sq/libsq/core/timez"
 
@@ -17174,6 +17224,7 @@ var (
 to certain formats, such as "text" or "csv".`,
                 "format",
         )
+
         OptFormat = NewFormatOpt(
                 "format",
                 format.Text,
@@ -17222,6 +17273,10 @@ a particular command, sq falls back to 'text'. Available formats:
 Generally, it is not necessary to fiddle this knob.`,
         )
 
+        timeLayoutsList = "Predefined values:\n" + stringz.IndentLines(
+                wordwrap.WrapString(strings.Join(timez.NamedLayouts(), ", "), 64),
+                "  ")
+
         OptDatetimeFormat = options.NewString(
                 "format.datetime",
                 0,
@@ -17229,11 +17284,32 @@ Generally, it is not necessary to fiddle this knob.`,
                 "Timestamp format: constant such as RFC3339 or a strftime format",
                 `Timestamp format. This can be one of several predefined constants such
 as "RFC3339" or "Unix", or a strftime format such as "%Y-%m-%d %H:%M:%S".
-Available predefined values are:
-  ANSIC, DateOnly, DateTime, TimeOnly, ISO8601, RFC1123, RFC1123Z,
-  RFC3339, RFC3339Milli, RFC3339MilliZ, RFC3339Nano, RFC3339Z,
-  RFC822, RFC8222Z, RFC850, Unix, UnixDate, UnixMicro, UnixMilli, UnixNano`,
+
+`+timeLayoutsList,
         )
+
+        OptDatetimeFormatAsNumber = options.NewBool(
+                "format.datetime.number",
+                0,
+                true,
+                "Render numeric datetime value as number instead of string",
+                `Render numeric datetime value as number instead of string, if possible.
+If format.datetime renders a numeric value (e.g. a Unix timestamp such
+as "1591843854"), that value is typically rendered as a string. For some output
+formats, such as JSON, it can be useful to instead render the value as a naked
+number instead of a string. Note that this option is no-op if the rendered value
+is not numeric.
+
+  format.datetime.number=false
+  [{"first_name":"PENELOPE","last_update":"1591843854"}]
+  format.datetime.number=true
+  [{"first_name":"PENELOPE","last_update":1591843854}]
+`,
+        )
+
+        // FIXME: add opts OptDateFormatNumber and OptTimeFormatNumber.
+        // The doc should note that OptDatetimeFormatNumber has primacy, and
+        // to setting that flag instead.
 
         OptDateFormat = options.NewString(
                 "format.date",
@@ -17242,11 +17318,12 @@ Available predefined values are:
                 "Date format: constant such as DateOnly or a strftime format",
                 `Date format. This can be one of several predefined constants such
 as "DateOnly" or "Unix", or a strftime format such as "%Y-%m-%d".
-Available predefined values are:
-  ANSIC, DateOnly, DateTime, TimeOnly, ISO8601, RFC1123, RFC1123Z,
-  RFC3339, RFC3339Milli, RFC3339MilliZ, RFC3339Nano, RFC3339Z,
-  RFC822, RFC8222Z, RFC850, Unix, UnixDate, UnixMicro, UnixMilli, UnixNano`,
+Note that date values are sometimes programmatically indistinguishable
+from datetime values. In that situation, use format.datetime instead.
+
+`+timeLayoutsList,
         )
+
         OptTimeFormat = options.NewString(
                 "format.time",
                 0,
@@ -17254,10 +17331,10 @@ Available predefined values are:
                 "Time format: constant such as TimeOnly or a strftime format",
                 `Time format. This can be one of several predefined constants such
 as "TimeOnly" or "Unix", or a strftime format such as "%Y-%m-%d".
-Available predefined values are:
-  ANSIC, DateOnly, DateTime, TimeOnly, ISO8601, RFC1123, RFC1123Z,
-  RFC3339, RFC3339Milli, RFC3339MilliZ, RFC3339Nano, RFC3339Z,
-  RFC822, RFC8222Z, RFC850, Unix, UnixDate, UnixMicro, UnixMilli, UnixNano`,
+Note that time values are sometimes programmatically indistinguishable
+from datetime values. In that situation, use format.datetime instead.
+
+`+timeLayoutsList,
         )
 )
 
@@ -17366,8 +17443,12 @@ func getPrinting(cmd *cobra.Command, opts options.Options, out, errOut io.Writer
 ) (pr *output.Printing, out2, errOut2 io.Writer) <span class="cov8" title="1">{
         pr = output.NewPrinting()
 
-        timestampLayout := OptDatetimeFormat.Get(opts)
-        pr.FormatDatetime = timez.FormatFunc(timestampLayout)
+        pr.FormatDatetime = timez.FormatFunc(OptDatetimeFormat.Get(opts))
+        pr.FormatDatetimeAsNumber = OptDatetimeFormatAsNumber.Get(opts)
+
+        pr.FormatTime = timez.FormatFunc(OptTimeFormat.Get(opts))
+        // FIXME: add asNumber options for for FormatTime and FormatDate.
+        pr.FormatDate = timez.FormatFunc(OptDateFormat.Get(opts))
 
         pr.Verbose = OptVerbose.Get(opts)
         pr.FlushThreshold = OptTuningFlushThreshold.Get(opts)
@@ -17464,8 +17545,8 @@ func getFormat(cmd *cobra.Command, o options.Options) format.Format <span class=
 var _ options.Opt = FormatOpt{}
 
 // NewFormatOpt returns a new FormatOpt instance.
-func NewFormatOpt(key string, defaultVal format.Format, usage, doc string) FormatOpt <span class="cov8" title="1">{
-        opt := options.NewBaseOpt(key, 0, usage, doc)
+func NewFormatOpt(key string, defaultVal format.Format, usage, help string) FormatOpt <span class="cov8" title="1">{
+        opt := options.NewBaseOpt(key, 0, usage, help)
         return FormatOpt{BaseOpt: opt, defaultVal: defaultVal}
 }</span>
 
@@ -17629,7 +17710,7 @@ func (d *driveri) Open(ctx context.Context, src *source.Source) (driver.Database
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">if err = importCSV(ctx, src, d.files.OpenFunc(src), dbase.impl); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err = ingestCSV(ctx, src, d.files.OpenFunc(src), dbase.impl); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
@@ -17797,7 +17878,11 @@ func detectColKinds(recs [][]string) ([]kind.Kind, []kind.MungeFunc, error) <spa
 		<pre class="file" id="file85" style="display: none">package csv
 
 import (
+        "context"
         "strings"
+
+        "github.com/neilotoole/sq/libsq/core/lg"
+        "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/drivers"
         "github.com/neilotoole/sq/libsq/core/options"
@@ -17809,9 +17894,13 @@ import (
 // hasHeaderRow returns true if a header row is explicitly
 // set in opts, or if detectHeaderRow detects that the first
 // row of recs seems to be a header.
-func hasHeaderRow(recs [][]string, opts options.Options) (bool, error) <span class="cov8" title="1">{
+func hasHeaderRow(ctx context.Context, recs [][]string, opts options.Options) (bool, error) <span class="cov8" title="1">{
         if drivers.OptIngestHeader.IsSet(opts) </span><span class="cov8" title="1">{
-                return drivers.OptIngestHeader.Get(opts), nil
+                b := drivers.OptIngestHeader.Get(opts)
+                lg.FromContext(ctx).Debug("CSV ingest header explicitly specified: skipping header detection",
+                        lga.Key, drivers.OptIngestHeader.Key(),
+                        lga.Val, b)
+                return b, nil
         }</span>
 
         <span class="cov8" title="1">return detectHeaderRow(recs)</span>
@@ -18081,8 +18170,8 @@ Possible values are: comma, space, pipe, tab, colon, semi, period.`,
         "csv",
 )
 
-// importCSV loads the src CSV data into scratchDB.
-func importCSV(ctx context.Context, src *source.Source, openFn source.FileOpenFunc, scratchDB driver.Database) error <span class="cov8" title="1">{
+// ingestCSV loads the src CSV data into scratchDB.
+func ingestCSV(ctx context.Context, src *source.Source, openFn source.FileOpenFunc, scratchDB driver.Database) error <span class="cov8" title="1">{
         log := lg.FromContext(ctx)
 
         var err error
@@ -18105,7 +18194,7 @@ func importCSV(ctx context.Context, src *source.Source, openFn source.FileOpenFu
                 return err
         }</span>
 
-        <span class="cov8" title="1">headerPresent, err := hasHeaderRow(recs, src.Options)
+        <span class="cov8" title="1">headerPresent, err := hasHeaderRow(ctx, recs, src.Options)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -39242,12 +39331,13 @@ type Opt interface {
         Short() rune
 
         // Usage is a one-line description of the Opt. Additional detail can be
-        // found in Doc.
+        // found in Help.
         Usage() string
 
-        // Doc returns the Opt's doc text, which typically provides more detail
-        // than Usage.
-        Doc() string
+        // Help returns the Opt's help text, which typically provides more detail
+        // than Usage. The text must be plaintext (not markdown). Linebreaks are
+        // recommended at 100 chars.
+        Help() string
 
         // String returns a log/debug friendly representation.
         String() string
@@ -39280,17 +39370,17 @@ type BaseOpt struct {
         key   string
         short rune
         usage string
-        doc   string
+        help  string
         tags  []string
 }
 
 // NewBaseOpt returns a new BaseOpt.
-func NewBaseOpt(key string, short rune, usage, doc string, tags ...string) BaseOpt <span class="cov8" title="1">{
+func NewBaseOpt(key string, short rune, usage, help string, tags ...string) BaseOpt <span class="cov8" title="1">{
         return BaseOpt{
                 key:   key,
                 short: short,
                 usage: usage,
-                doc:   doc,
+                help:  help,
                 tags:  tags,
         }
 }</span>
@@ -39311,8 +39401,8 @@ func (op BaseOpt) Usage() string <span class="cov8" title="1">{
 }</span>
 
 // Doc implements options.Opt.
-func (op BaseOpt) Doc() string <span class="cov0" title="0">{
-        return op.doc
+func (op BaseOpt) Help() string <span class="cov0" title="0">{
+        return op.help
 }</span>
 
 // IsSet implements options.Opt.
@@ -39353,9 +39443,9 @@ func (op BaseOpt) Process(o Options) (Options, error) <span class="cov8" title="
 var _ Opt = String{}
 
 // NewString returns an options.String instance.
-func NewString(key string, short rune, defaultVal, usage, doc string, tags ...string) String <span class="cov8" title="1">{
+func NewString(key string, short rune, defaultVal, usage, help string, tags ...string) String <span class="cov8" title="1">{
         return String{
-                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, doc: doc, tags: tags},
+                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, help: help, tags: tags},
                 defaultVal: defaultVal,
         }
 }</span>
@@ -39400,9 +39490,9 @@ func (op String) Get(o Options) string <span class="cov8" title="1">{
 var _ Opt = Int{}
 
 // NewInt returns an options.Int instance.
-func NewInt(key string, short rune, defaultVal int, usage, doc string, tags ...string) Int <span class="cov8" title="1">{
+func NewInt(key string, short rune, defaultVal int, usage, help string, tags ...string) Int <span class="cov8" title="1">{
         return Int{
-                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, doc: doc, tags: tags},
+                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, help: help, tags: tags},
                 defaultVal: defaultVal,
         }
 }</span>
@@ -39522,9 +39612,9 @@ func (op Int) Process(o Options) (Options, error) <span class="cov8" title="1">{
 var _ Opt = Bool{}
 
 // NewBool returns an options.Bool instance.
-func NewBool(key string, short rune, defaultVal bool, usage, doc string, tags ...string) Bool <span class="cov8" title="1">{
+func NewBool(key string, short rune, defaultVal bool, usage, help string, tags ...string) Bool <span class="cov8" title="1">{
         return Bool{
-                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, doc: doc, tags: tags},
+                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, help: help, tags: tags},
                 defaultVal: defaultVal,
         }
 }</span>
@@ -39619,9 +39709,9 @@ func (op Bool) Process(o Options) (Options, error) <span class="cov8" title="1">
 var _ Opt = Duration{}
 
 // NewDuration returns an options.Duration instance.
-func NewDuration(key string, short rune, defaultVal time.Duration, usage, doc string, tags ...string) Duration <span class="cov8" title="1">{
+func NewDuration(key string, short rune, defaultVal time.Duration, usage, help string, tags ...string) Duration <span class="cov8" title="1">{
         return Duration{
-                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, doc: doc, tags: tags},
+                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, help: help, tags: tags},
                 defaultVal: defaultVal,
         }
 }</span>
@@ -41258,7 +41348,7 @@ func ValidIdent(s string) error <span class="cov8" title="1">{
         <span class="cov8" title="1">return errz.Errorf("invalid identifier: %s", s)</span>
 }
 
-// Strings returns a slice of [] for a. If a is empty or nil,
+// Strings returns a []string for a. If a is empty or nil,
 // an empty slice is returned. A nil element is treated as empty string.
 func Strings[E any](a []E) []string <span class="cov8" title="1">{
         if len(a) == 0 </span><span class="cov8" title="1">{
@@ -41310,6 +41400,7 @@ func StringsD[E any](a []E) []string <span class="cov8" title="1">{
 // Val returns the fully dereferenced value of i. If i
 // is nil, nil is returned. If i has type *(*string),
 // Val(i) returns string.
+//
 // TODO: Should Val be renamed to Deref?
 func Val(i any) any <span class="cov8" title="1">{
         if i == nil </span><span class="cov8" title="1">{
@@ -41334,6 +41425,32 @@ func Val(i any) any <span class="cov8" title="1">{
                         continue</span>
                 }
         }
+}
+
+// VisitLines visits the lines of s, returning a new string built from
+// applying fn to each line.
+func VisitLines(s string, fn func(i int, line string) string) string <span class="cov8" title="1">{
+        var sb strings.Builder
+
+        sc := bufio.NewScanner(strings.NewReader(s))
+        var line string
+        for i := 0; sc.Scan(); i++ </span><span class="cov8" title="1">{
+                line = sc.Text()
+                line = fn(i, line)
+                if i &gt; 0 </span><span class="cov8" title="1">{
+                        sb.WriteRune('\n')
+                }</span>
+                <span class="cov8" title="1">sb.WriteString(line)</span>
+        }
+
+        <span class="cov8" title="1">return sb.String()</span>
+}
+
+// IndentLines returns a new string built from indenting each line of s.
+func IndentLines(s, indent string) string <span class="cov8" title="1">{
+        return VisitLines(s, func(_ int, line string) string </span><span class="cov8" title="1">{
+                return indent + line
+        }</span>)
 }
 </pre>
 		
@@ -43508,7 +43625,7 @@ func buildQueryModel(log *slog.Logger, a *ast.AST) (*queryModel, error) <span cl
                                         qm.Range.Text(), rr.Text())
                         }</span>
 
-                        <span class="cov8" title="1">log.Debug("found row range: %s", rr.Text())
+                        <span class="cov8" title="1">log.Debug("Found row range", lga.Val, rr.Text())
                         qm.Range = rr</span>
                 }
         }
