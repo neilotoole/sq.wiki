@@ -125,7 +125,7 @@
 				
 				<option value="file34">github.com/neilotoole/sq/cli/logging.go (19.0%)</option>
 				
-				<option value="file35">github.com/neilotoole/sq/cli/options.go (76.6%)</option>
+				<option value="file35">github.com/neilotoole/sq/cli/options.go (77.6%)</option>
 				
 				<option value="file36">github.com/neilotoole/sq/cli/output/adapter.go (71.7%)</option>
 				
@@ -219,7 +219,7 @@
 				
 				<option value="file81">github.com/neilotoole/sq/cli/term.go (33.3%)</option>
 				
-				<option value="file82">github.com/neilotoole/sq/cli/writers.go (69.6%)</option>
+				<option value="file82">github.com/neilotoole/sq/cli/writers.go (70.2%)</option>
 				
 				<option value="file83">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
 				
@@ -6532,7 +6532,9 @@ func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
                 OptDatetimeFormat,
                 OptDatetimeFormatAsNumber,
                 OptDateFormat,
+                OptDateFormatAsNumber,
                 OptTimeFormat,
+                OptTimeFormatAsNumber,
                 OptVerbose,
                 OptPrintHeader,
                 OptMonochrome,
@@ -6649,8 +6651,13 @@ func addTimeFormatOptsFlags(cmd *cobra.Command) <span class="cov8" title="1">{
 
         key = addOptionFlag(cmd.Flags(), OptDateFormat)
         panicOn(cmd.RegisterFlagCompletionFunc(key, completeStrings(-1, timez.NamedLayouts()...)))
+        key = addOptionFlag(cmd.Flags(), OptDateFormatAsNumber)
+        panicOn(cmd.RegisterFlagCompletionFunc(key, completeBool))
+
         key = addOptionFlag(cmd.Flags(), OptTimeFormat)
         panicOn(cmd.RegisterFlagCompletionFunc(key, completeStrings(-1, timez.NamedLayouts()...)))
+        key = addOptionFlag(cmd.Flags(), OptTimeFormatAsNumber)
+        panicOn(cmd.RegisterFlagCompletionFunc(key, completeBool))
 }</span>
 </pre>
 		
@@ -7530,13 +7537,6 @@ func (e *colorEncoder) encodeAny(b []byte, v any) ([]byte, error) <span class="c
                 // We really shouldn't be hitting this path? Instead should
                 // hit encodeTime.
                 return e.doEncodeTime(b, v, e.formatDatetime, e.formatDatetimeAsNumber)</span>
-                // b = append(b, e.clrs.Time.Prefix...)
-                // b = append(b, '"')
-
-                // s := e.formatDatetime(*v)
-                // b = append(b, []byte(s)...)
-                // b = append(b, '"')
-                // return append(b, e.clrs.Time.Suffix...), nil
         }
 }
 
@@ -7587,7 +7587,9 @@ func getFieldEncoders(recMeta sqlz.RecordMeta, pr *output.Printing) []func(b []b
                         formatDatetime:         pr.FormatDatetime,
                         formatDatetimeAsNumber: pr.FormatDatetimeAsNumber,
                         formatDate:             pr.FormatDate,
+                        formatDateAsNumber:     pr.FormatDateAsNumber,
                         formatTime:             pr.FormatTime,
+                        formatTimeAsNumber:     pr.FormatTimeAsNumber,
                 }
 
                 for i := 0; i &lt; len(recMeta); i++ </span><span class="cov8" title="1">{
@@ -7614,7 +7616,9 @@ func getFieldEncoders(recMeta sqlz.RecordMeta, pr *output.Printing) []func(b []b
                 formatDatetime:         pr.FormatDatetime,
                 formatDatetimeAsNumber: pr.FormatDatetimeAsNumber,
                 formatDate:             pr.FormatDate,
+                formatDateAsNumber:     pr.FormatDateAsNumber,
                 formatTime:             pr.FormatTime,
+                formatTimeAsNumber:     pr.FormatTimeAsNumber,
         }
         for i := 0; i &lt; len(recMeta); i++ </span><span class="cov0" title="0">{
                 switch recMeta[i].Kind() </span>{ //nolint:exhaustive
@@ -13704,7 +13708,7 @@ type VerboseOpt struct {
         IsSet        bool   `json:"is_set"`
         DefaultValue any    `json:"default_value"`
         Value        any    `json:"value"`
-        Doc          string `json:"doc"`
+        Help         string `json:"help"`
 }
 
 // NewVerboseOpt returns a VerboseOpt built from opt and o.
@@ -13714,7 +13718,7 @@ func NewVerboseOpt(opt options.Opt, o options.Options) VerboseOpt <span class="c
                 Usage:        opt.Usage(),
                 DefaultValue: opt.GetAny(nil),
                 IsSet:        o.IsSet(opt),
-                Doc:          opt.Help(),
+                Help:         opt.Help(),
                 Value:        opt.GetAny(o),
                 Type:         reflect.TypeOf(opt.GetAny(nil)).String(),
         }
@@ -13772,16 +13776,26 @@ type Printing struct {
 
         // FormatDatetimeAsNumber indicates that datetime values should be
         // rendered as naked numbers (instead of as a string) if possible.
-        // See cli.OptDatetimeFormatNumber.
+        // See cli.OptDatetimeFormatAsNumber.
         FormatDatetimeAsNumber bool
 
         // FormatTime formats a time of day, e.g. 13:14:15.
         // Defaults to timez.DefaultTime.
         FormatTime func(time time.Time) string
 
+        // FormatTimeAsNumber indicates that time values should be
+        // rendered as naked numbers (instead of as a string) if possible.
+        // See cli.OptTimeFormatAsNumber.
+        FormatTimeAsNumber bool
+
         // FormatDate formats a date, e.g. 2020-11-12.
         // Defaults to timez.DefaultDate.
         FormatDate func(time time.Time) string
+
+        // FormatDateAsNumber indicates that date values should be
+        // rendered as naked numbers (instead of as a string) if possible.
+        // See cli.OptDateFormatAsNumber.
+        FormatDateAsNumber bool
 
         // Active is the color for an active handle (or group, etc).
         Active *color.Color
@@ -13845,35 +13859,38 @@ type Printing struct {
 // are enabled. The default indent is two spaces.
 func NewPrinting() *Printing <span class="cov8" title="1">{
         pr := &amp;Printing{
-                ShowHeader:     true,
-                Verbose:        false,
-                Compact:        false,
-                Redact:         true,
-                FlushThreshold: 1000,
-                FormatDatetime: timez.FormatFunc(timez.DefaultDatetime),
-                FormatTime:     timez.FormatFunc(timez.DefaultTime),
-                FormatDate:     timez.FormatFunc(timez.DefaultDate),
-                monochrome:     false,
-                Indent:         "  ",
-                Active:         color.New(color.FgGreen, color.Bold),
-                Bold:           color.New(color.Bold),
-                Bool:           color.New(color.FgYellow),
-                Bytes:          color.New(color.Faint),
-                Datetime:       color.New(color.FgGreen, color.Faint),
-                Duration:       color.New(color.FgGreen, color.Faint),
-                Error:          color.New(color.FgRed, color.Bold),
-                Faint:          color.New(color.Faint),
-                Handle:         color.New(color.FgBlue),
-                Header:         color.New(color.FgBlue),
-                Hilite:         color.New(color.FgHiBlue),
-                Key:            color.New(color.FgBlue, color.Bold),
-                Location:       color.New(color.FgGreen),
-                Normal:         color.New(),
-                Null:           color.New(color.Faint),
-                Number:         color.New(color.FgCyan),
-                Punc:           color.New(color.Bold),
-                String:         color.New(color.FgGreen),
-                Success:        color.New(color.FgGreen, color.Bold),
+                ShowHeader:             true,
+                Verbose:                false,
+                Compact:                false,
+                Redact:                 true,
+                FlushThreshold:         1000,
+                FormatDatetime:         timez.FormatFunc(timez.DefaultDatetime),
+                FormatDatetimeAsNumber: false,
+                FormatTime:             timez.FormatFunc(timez.DefaultTime),
+                FormatTimeAsNumber:     false,
+                FormatDate:             timez.FormatFunc(timez.DefaultDate),
+                FormatDateAsNumber:     false,
+                monochrome:             false,
+                Indent:                 "  ",
+                Active:                 color.New(color.FgGreen, color.Bold),
+                Bold:                   color.New(color.Bold),
+                Bool:                   color.New(color.FgYellow),
+                Bytes:                  color.New(color.Faint),
+                Datetime:               color.New(color.FgGreen, color.Faint),
+                Duration:               color.New(color.FgGreen, color.Faint),
+                Error:                  color.New(color.FgRed, color.Bold),
+                Faint:                  color.New(color.Faint),
+                Handle:                 color.New(color.FgBlue),
+                Header:                 color.New(color.FgBlue),
+                Hilite:                 color.New(color.FgHiBlue),
+                Key:                    color.New(color.FgBlue, color.Bold),
+                Location:               color.New(color.FgGreen),
+                Normal:                 color.New(),
+                Null:                   color.New(color.Faint),
+                Number:                 color.New(color.FgCyan),
+                Punc:                   color.New(color.Bold),
+                String:                 color.New(color.FgGreen),
+                Success:                color.New(color.FgGreen, color.Bold),
         }
 
         pr.EnableColor(true)
@@ -13894,6 +13911,9 @@ func (pr *Printing) LogValue() slog.Value <span class="cov0" title="0">{
                 slog.Bool("redact", pr.Redact),
                 slog.Int("flush-threshold", pr.FlushThreshold),
                 slog.String("indent", pr.Indent),
+                slog.Bool("format.datetime.number", pr.FormatDatetimeAsNumber),
+                slog.Bool("format.date.number", pr.FormatDateAsNumber),
+                slog.Bool("format.time.number", pr.FormatTimeAsNumber),
         )</span>
 }
 
@@ -17375,7 +17395,7 @@ If format.datetime renders a numeric value (e.g. a Unix timestamp such
 as "1591843854"), that value is typically rendered as a string. For some output
 formats, such as JSON, it can be useful to instead render the value as a naked
 number instead of a string. Note that this option is no-op if the rendered value
-is not numeric.
+is not an integer.
 
   format.datetime.number=false
   [{"first_name":"PENELOPE","last_update":"1591843854"}]
@@ -17401,6 +17421,24 @@ from datetime values. In that situation, use format.datetime instead.
 `+timeLayoutsList,
         )
 
+        OptDateFormatAsNumber = options.NewBool(
+                "format.date.number",
+                0,
+                true,
+                "Render numeric date value as number instead of string",
+                `Render numeric date value as number instead of string, if possible.
+If format.date renders a numeric value (e.g. a year such as "1979"), that value
+is typically rendered as a string. For some output formats, such as JSON, it can
+be useful to instead render the value as a naked number instead of a string.
+Note that this option is no-op if the rendered value is not an integer.
+
+  format.date.number=false
+  [{"first_name":"PENELOPE","birth_year":"1979"}]
+  format.date.number=true
+  [{"first_name":"PENELOPE","birth_year":1979}]
+`,
+        )
+
         OptTimeFormat = options.NewString(
                 "format.time",
                 0,
@@ -17412,6 +17450,24 @@ Note that time values are sometimes programmatically indistinguishable
 from datetime values. In that situation, use format.datetime instead.
 
 `+timeLayoutsList,
+        )
+
+        OptTimeFormatAsNumber = options.NewBool(
+                "format.time.number",
+                0,
+                true,
+                "Render numeric time value as number instead of string",
+                `Render numeric time value as number instead of string, if possible.
+If format.time renders a numeric value (e.g. "59"), that value
+is typically rendered as a string. For some output formats, such as JSON, it can
+be useful to instead render the value as a naked number instead of a string.
+Note that this option is no-op if the rendered value is not an integer.
+
+  format.time.number=false
+  [{"first_name":"PENELOPE","favorite_minute":"59"}]
+  format.time.number=true
+  [{"first_name":"PENELOPE","favorite_minute":59}]
+`,
         )
 )
 
@@ -17522,10 +17578,10 @@ func getPrinting(cmd *cobra.Command, opts options.Options, out, errOut io.Writer
 
         pr.FormatDatetime = timez.FormatFunc(OptDatetimeFormat.Get(opts))
         pr.FormatDatetimeAsNumber = OptDatetimeFormatAsNumber.Get(opts)
-
         pr.FormatTime = timez.FormatFunc(OptTimeFormat.Get(opts))
-        // FIXME: add asNumber options for for FormatTime and FormatDate.
+        pr.FormatTimeAsNumber = OptTimeFormatAsNumber.Get(opts)
         pr.FormatDate = timez.FormatFunc(OptDateFormat.Get(opts))
+        pr.FormatDateAsNumber = OptDateFormatAsNumber.Get(opts)
 
         pr.Verbose = OptVerbose.Get(opts)
         pr.FlushThreshold = OptTuningFlushThreshold.Get(opts)
