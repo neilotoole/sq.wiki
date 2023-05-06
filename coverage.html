@@ -69,7 +69,7 @@
 				
 				<option value="file6">github.com/neilotoole/sq/cli/cmd_config_get.go (24.1%)</option>
 				
-				<option value="file7">github.com/neilotoole/sq/cli/cmd_config_set.go (14.8%)</option>
+				<option value="file7">github.com/neilotoole/sq/cli/cmd_config_set.go (12.0%)</option>
 				
 				<option value="file8">github.com/neilotoole/sq/cli/cmd_driver.go (63.6%)</option>
 				
@@ -123,7 +123,7 @@
 				
 				<option value="file33">github.com/neilotoole/sq/cli/flags.go (43.5%)</option>
 				
-				<option value="file34">github.com/neilotoole/sq/cli/logging.go (16.4%)</option>
+				<option value="file34">github.com/neilotoole/sq/cli/logging.go (19.0%)</option>
 				
 				<option value="file35">github.com/neilotoole/sq/cli/options.go (76.6%)</option>
 				
@@ -199,7 +199,7 @@
 				
 				<option value="file71">github.com/neilotoole/sq/cli/output/tablew/tablew.go (27.0%)</option>
 				
-				<option value="file72">github.com/neilotoole/sq/cli/output/tablew/versionwriter.go (60.0%)</option>
+				<option value="file72">github.com/neilotoole/sq/cli/output/tablew/versionwriter.go (55.6%)</option>
 				
 				<option value="file73">github.com/neilotoole/sq/cli/output/xlsxw/xlsxw.go (85.3%)</option>
 				
@@ -219,7 +219,7 @@
 				
 				<option value="file81">github.com/neilotoole/sq/cli/term.go (33.3%)</option>
 				
-				<option value="file82">github.com/neilotoole/sq/cli/writers.go (67.6%)</option>
+				<option value="file82">github.com/neilotoole/sq/cli/writers.go (69.6%)</option>
 				
 				<option value="file83">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
 				
@@ -365,7 +365,7 @@
 				
 				<option value="file154">github.com/neilotoole/sq/libsq/core/lg/userlogdir/userlogdir.go (40.0%)</option>
 				
-				<option value="file155">github.com/neilotoole/sq/libsq/core/options/opt.go (70.8%)</option>
+				<option value="file155">github.com/neilotoole/sq/libsq/core/options/opt.go (73.8%)</option>
 				
 				<option value="file156">github.com/neilotoole/sq/libsq/core/options/options.go (84.0%)</option>
 				
@@ -1284,6 +1284,9 @@ func newConfigCmd() *cobra.Command <span class="cov8" title="1">{
   # Set option value
   $ sq config set format json
 
+  # Help for an option
+  $ sq config set format --help
+
   # Edit base config
   $ sq config edit
 
@@ -1698,6 +1701,9 @@ func execConfigGet(cmd *cobra.Command, args []string) error <span class="cov0" t
 
 import (
         "fmt"
+        "strings"
+
+        "github.com/samber/lo"
 
         "github.com/neilotoole/sq/cli/flag"
         "github.com/neilotoole/sq/libsq/core/errz"
@@ -1709,13 +1715,14 @@ import (
 
 func newConfigSetCmd() *cobra.Command <span class="cov8" title="1">{
         cmd := &amp;cobra.Command{
-                Use:               "set",
+                Use:               "set OPTION VALUE",
                 RunE:              execConfigSet,
                 Args:              cobra.RangeArgs(1, 2),
                 ValidArgsFunction: completeConfigSet,
                 Short:             "Set config value",
-                Long: `Set base config value, or set value for a specific source.
-Use "sq config get -v" to see available options.`,
+                Long: `Set option value, for base config, or for a specified source.
+To get help for an individual option, use "sq config set OPTION --help".
+Use "sq config get -v" to list available options.`,
                 Example: `  # Set base output format
   $ sq config set format json
 
@@ -1726,7 +1733,10 @@ Use "sq config get -v" to see available options.`,
   $ sq config set --src @sakila conn.max-open 50
 
   # Delete an option (resets to default value)
-  $ sq config set -D conn.max-open`,
+  $ sq config set -D conn.max-open
+
+  # Help for an individual option
+  $ sq config set conn.max-open --help`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
@@ -1737,6 +1747,8 @@ Use "sq config get -v" to see available options.`,
         panicOn(cmd.RegisterFlagCompletionFunc(flag.ConfigSrc, completeHandle(1)))
 
         cmd.Flags().BoolP(flag.ConfigDelete, flag.ConfigDeleteShort, false, flag.ConfigDeleteUsage)
+
+        cmd.SetHelpFunc(helpConfigSet)
 
         return cmd
 }</span>
@@ -1837,6 +1849,52 @@ func completeConfigSet(cmd *cobra.Command, args []string, toComplete string) ([]
                 // Maximum of two args
                 return nil, cobra.ShellCompDirectiveError</span>
         }
+}
+
+// helpConfigSet is a custom help function for "sq config set KEY".
+func helpConfigSet(cmd *cobra.Command, arr []string) <span class="cov0" title="0">{
+        hlp := cmd.Parent().HelpFunc()
+        rc := RunContextFrom(cmd.Context())
+        if rc == nil || rc.OptionsRegistry == nil || len(arr) &lt; 4 </span><span class="cov0" title="0">{
+                hlp(cmd, arr)
+                return
+        }</span>
+
+        // Flags are not parsed yet. Do a poor man's parsing to
+        // eliminate noise.
+        <span class="cov0" title="0">a := lo.Reject(arr, func(item string, index int) bool </span><span class="cov0" title="0">{
+                if strings.HasPrefix(item, "-") </span><span class="cov0" title="0">{
+                        return true
+                }</span>
+
+                <span class="cov0" title="0">if index-1 &gt; 0 </span><span class="cov0" title="0">{
+                        if arr[index-1] == "--src" </span><span class="cov0" title="0">{
+                                return true
+                        }</span>
+                }
+
+                <span class="cov0" title="0">return false</span>
+        })
+
+        <span class="cov0" title="0">key := a[len(a)-1]
+        opt := rc.OptionsRegistry.Get(key)
+        if opt == nil </span><span class="cov0" title="0">{
+                hlp(cmd, arr)
+                return
+        }</span>
+
+        <span class="cov0" title="0">const tpl = `Set config value.
+
+Usage:
+  sq config set %s %v
+
+%s
+
+See docs for more: https://sq.io/docs/config
+`
+
+        w := cmd.OutOrStdout()
+        fmt.Fprintf(w, tpl, key, opt.DefaultAny(), opt.Help())</span>
 }
 </pre>
 		
@@ -6306,8 +6364,8 @@ func (op LogLevelOpt) Process(o options.Options) (options.Options, error) <span 
 
 // Get returns op's value in o. If o is nil, or no value
 // is set, op's default value is returned.
-func (op LogLevelOpt) Get(o options.Options) slog.Level <span class="cov0" title="0">{
-        if o == nil </span><span class="cov0" title="0">{
+func (op LogLevelOpt) Get(o options.Options) slog.Level <span class="cov8" title="1">{
+        if o == nil </span><span class="cov8" title="1">{
                 return op.defaultVal
         }</span>
 
@@ -6326,8 +6384,13 @@ func (op LogLevelOpt) Get(o options.Options) slog.Level <span class="cov0" title
 }
 
 // GetAny implements options.Opt.
-func (op LogLevelOpt) GetAny(o options.Options) any <span class="cov0" title="0">{
+func (op LogLevelOpt) GetAny(o options.Options) any <span class="cov8" title="1">{
         return op.Get(o)
+}</span>
+
+// DefaultAny implements options.Opt.
+func (op LogLevelOpt) DefaultAny() any <span class="cov8" title="1">{
+        return op.defaultVal
 }</span>
 </pre>
 		
@@ -15899,7 +15962,18 @@ func (w *versionWriter) Version(bi buildinfo.BuildInfo, latestVersion string) er
         }</span>
 
         <span class="cov8" title="1">fmt.Fprintln(w.out)
-        return nil</span>
+
+        if w.pr.Verbose </span><span class="cov0" title="0">{
+                // Follow GNU standards (mostly)
+                // https://www.gnu.org/prep/standards/html_node/_002d_002dversion.html#g_t_002d_002dversion
+                const notice = `
+Copyright (c) 2023 Neil O'Toole
+MIT License:  https://opensource.org/license/mit
+Website:      https://sq.io
+Source code:  https://github.com/neilotoole/sq`
+                w.pr.Faint.Fprintln(w.out, notice)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
 }
 </pre>
 		
@@ -17229,9 +17303,12 @@ to certain formats, such as "text" or "csv".`,
                 "format",
                 format.Text,
                 "Output format",
-                `Specify the output format. Some formats are only implemented
-for a subset of sq's commands. If the specified format is not available for
-a particular command, sq falls back to 'text'. Available formats:
+
+                `
+Specify the output format. Some formats are only implemented for a subset of
+sq's commands. If the specified format is not available for a particular
+command, sq falls back to 'text'. Available formats:
+
   text, csv, tsv, xlsx,
   json, jsona, jsonl,
   markdown, html, xml, yaml, raw`,
@@ -17600,14 +17677,19 @@ func (op FormatOpt) Process(o options.Options) (options.Options, error) <span cl
 }
 
 // GetAny implements options.Opt.
-func (op FormatOpt) GetAny(o options.Options) any <span class="cov0" title="0">{
+func (op FormatOpt) GetAny(o options.Options) any <span class="cov8" title="1">{
         return op.Get(o)
+}</span>
+
+// DefaultAny implements options.Opt.
+func (op FormatOpt) DefaultAny() any <span class="cov8" title="1">{
+        return op.defaultVal
 }</span>
 
 // Get returns op's value in o. If o is nil, or no value
 // is set, op's default value is returned.
 func (op FormatOpt) Get(o options.Options) format.Format <span class="cov8" title="1">{
-        if o == nil </span><span class="cov0" title="0">{
+        if o == nil </span><span class="cov8" title="1">{
                 return op.defaultVal
         }</span>
 
@@ -39400,8 +39482,8 @@ func (op BaseOpt) Usage() string <span class="cov8" title="1">{
         return op.usage
 }</span>
 
-// Doc implements options.Opt.
-func (op BaseOpt) Help() string <span class="cov0" title="0">{
+// Help implements options.Opt.
+func (op BaseOpt) Help() string <span class="cov8" title="1">{
         return op.help
 }</span>
 
@@ -39417,16 +39499,16 @@ func (op BaseOpt) IsSet(o Options) bool <span class="cov8" title="1">{
 // GetAny is required by options.Opt. It needs to be implemented
 // by the concrete type.
 func (op BaseOpt) GetAny(_ Options) any <span class="cov0" title="0">{
-        panic(fmt.Sprintf("not implemented for: %s", op.key))</span>
+        panic(fmt.Sprintf("GetAny not implemented for: %s", op.key))</span>
 }
 
 // DefaultAny implements options.Opt.
 func (op BaseOpt) DefaultAny() any <span class="cov0" title="0">{
-        return op.GetAny(nil)
-}</span>
+        panic(fmt.Sprintf("DefaultAny not implemented for: %s", op.key))</span>
+}
 
 // String implements options.Opt.
-func (op BaseOpt) String() string <span class="cov0" title="0">{
+func (op BaseOpt) String() string <span class="cov8" title="1">{
         return op.key
 }</span>
 
@@ -39459,6 +39541,11 @@ type String struct {
 // GetAny implements options.Opt.
 func (op String) GetAny(o Options) any <span class="cov8" title="1">{
         return op.Get(o)
+}</span>
+
+// DefaultAny implements options.Opt.
+func (op String) DefaultAny() any <span class="cov8" title="1">{
+        return op.defaultVal
 }</span>
 
 // Default returns the default value of op.
@@ -39511,6 +39598,11 @@ func (op Int) Default() int <span class="cov0" title="0">{
 // GetAny implements options.Opt.
 func (op Int) GetAny(o Options) any <span class="cov8" title="1">{
         return op.Get(o)
+}</span>
+
+// DefaultAny implements options.Opt.
+func (op Int) DefaultAny() any <span class="cov8" title="1">{
+        return op.defaultVal
 }</span>
 
 // Get returns op's value in o. If o is nil, or no value
@@ -39626,8 +39718,13 @@ type Bool struct {
 }
 
 // GetAny implements options.Opt.
-func (op Bool) GetAny(opts Options) any <span class="cov0" title="0">{
+func (op Bool) GetAny(opts Options) any <span class="cov8" title="1">{
         return op.Get(opts)
+}</span>
+
+// DefaultAny implements options.Opt.
+func (op Bool) DefaultAny() any <span class="cov8" title="1">{
+        return op.defaultVal
 }</span>
 
 // Get returns op's value in o. If o is nil, or no value
@@ -39762,6 +39859,11 @@ func (op Duration) Process(o Options) (Options, error) <span class="cov8" title=
 // GetAny implements options.Opt.
 func (op Duration) GetAny(o Options) any <span class="cov8" title="1">{
         return op.Get(o)
+}</span>
+
+// DefaultAny implements options.Opt.
+func (op Duration) DefaultAny() any <span class="cov8" title="1">{
+        return op.defaultVal
 }</span>
 
 // Get returns op's value in o. If o is nil, or no value
