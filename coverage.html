@@ -7370,7 +7370,7 @@ func (w *configWriter) Opt(o options.Options, opt options.Opt) error <span class
 
 // Options implements output.ConfigWriter.
 func (w *configWriter) Options(reg *options.Registry, o options.Options) error <span class="cov0" title="0">{
-        if len(o) == 0 </span><span class="cov0" title="0">{
+        if len(o) == 0 &amp;&amp; !w.pr.Verbose </span><span class="cov0" title="0">{
                 return nil
         }</span>
 
@@ -16484,7 +16484,7 @@ func (w *configWriter) Opt(o options.Options, opt options.Opt) error <span class
 
 // Options implements output.ConfigWriter.
 func (w *configWriter) Options(reg *options.Registry, o options.Options) error <span class="cov0" title="0">{
-        if len(o) == 0 </span><span class="cov0" title="0">{
+        if len(o) == 0 &amp;&amp; !w.pr.Verbose </span><span class="cov0" title="0">{
                 return nil
         }</span>
 
@@ -17420,7 +17420,7 @@ to certain formats, such as "text" or "csv".`,
 
                 `Specify the output format. Some formats are only implemented for a subset of
 sq's commands. If the specified format is not available for a particular
-command, sq falls back to 'text'. Available formats:
+command, sq falls back to "text". Available formats:
 
   text, csv, tsv, xlsx,
   json, jsona, jsonl,
