@@ -1387,8 +1387,9 @@ func newConfigEditCmd() *cobra.Command <span class="cov8" title="1">{
 
                         <span class="cov0" title="0">return execConfigEditSource(cmd, args)</span>
                 },
-                Short: "Edit config or source options",
-                Long:  `Edit config or source options in the editor specified in envar $SQ_EDITOR or $EDITOR.`,
+                Short: "Edit config in $EDITOR",
+                Long: `Edit config or source options in the editor specified
+in envar $SQ_EDITOR or $EDITOR.`,
                 Example: `  # Edit default options
   $ sq config edit
 
@@ -1629,8 +1630,8 @@ import (
 func newConfigGetCmd() *cobra.Command <span class="cov8" title="1">{
         cmd := &amp;cobra.Command{
                 Use:   "get",
-                Short: "Show config",
-                Long: `Show config. By default, only explicitly set options are shown.
+                Short: "Show config option",
+                Long: `Show config option. By default, only explicitly set options are shown.
 Use the -v flag to see all options. When flag --src is provided, show config
 just for that source.`,
                 Args:              cobra.ExactArgs(1),
@@ -1708,7 +1709,7 @@ import (
 func newConfigListCmd() *cobra.Command <span class="cov8" title="1">{
         cmd := &amp;cobra.Command{
                 Use:   "ls [--src @HANDLE]",
-                Short: "Show config",
+                Short: "List config options",
                 Long: `Show config. By default, only explicitly set options are shown.
 Use the -v flag to see all options. When flag --src is provided, show config
 just for that source.`,
