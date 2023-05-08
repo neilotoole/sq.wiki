@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/neilotoole/sq/cli/buildinfo/buildinfo.go (22.7%)</option>
 				
-				<option value="file1">github.com/neilotoole/sq/cli/cli.go (77.4%)</option>
+				<option value="file1">github.com/neilotoole/sq/cli/cli.go (76.6%)</option>
 				
 				<option value="file2">github.com/neilotoole/sq/cli/cmd_add.go (48.0%)</option>
 				
@@ -117,7 +117,7 @@
 				
 				<option value="file30">github.com/neilotoole/sq/cli/config/yamlstore/upgrade.go (72.2%)</option>
 				
-				<option value="file31">github.com/neilotoole/sq/cli/config/yamlstore/upgrades/v0.34.0/upgrade.go (85.0%)</option>
+				<option value="file31">github.com/neilotoole/sq/cli/config/yamlstore/upgrades/v0.34.0/upgrade.go (83.9%)</option>
 				
 				<option value="file32">github.com/neilotoole/sq/cli/config/yamlstore/yamlstore.go (75.6%)</option>
 				
@@ -835,6 +835,8 @@ func applyFlagAliases(f *pflag.FlagSet, name string) pflag.NormalizedName <span 
         case "table":<span class="cov0" title="0">
                 // Legacy: flag --text was once named --table.
                 name = flag.Text</span>
+        case "md":<span class="cov0" title="0">
+                name = flag.Markdown</span>
         default:<span class="cov8" title="1"></span>
         }
         <span class="cov8" title="1">return pflag.NormalizedName(name)</span>
@@ -5548,7 +5550,11 @@ func Upgrade(ctx context.Context, before []byte) (after []byte, err error) <span
         m["options"] = m["defaults"]
         delete(m, "defaults")
 
-        opts, ok := m["options"].(map[string]any)
+        if m["options"] == nil </span><span class="cov0" title="0">{
+                m["options"] = map[string]any{}
+        }</span>
+
+        <span class="cov8" title="1">opts, ok := m["options"].(map[string]any)
         if !ok </span><span class="cov0" title="0">{
                 return nil, errz.Errorf("corrupt config: invalid 'options' field")
         }</span>
@@ -17424,7 +17430,7 @@ command, sq falls back to "text". Available formats:
 
   text, csv, tsv, xlsx,
   json, jsona, jsonl,
-  markdown, html, xml, yaml, raw`,
+  markdown, html, xlsx, xml, yaml, raw`,
         )
 
         OptVerbose = options.NewBool(
