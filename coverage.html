@@ -1070,7 +1070,7 @@ func execSrcAdd(cmd *cobra.Command, args []string) error <span class="cov8" titl
         // or sq prompts the user.
         <span class="cov8" title="1">if cmdFlagTrue(cmd, flag.PasswordPrompt) </span><span class="cov0" title="0">{
                 var passwd []byte
-                if passwd, err = readPassword(cmd.Context(), rc.Stdin, rc.Out, rc.writers.pr); err != nil </span><span class="cov0" title="0">{
+                if passwd, err = readPassword(cmd.Context(), rc.Stdin, rc.Out, rc.writers.Printing); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
 
@@ -1132,7 +1132,7 @@ func execSrcAdd(cmd *cobra.Command, args []string) error <span class="cov8" titl
                 return err
         }</span>
 
-        <span class="cov8" title="1">return rc.writers.srcw.Source(rc.Config.Collection, src)</span>
+        <span class="cov8" title="1">return rc.writers.Source.Source(rc.Config.Collection, src)</span>
 }
 
 // readPassword reads a password from stdin pipe, or if nothing on stdin,
@@ -1356,7 +1356,7 @@ func execConfigLocation(cmd *cobra.Command, _ []string) error <span class="cov0"
                 origin = store.PathOrigin
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.configw.Location(path, origin)</span>
+        <span class="cov0" title="0">return rc.writers.Config.Location(path, origin)</span>
 }
 </pre>
 		
@@ -1703,7 +1703,7 @@ func execConfigGet(cmd *cobra.Command, args []string) error <span class="cov0" t
                 return errz.Errorf("invalid option key: %s", args[0])
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.configw.Opt(o, opt)</span>
+        <span class="cov0" title="0">return rc.writers.Config.Opt(o, opt)</span>
 }
 </pre>
 		
@@ -1783,7 +1783,7 @@ func execConfigList(cmd *cobra.Command, _ []string) error <span class="cov0" tit
                 reg.Add(opts...)</span>
         }
 
-        <span class="cov0" title="0">return rc.writers.configw.Options(reg, o)</span>
+        <span class="cov0" title="0">return rc.writers.Config.Options(reg, o)</span>
 }
 </pre>
 		
@@ -1889,7 +1889,7 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" t
                         return err
                 }</span>
 
-                <span class="cov0" title="0">return rc.writers.configw.UnsetOption(opt)</span>
+                <span class="cov0" title="0">return rc.writers.Config.UnsetOption(opt)</span>
         }
 
         <span class="cov0" title="0">if len(args) &lt; 2 </span><span class="cov0" title="0">{
@@ -1924,7 +1924,7 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" t
                 )
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.configw.SetOption(o, opt)</span>
+        <span class="cov0" title="0">return rc.writers.Config.SetOption(o, opt)</span>
 }
 
 func completeConfigSet(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) <span class="cov0" title="0">{
@@ -2206,7 +2206,7 @@ func newDriverListCmd() *cobra.Command <span class="cov8" title="1">{
 func execDriverList(cmd *cobra.Command, _ []string) error <span class="cov0" title="0">{
         rc := RunContextFrom(cmd.Context())
         drvrs := rc.driverReg.DriversMetadata()
-        return rc.writers.metaw.DriverMetadata(drvrs)
+        return rc.writers.Metadata.DriverMetadata(drvrs)
 }</span>
 </pre>
 		
@@ -2264,7 +2264,7 @@ func execGroup(cmd *cobra.Command, args []string) error <span class="cov0" title
                         return err
                 }</span>
 
-                <span class="cov0" title="0">return rc.writers.srcw.Group(tree)</span>
+                <span class="cov0" title="0">return rc.writers.Source.Group(tree)</span>
         }
 
         <span class="cov0" title="0">group := strings.TrimSpace(args[0])
@@ -2286,7 +2286,7 @@ func execGroup(cmd *cobra.Command, args []string) error <span class="cov0" title
                 return err
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.srcw.Group(tree)</span>
+        <span class="cov0" title="0">return rc.writers.Source.Group(tree)</span>
 }
 </pre>
 		
@@ -2451,7 +2451,7 @@ func execInspect(cmd *cobra.Command, args []string) error <span class="cov8" tit
                         return err
                 }</span>
 
-                <span class="cov0" title="0">return rc.writers.metaw.TableMetadata(tblMeta)</span>
+                <span class="cov0" title="0">return rc.writers.Metadata.TableMetadata(tblMeta)</span>
         }
 
         <span class="cov8" title="1">meta, err := dbase.SourceMetadata(ctx)
@@ -2465,7 +2465,7 @@ func execInspect(cmd *cobra.Command, args []string) error <span class="cov8" tit
                 meta.DBVars = nil
         }</span>
 
-        <span class="cov8" title="1">return rc.writers.metaw.SourceMetadata(meta)</span>
+        <span class="cov8" title="1">return rc.writers.Metadata.SourceMetadata(meta)</span>
 }
 </pre>
 		
@@ -2543,7 +2543,7 @@ func execList(cmd *cobra.Command, args []string) error <span class="cov8" title=
                         return err
                 }</span>
 
-                <span class="cov0" title="0">return rc.writers.srcw.Groups(tree)</span>
+                <span class="cov0" title="0">return rc.writers.Source.Groups(tree)</span>
         }
 
         // We're listing sources, not groups.
@@ -2557,7 +2557,7 @@ func execList(cmd *cobra.Command, args []string) error <span class="cov8" title=
                 }</span>
         }
 
-        <span class="cov8" title="1">return rc.writers.srcw.Collection(coll)</span>
+        <span class="cov8" title="1">return rc.writers.Source.Collection(coll)</span>
 }
 </pre>
 		
@@ -2689,7 +2689,7 @@ func execMoveRenameGroup(cmd *cobra.Command, oldGroup, newGroup string) error <s
                 return err
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.srcw.Group(tree)</span>
+        <span class="cov0" title="0">return rc.writers.Source.Group(tree)</span>
 }
 
 // execMoveHandleToGroup moves a source to a group.
@@ -2714,7 +2714,7 @@ func execMoveHandleToGroup(cmd *cobra.Command, oldHandle, newGroup string) error
                 return err
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.srcw.Source(rc.Config.Collection, src)</span>
+        <span class="cov0" title="0">return rc.writers.Source.Source(rc.Config.Collection, src)</span>
 }
 
 // execMoveRenameHandle renames a handle.
@@ -2736,7 +2736,7 @@ func execMoveRenameHandle(cmd *cobra.Command, oldHandle, newHandle string) error
                 return err
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.srcw.Source(rc.Config.Collection, src)</span>
+        <span class="cov0" title="0">return rc.writers.Source.Source(rc.Config.Collection, src)</span>
 }
 
 // completeMove is a completionFunc for the "mv" command.
@@ -2981,7 +2981,7 @@ func execPing(cmd *cobra.Command, args []string) error <span class="cov8" title=
 
         logFrom(cmd).Debug("Using ping timeout", lga.Val, fmt.Sprintf("%v", timeout))
 
-        err = pingSources(cmd.Context(), rc.driverReg, srcs, rc.writers.pingw, timeout)
+        err = pingSources(cmd.Context(), rc.driverReg, srcs, rc.writers.Ping, timeout)
         if errors.Is(err, context.Canceled) </span><span class="cov0" title="0">{
                 // It's common to cancel "sq ping". We don't want to print the cancel message.
                 return errNoMsg
@@ -3178,7 +3178,7 @@ func execRemove(cmd *cobra.Command, args []string) error <span class="cov8" titl
         }</span>
         <span class="cov8" title="1">lo.Uniq(removed)
         source.Sort(removed)
-        return rc.writers.srcw.Removed(removed...)</span>
+        return rc.writers.Source.Removed(removed...)</span>
 }
 </pre>
 		
@@ -3349,7 +3349,7 @@ func execScratch(cmd *cobra.Command, args []string) error <span class="cov0" tit
                         src = defaultScratch
                 }</span>
 
-                <span class="cov0" title="0">return rc.writers.srcw.Source(cfg.Collection, src)</span>
+                <span class="cov0" title="0">return rc.writers.Source.Source(cfg.Collection, src)</span>
         }
 
         // Collection the scratch src
@@ -3371,7 +3371,7 @@ func execScratch(cmd *cobra.Command, args []string) error <span class="cov0" tit
                 return err
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.srcw.Source(cfg.Collection, src)</span>
+        <span class="cov0" title="0">return rc.writers.Source.Source(cfg.Collection, src)</span>
 }
 </pre>
 		
@@ -3573,7 +3573,7 @@ func execSLQPrint(ctx context.Context, rc *RunContext, mArgs map[string]string) 
                 Args:         mArgs,
         }
 
-        recw := output.NewRecordWriterAdapter(rc.writers.recordw)
+        recw := output.NewRecordWriterAdapter(rc.writers.Record)
         execErr := libsq.ExecuteSLQ(ctx, qc, slq, recw)
         _, waitErr := recw.Wait()
         if execErr != nil </span><span class="cov0" title="0">{
@@ -3985,7 +3985,7 @@ func execSQLPrint(ctx context.Context, rc *RunContext, fromSrc *source.Source) e
                 return err
         }</span>
 
-        <span class="cov8" title="1">recw := output.NewRecordWriterAdapter(rc.writers.recordw)
+        <span class="cov8" title="1">recw := output.NewRecordWriterAdapter(rc.writers.Record)
         err = libsq.QuerySQL(ctx, dbase, recw, args[0])
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -4083,7 +4083,7 @@ func execSrc(cmd *cobra.Command, args []string) error <span class="cov8" title="
                         return nil
                 }</span>
 
-                <span class="cov8" title="1">return rc.writers.srcw.Source(cfg.Collection, src)</span>
+                <span class="cov8" title="1">return rc.writers.Source.Source(cfg.Collection, src)</span>
         }
 
         <span class="cov0" title="0">src, err := cfg.Collection.SetActive(args[0], false)
@@ -4096,7 +4096,7 @@ func execSrc(cmd *cobra.Command, args []string) error <span class="cov8" title="
                 return err
         }</span>
 
-        <span class="cov0" title="0">return rc.writers.srcw.Source(cfg.Collection, src)</span>
+        <span class="cov0" title="0">return rc.writers.Source.Source(cfg.Collection, src)</span>
 }
 </pre>
 		
@@ -4523,7 +4523,7 @@ func execVersion(cmd *cobra.Command, _ []string) error <span class="cov8" title=
                 }
         }
 
-        <span class="cov8" title="1">return rc.writers.versionw.Version(buildinfo.Info(), latestVersion)</span>
+        <span class="cov8" title="1">return rc.writers.Version.Version(buildinfo.Info(), latestVersion)</span>
 }
 
 func fetchBrewVersion(ctx context.Context) (string, error) <span class="cov8" title="1">{
@@ -6103,10 +6103,10 @@ func printError(ctx context.Context, rc *RunContext, err error) <span class="cov
                 <span class="cov8" title="1">lg.Error(log, "nil command", err, lga.Cmd, cmdName)
 
                 wrtrs := rc.writers
-                if wrtrs != nil &amp;&amp; wrtrs.errw != nil </span><span class="cov8" title="1">{
+                if wrtrs != nil &amp;&amp; wrtrs.Error != nil </span><span class="cov8" title="1">{
                         // If we have an errorWriter, we print to it
                         // and return.
-                        wrtrs.errw.Error(err)
+                        wrtrs.Error.Error(err)
                         return
                 }</span>
 
@@ -17365,6 +17365,8 @@ import (
         "path/filepath"
         "sync"
 
+        "github.com/neilotoole/sq/cli/output"
+
         "github.com/neilotoole/sq/drivers"
 
         "github.com/neilotoole/sq/cli/config/yamlstore"
@@ -17459,7 +17461,7 @@ type RunContext struct {
 
         // writers holds the various writer types that
         // the CLI uses to print output.
-        writers *writers
+        writers *output.Writers
 
         driverReg *driver.Registry
 
@@ -17538,7 +17540,7 @@ func newDefaultRunContext(ctx context.Context,
 }
 
 // Init is invoked by cobra prior to the command RunE being
-// invoked. It sets up the driverReg, databases, writers and related
+// invoked. It sets up the driverReg, databases, Writers and related
 // fundamental components. Subsequent invocations of this method
 // are no-op.
 func (rc *RunContext) Init(ctx context.Context) error <span class="cov8" title="1">{
@@ -18027,7 +18029,7 @@ command, sq falls back to "text". Available formats:
                 0,
                 1000,
                 "Output writer buffer flush threshold in bytes",
-                `Size in bytes after which output writers should flush any internal buffer.
+                `Size in bytes after which output Writers should flush any internal buffer.
 Generally, it is not necessary to fiddle this knob.`,
         )
 
@@ -18132,41 +18134,28 @@ Note that this option is no-op if the rendered value is not an integer.
         )
 )
 
-// writers is a container for the various output writers.
-type writers struct {
-        pr *output.Printing
-
-        recordw  output.RecordWriter
-        metaw    output.MetadataWriter
-        srcw     output.SourceWriter
-        errw     output.ErrorWriter
-        pingw    output.PingWriter
-        versionw output.VersionWriter
-        configw  output.ConfigWriter
-}
-
-// newWriters returns a writers instance configured per defaults and/or
+// newWriters returns a Writers instance configured per defaults and/or
 // flags from cmd. The returned out2/errOut2 values may differ
 // from the out/errOut args (e.g. decorated to support colorization).
 func newWriters(cmd *cobra.Command, opts options.Options, out, errOut io.Writer,
-) (w *writers, out2, errOut2 io.Writer) <span class="cov8" title="1">{
+) (w *output.Writers, out2, errOut2 io.Writer) <span class="cov8" title="1">{
         var pr *output.Printing
         pr, out2, errOut2 = getPrinting(cmd, opts, out, errOut)
         log := logFrom(cmd)
 
         // Package tablew has writer impls for each of the writer interfaces,
-        // so we use its writers as the baseline. Later we check the format
+        // so we use its Writers as the baseline. Later we check the format
         // flags and set the various writer fields depending upon which
-        // writers the format implements.
-        w = &amp;writers{
-                pr:       pr,
-                recordw:  tablew.NewRecordWriter(out2, pr),
-                metaw:    tablew.NewMetadataWriter(out2, pr),
-                srcw:     tablew.NewSourceWriter(out2, pr),
-                pingw:    tablew.NewPingWriter(out2, pr),
-                errw:     tablew.NewErrorWriter(errOut2, pr),
-                versionw: tablew.NewVersionWriter(out2, pr),
-                configw:  tablew.NewConfigWriter(out2, pr),
+        // Writers the format implements.
+        w = &amp;output.Writers{
+                Printing: pr,
+                Record:   tablew.NewRecordWriter(out2, pr),
+                Metadata: tablew.NewMetadataWriter(out2, pr),
+                Source:   tablew.NewSourceWriter(out2, pr),
+                Ping:     tablew.NewPingWriter(out2, pr),
+                Error:    tablew.NewErrorWriter(errOut2, pr),
+                Version:  tablew.NewVersionWriter(out2, pr),
+                Config:   tablew.NewConfigWriter(out2, pr),
         }
 
         // Invoke getFormat to see if the format was specified
@@ -18177,60 +18166,60 @@ func newWriters(cmd *cobra.Command, opts options.Options, out, errOut io.Writer,
         switch fm </span>{
         default:<span class="cov8" title="1">
                 // No format specified, use JSON
-                w.recordw = jsonw.NewStdRecordWriter(out2, pr)
-                w.metaw = jsonw.NewMetadataWriter(out2, pr)
-                w.srcw = jsonw.NewSourceWriter(out2, pr)
-                w.errw = jsonw.NewErrorWriter(log, errOut2, pr)
-                w.versionw = jsonw.NewVersionWriter(out2, pr)
-                w.pingw = jsonw.NewPingWriter(out2, pr)
-                w.configw = jsonw.NewConfigWriter(out2, pr)</span>
+                w.Record = jsonw.NewStdRecordWriter(out2, pr)
+                w.Metadata = jsonw.NewMetadataWriter(out2, pr)
+                w.Source = jsonw.NewSourceWriter(out2, pr)
+                w.Error = jsonw.NewErrorWriter(log, errOut2, pr)
+                w.Version = jsonw.NewVersionWriter(out2, pr)
+                w.Ping = jsonw.NewPingWriter(out2, pr)
+                w.Config = jsonw.NewConfigWriter(out2, pr)</span>
 
         case format.Text:<span class="cov8" title="1"></span>
         // Table is the base format, already set above, no need to do anything.
 
         case format.TSV:<span class="cov0" title="0">
-                w.recordw = csvw.NewRecordWriter(out2, pr, csvw.Tab)
-                w.pingw = csvw.NewPingWriter(out2, csvw.Tab)</span>
+                w.Record = csvw.NewRecordWriter(out2, pr, csvw.Tab)
+                w.Ping = csvw.NewPingWriter(out2, csvw.Tab)</span>
 
         case format.CSV:<span class="cov8" title="1">
-                w.recordw = csvw.NewRecordWriter(out2, pr, csvw.Comma)
-                w.pingw = csvw.NewPingWriter(out2, csvw.Comma)</span>
+                w.Record = csvw.NewRecordWriter(out2, pr, csvw.Comma)
+                w.Ping = csvw.NewPingWriter(out2, csvw.Comma)</span>
 
         case format.XML:<span class="cov0" title="0">
-                w.recordw = xmlw.NewRecordWriter(out2, pr)</span>
+                w.Record = xmlw.NewRecordWriter(out2, pr)</span>
 
         case format.XLSX:<span class="cov0" title="0">
-                w.recordw = xlsxw.NewRecordWriter(out2, pr)</span>
+                w.Record = xlsxw.NewRecordWriter(out2, pr)</span>
 
         case format.Raw:<span class="cov8" title="1">
-                w.recordw = raww.NewRecordWriter(out2, pr)</span>
+                w.Record = raww.NewRecordWriter(out2, pr)</span>
 
         case format.HTML:<span class="cov0" title="0">
-                w.recordw = htmlw.NewRecordWriter(out2, pr)</span>
+                w.Record = htmlw.NewRecordWriter(out2, pr)</span>
 
         case format.Markdown:<span class="cov0" title="0">
-                w.recordw = markdownw.NewRecordWriter(out2, pr)</span>
+                w.Record = markdownw.NewRecordWriter(out2, pr)</span>
 
         case format.JSONA:<span class="cov0" title="0">
-                w.recordw = jsonw.NewArrayRecordWriter(out2, pr)</span>
+                w.Record = jsonw.NewArrayRecordWriter(out2, pr)</span>
 
         case format.JSONL:<span class="cov0" title="0">
-                w.recordw = jsonw.NewObjectRecordWriter(out2, pr)</span>
+                w.Record = jsonw.NewObjectRecordWriter(out2, pr)</span>
 
         case format.YAML:<span class="cov0" title="0">
-                w.configw = yamlw.NewConfigWriter(out2, pr)
-                w.metaw = yamlw.NewMetadataWriter(out2, pr)
-                w.srcw = yamlw.NewSourceWriter(out2, pr)
-                w.recordw = yamlw.NewRecordWriter(out2, pr)</span>
+                w.Config = yamlw.NewConfigWriter(out2, pr)
+                w.Metadata = yamlw.NewMetadataWriter(out2, pr)
+                w.Source = yamlw.NewSourceWriter(out2, pr)
+                w.Record = yamlw.NewRecordWriter(out2, pr)</span>
         }
 
         <span class="cov8" title="1">return w, out2, errOut2</span>
 }
 
 // getPrinting returns a Printing instance and
-// colorable or non-colorable writers. It is permissible
+// colorable or non-colorable Writers. It is permissible
 // for the cmd arg to be nil. The caller should use the returned
-// io.Writer instances instead of the supplied writers, as they
+// io.Writer instances instead of the supplied Writers, as they
 // may be decorated for dealing with color, etc.
 // The supplied opts must already have flags merged into it
 // via getOptionsFromCmd.
