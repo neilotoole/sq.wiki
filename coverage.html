@@ -612,7 +612,7 @@ func init() <span class="cov8" title="1">{ //nolint:gochecknoinits
 // already have been printed as part of the command output.
 var errNoMsg = errors.New("")
 
-// Execute builds a RunContext using ctx and default
+// Execute builds a Run using ctx and default
 // settings, and invokes ExecuteWith.
 func Execute(ctx context.Context, stdin *os.File, stdout, stderr io.Writer, args []string) error <span class="cov0" title="0">{
         rc, log, err := newRunContext(ctx, stdin, stdout, stderr, args)
@@ -6196,7 +6196,7 @@ func printError(ctx context.Context, rc *run.Run, err error) <span class="cov8" 
 // supplied --json=true on the command line, to determine if a
 // bootstrap error (hopefully rare) should be output in JSON.
 func bootstrapIsFormatJSON(rc *run.Run) bool <span class="cov0" title="0">{
-        // If no RunContext, assume false
+        // If no Run, assume false
         if rc == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -17530,7 +17530,7 @@ import (
         "golang.org/x/exp/slog"
 )
 
-// getRunContext is a convenience function for getting RunContext
+// getRunContext is a convenience function for getting Run
 // from the cmd.Context().
 func getRunContext(cmd *cobra.Command) *run.Run <span class="cov0" title="0">{
         rc := run.FromContext(cmd.Context())
@@ -17544,12 +17544,12 @@ func getRunContext(cmd *cobra.Command) *run.Run <span class="cov0" title="0">{
         <span class="cov0" title="0">return rc</span>
 }
 
-// newRunContext returns a RunContext configured
+// newRunContext returns a Run configured
 // with standard values for logging, config, etc. This
 // effectively is the bootstrap mechanism for sq.
 //
-// Note: This func always returns a RunContext, even if
-// an error occurs during bootstrap of the RunContext (for
+// Note: This func always returns a Run, even if
+// an error occurs during bootstrap of the Run (for
 // example if there's a config error). We do this to provide
 // enough framework so that such an error can be logged or
 // printed per the normal mechanisms if at all possible.
@@ -17617,12 +17617,12 @@ func newRunContext(ctx context.Context,
 // are no-op.
 func PreRun(ctx context.Context, rc *run.Run) error <span class="cov8" title="1">{
         if rc == nil </span><span class="cov0" title="0">{
-                return errz.New("RunContext is nil")
+                return errz.New("Run is nil")
         }</span>
 
         <span class="cov8" title="1">if rc.Cleanup != nil </span><span class="cov0" title="0">{
-                lg.FromContext(ctx).Error("RunContext already initialized")
-                return errz.New("RunContext already initialized")
+                lg.FromContext(ctx).Error("Run already initialized")
+                return errz.New("Run already initialized")
         }</span>
 
         <span class="cov8" title="1">rc.Cleanup = cleanup.New()
