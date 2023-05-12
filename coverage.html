@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/neilotoole/sq/cli/cmd_config_set.go (11.7%)</option>
 				
-				<option value="file9">github.com/neilotoole/sq/cli/cmd_diff.go (12.5%)</option>
+				<option value="file9">github.com/neilotoole/sq/cli/cmd_diff.go (16.7%)</option>
 				
 				<option value="file10">github.com/neilotoole/sq/cli/cmd_driver.go (63.6%)</option>
 				
@@ -225,7 +225,7 @@
 				
 				<option value="file84">github.com/neilotoole/sq/cli/output/yamlw/yamlw.go (0.0%)</option>
 				
-				<option value="file85">github.com/neilotoole/sq/cli/run.go (56.0%)</option>
+				<option value="file85">github.com/neilotoole/sq/cli/run.go (57.0%)</option>
 				
 				<option value="file86">github.com/neilotoole/sq/cli/run/runcontext.go (71.4%)</option>
 				
@@ -2007,8 +2007,6 @@ See docs for more: https://sq.io/docs/config
 // FIXME: remove nolint
 
 import (
-        "strings"
-
         "github.com/neilotoole/sq/cli/diff"
 
         "github.com/neilotoole/sq/cli/run"
@@ -2051,12 +2049,7 @@ func execDiff(cmd *cobra.Command, args []string) error <span class="cov0" title=
                 return errz.Wrapf(err, "invalid input (2nd arg): %s", args[1])
         }</span>
 
-        <span class="cov0" title="0">handle1 = strings.TrimSpace(handle1)
-        table1 = strings.TrimSpace(table1)
-        handle2 = strings.TrimSpace(handle2)
-        table2 = strings.TrimSpace(table2)
-
-        if table1 == "" || table2 == "" </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if table1 == "" || table2 == "" </span><span class="cov0" title="0">{
                 return errz.Errorf("invalid input: TABLE value in @HANDLE.TABLE must not be empty")
         }</span>
 
@@ -5985,23 +5978,11 @@ import (
         "github.com/neilotoole/sq/libsq/core/stringz"
 
         "github.com/neilotoole/sq/libsq/core/errz"
-)
 
-// func PrintSG(w io.Writer, pr *output.Printing, u string) error {
-//        fdr := sgdiff.NewFileDiffReader(strings.NewReader(u))
-//        fdiff, err := fdr.Read()
-//        if err != nil {
-//                return errz.Err(err)
-//        }
-//
-//        out, err := sgdiff.PrintFileDiff(fdiff)
-//        if err != nil {
-//                return errz.Err(err)
-//        }
-//
-//        _, err = fmt.Fprintln(w, string(out))
-//        return errz.Err(err)
-//}
+        // This package has some useful stuff that we're experimenting with.
+        // Eventually delete this.
+        _ "github.com/sourcegraph/go-diff/diff"
+)
 
 func doPrintColor(w io.Writer, pr *output.Printing, dif string) error <span class="cov0" title="0">{
         lc := stringz.LineCount(strings.NewReader(dif), false)
@@ -6035,6 +6016,22 @@ func doPrintColor(w io.Writer, pr *output.Printing, dif string) error <span clas
         <span class="cov0" title="0">_, err := fmt.Fprintln(w, after)
         return errz.Err(err)</span>
 }
+
+// func PrintSG(w io.Writer, pr *output.Printing, u string) error {
+//        fdr := sgdiff.NewFileDiffReader(strings.NewReader(u))
+//        fdiff, err := fdr.Read()
+//        if err != nil {
+//                return errz.Err(err)
+//        }
+//
+//        out, err := sgdiff.PrintFileDiff(fdiff)
+//        if err != nil {
+//                return errz.Err(err)
+//        }
+//
+//        _, err = fmt.Fprintln(w, string(out))
+//        return errz.Err(err)
+//}
 </pre>
 		
 		<pre class="file" id="file35" style="display: none">package diff
@@ -18003,14 +18000,17 @@ func preRun(cmd *cobra.Command, ru *run.Run) error <span class="cov8" title="1">
                 return errz.New("Run is nil")
         }</span>
 
-        <span class="cov8" title="1">ctx := cmd.Context()
-
-        if ru.Cleanup != nil </span><span class="cov0" title="0">{
-                lg.FromContext(ctx).Error("Run already initialized")
-                return errz.New("Run already initialized")
+        <span class="cov8" title="1">if ru.Writers != nil </span><span class="cov0" title="0">{
+                // If ru.Writers is already set, then this function has already been
+                // called on ru. That's ok, just return.
+                return nil
         }</span>
 
-        <span class="cov8" title="1">ru.Cleanup = cleanup.New()
+        <span class="cov8" title="1">if ru.Cleanup == nil </span><span class="cov8" title="1">{
+                ru.Cleanup = cleanup.New()
+        }</span>
+
+        <span class="cov8" title="1">ctx := cmd.Context()
         cfg, log := ru.Config, lg.FromContext(ctx)
 
         // If the --output=/some/file flag is set, then we need to
