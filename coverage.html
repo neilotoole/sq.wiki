@@ -27202,8 +27202,11 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 )
 
-func (d *database) getPragmas(ctx context.Context) (map[string]any, error) <span class="cov8" title="1">{
-        pragmas, err := d.listPragmas(ctx)
+// getDBSettings returns a map of the DB's settings, as exposed
+// via SQLite's pragma mechanism.
+// See: https://www.sqlite.org/pragma.html
+func (d *database) getDBSettings(ctx context.Context) (map[string]any, error) <span class="cov8" title="1">{
+        pragmas, err := d.listPragmaNames(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -27307,7 +27310,9 @@ func (d *database) readPragma(ctx context.Context, pragma string) (any, error) <
         <span class="cov8" title="1">return arr, nil</span>
 }
 
-func (d *database) listPragmas(ctx context.Context) ([]string, error) <span class="cov8" title="1">{
+// listPragmaNames lists the pragmas from pragma_pragma_list.
+// See: https://www.sqlite.org/pragma.html#pragma_pragma_list
+func (d *database) listPragmaNames(ctx context.Context) ([]string, error) <span class="cov8" title="1">{
         const qPragmas = `SELECT name FROM pragma_pragma_list ORDER BY name`
 
         rows, err := d.db.QueryContext(ctx, qPragmas)
@@ -28319,12 +28324,12 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
 }
 
 func (d *database) getDBVars(ctx context.Context) ([]source.DBVar, error) <span class="cov8" title="1">{
-        pragmas, err := d.listPragmas(ctx)
+        pragmas, err := d.listPragmaNames(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">m, err := d.getPragmas(ctx)
+        <span class="cov8" title="1">m, err := d.getDBSettings(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
