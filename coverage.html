@@ -81,7 +81,7 @@
 				
 				<option value="file12">github.com/neilotoole/sq/cli/cmd_help.go (100.0%)</option>
 				
-				<option value="file13">github.com/neilotoole/sq/cli/cmd_inspect.go (69.8%)</option>
+				<option value="file13">github.com/neilotoole/sq/cli/cmd_inspect.go (65.0%)</option>
 				
 				<option value="file14">github.com/neilotoole/sq/cli/cmd_ls.go (45.8%)</option>
 				
@@ -195,7 +195,7 @@
 				
 				<option value="file69">github.com/neilotoole/sq/cli/output/jsonw/jsonw.go (88.9%)</option>
 				
-				<option value="file70">github.com/neilotoole/sq/cli/output/jsonw/metadatawriter.go (66.7%)</option>
+				<option value="file70">github.com/neilotoole/sq/cli/output/jsonw/metadatawriter.go (44.4%)</option>
 				
 				<option value="file71">github.com/neilotoole/sq/cli/output/jsonw/pingwriter.go (9.1%)</option>
 				
@@ -209,7 +209,7 @@
 				
 				<option value="file76">github.com/neilotoole/sq/cli/output/outputx/outputx.go (0.0%)</option>
 				
-				<option value="file77">github.com/neilotoole/sq/cli/output/printing.go (81.2%)</option>
+				<option value="file77">github.com/neilotoole/sq/cli/output/printing.go (76.5%)</option>
 				
 				<option value="file78">github.com/neilotoole/sq/cli/output/raww/raww.go (78.3%)</option>
 				
@@ -223,7 +223,7 @@
 				
 				<option value="file83">github.com/neilotoole/sq/cli/output/tablew/internal/wrap.go (2.5%)</option>
 				
-				<option value="file84">github.com/neilotoole/sq/cli/output/tablew/metadatawriter.go (4.8%)</option>
+				<option value="file84">github.com/neilotoole/sq/cli/output/tablew/metadatawriter.go (3.3%)</option>
 				
 				<option value="file85">github.com/neilotoole/sq/cli/output/tablew/pingwriter.go (25.0%)</option>
 				
@@ -259,7 +259,7 @@
 				
 				<option value="file101">github.com/neilotoole/sq/cli/testrun/testrun.go (98.6%)</option>
 				
-				<option value="file102">github.com/neilotoole/sq/drivers/csv/csv.go (73.2%)</option>
+				<option value="file102">github.com/neilotoole/sq/drivers/csv/csv.go (72.2%)</option>
 				
 				<option value="file103">github.com/neilotoole/sq/drivers/csv/detect_field_kinds.go (94.1%)</option>
 				
@@ -299,7 +299,7 @@
 				
 				<option value="file121">github.com/neilotoole/sq/drivers/sqlite3/render.go (61.3%)</option>
 				
-				<option value="file122">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (60.3%)</option>
+				<option value="file122">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (60.1%)</option>
 				
 				<option value="file123">github.com/neilotoole/sq/drivers/sqlserver/metadata.go (0.0%)</option>
 				
@@ -307,7 +307,7 @@
 				
 				<option value="file125">github.com/neilotoole/sq/drivers/sqlserver/render.go (0.0%)</option>
 				
-				<option value="file126">github.com/neilotoole/sq/drivers/sqlserver/sqlserver.go (11.4%)</option>
+				<option value="file126">github.com/neilotoole/sq/drivers/sqlserver/sqlserver.go (11.3%)</option>
 				
 				<option value="file127">github.com/neilotoole/sq/drivers/userdriver/def.go (88.0%)</option>
 				
@@ -319,7 +319,7 @@
 				
 				<option value="file131">github.com/neilotoole/sq/drivers/xlsx/import.go (73.9%)</option>
 				
-				<option value="file132">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (63.2%)</option>
+				<option value="file132">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (62.7%)</option>
 				
 				<option value="file133">github.com/neilotoole/sq/libsq/ast/arg.go (0.0%)</option>
 				
@@ -2318,31 +2318,38 @@ listing table details such as column names and row counts, etc.
 
 NOTE: If a schema is large, it may take some time for the command to complete.
 
-Use the --verbose flag to see more detail.
+The --dbprops flag shows the database properties for a source's *underlying*
+database. The flag is disregarded when inspecting a table.
+
+Use the --verbose flag to see more detail in some output formats.
 
 If @HANDLE is not provided, the active data source is assumed.`,
-                Example: `  # inspect active data source
+                Example: `  # Inspect active data source
   $ sq inspect
 
-  # inspect @pg1 data source
+  # Inspect @pg1 data source
   $ sq inspect @pg1
 
-  # inspect @pg1 data source, showing verbose output
+  # Inspect @pg1 data source, showing verbose output
   $ sq inspect -v @pg1
 
-  # inspect 'actor' in @pg1 data source
+  # Show DB properties for @pg1
+  $ sq inspect --dbprops @pg1
+
+  # Inspect 'actor' in @pg1 data source
   $ sq inspect @pg1.actor
 
-  # inspect 'actor' in active data source
+  # Inspect 'actor' in active data source
   $ sq inspect .actor
 
-  # inspect piped data
+  # Inspect piped data
   $ cat data.xlsx | sq inspect`,
         }
 
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
+        cmd.Flags().BoolP(flag.InspectDBProps, flag.InspectDBPropsShort, false, flag.InspectDBPropsUsage)
 
         return cmd
 }</span>
@@ -2435,7 +2442,17 @@ func execInspect(cmd *cobra.Command, args []string) error <span class="cov8" tit
                 <span class="cov0" title="0">return ru.Writers.Metadata.TableMetadata(tblMeta)</span>
         }
 
-        <span class="cov8" title="1">meta, err := dbase.SourceMetadata(ctx)
+        <span class="cov8" title="1">if cmdFlagTrue(cmd, flag.InspectDBProps) </span><span class="cov0" title="0">{
+                sqlDrvr := dbase.SQLDriver()
+                var props map[string]any
+                if props, err = sqlDrvr.DBProperties(ctx, dbase.DB()); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov0" title="0">return ru.Writers.Metadata.DBProperties(props)</span>
+        }
+
+        <span class="cov8" title="1">srcMeta, err := dbase.SourceMetadata(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return errz.Wrapf(err, "failed to read %s source metadata", src.Handle)
         }</span>
@@ -2443,10 +2460,10 @@ func execInspect(cmd *cobra.Command, args []string) error <span class="cov8" tit
         // This is a bit hacky, but it works... if not "--verbose", then just zap
         // the DBVars, as we usually don't want to see those
         <span class="cov8" title="1">if !cmdFlagTrue(cmd, flag.Verbose) </span><span class="cov8" title="1">{
-                meta.DBSettings = nil
+                srcMeta.DBProperties = nil
         }</span>
 
-        <span class="cov8" title="1">return ru.Writers.Metadata.SourceMetadata(meta)</span>
+        <span class="cov8" title="1">return ru.Writers.Metadata.SourceMetadata(srcMeta)</span>
 }
 </pre>
 		
@@ -16108,6 +16125,14 @@ func (w *mdWriter) SourceMetadata(md *source.Metadata) error <span class="cov8" 
 
         return writeJSON(w.out, w.pr, &amp;md2)
 }</span>
+
+// DBProperties implements output.MetadataWriter.
+func (w *mdWriter) DBProperties(props map[string]any) error <span class="cov0" title="0">{
+        if len(props) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">return writeJSON(w.out, w.pr, props)</span>
+}
 </pre>
 		
 		<pre class="file" id="file71" style="display: none">package jsonw
@@ -17147,6 +17172,49 @@ func NewPrinting() *Printing <span class="cov8" title="1">{
 
         pr.EnableColor(true)
         return pr
+}</span>
+
+// Clone returns a clone of pr.
+func (pr *Printing) Clone() *Printing <span class="cov0" title="0">{
+        return &amp;Printing{
+                monochrome:             pr.monochrome,
+                FlushThreshold:         pr.FlushThreshold,
+                ShowHeader:             pr.ShowHeader,
+                Verbose:                pr.Verbose,
+                Compact:                pr.Compact,
+                Indent:                 pr.Indent,
+                Redact:                 pr.Redact,
+                FormatDatetime:         pr.FormatDatetime,
+                FormatDatetimeAsNumber: pr.FormatDatetimeAsNumber,
+                FormatTime:             pr.FormatTime,
+                FormatTimeAsNumber:     pr.FormatTimeAsNumber,
+                FormatDate:             pr.FormatDate,
+                FormatDateAsNumber:     pr.FormatDateAsNumber,
+                Active:                 pr.Active,
+                Bold:                   pr.Bold,
+                Bool:                   pr.Bool,
+                Bytes:                  pr.Bytes,
+                Datetime:               pr.Datetime,
+                DiffPlus:               pr.DiffPlus,
+                DiffMinus:              pr.DiffMinus,
+                DiffHeader:             pr.DiffHeader,
+                DiffSection:            pr.DiffSection,
+                DiffNormal:             pr.DiffNormal,
+                Duration:               pr.Duration,
+                Error:                  pr.Error,
+                Faint:                  pr.Faint,
+                Handle:                 pr.Handle,
+                Header:                 pr.Header,
+                Hilite:                 pr.Hilite,
+                Key:                    pr.Key,
+                Location:               pr.Location,
+                Null:                   pr.Null,
+                Normal:                 pr.Normal,
+                Number:                 pr.Number,
+                Punc:                   pr.Punc,
+                String:                 pr.String,
+                Success:                pr.Success,
+        }
 }</span>
 
 // LogValue implements slog.LogValuer.
@@ -18303,11 +18371,20 @@ import (
         "strconv"
         "strings"
 
+        "github.com/neilotoole/sq/cli/output/yamlw"
+
+        "github.com/neilotoole/sq/libsq/core/kind"
+
+        "github.com/samber/lo"
+        "golang.org/x/exp/slices"
+
         "github.com/neilotoole/sq/cli/output"
         "github.com/neilotoole/sq/libsq/core/stringz"
         "github.com/neilotoole/sq/libsq/driver"
         "github.com/neilotoole/sq/libsq/source"
 )
+
+var _ output.MetadataWriter = (*mdWriter)(nil)
 
 type mdWriter struct {
         tbl *table
@@ -18479,6 +18556,75 @@ func (w *mdWriter) SourceMetadata(meta *source.Metadata) error <span class="cov0
                                 strings.Join(colNames, ", "),
                         }
                 }</span>
+
+                <span class="cov0" title="0">rows = append(rows, row)</span>
+        }
+
+        <span class="cov0" title="0">w.tbl.appendRowsAndRenderAll(rows)
+        return nil</span>
+}
+
+// DBProperties implements output.MetadataWriter.
+func (w *mdWriter) DBProperties(props map[string]any) error <span class="cov0" title="0">{
+        if len(props) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        // For nested values, we make use of yamlw's rendering.
+        <span class="cov0" title="0">yamlPr := w.tbl.pr.Clone()
+        yamlPr.Key = yamlPr.Faint
+
+        headers := []string{"KEY", "VALUE"}
+        w.tbl.tblImpl.SetHeader(headers)
+        w.tbl.tblImpl.SetColTrans(0, w.tbl.pr.Key.SprintFunc())
+
+        rows := make([][]string, 0, len(props))
+
+        keys := lo.Keys(props)
+        slices.Sort(keys)
+        for _, key := range keys </span><span class="cov0" title="0">{
+                val, ok := props[key]
+                if !ok || val == nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                <span class="cov0" title="0">var row []string
+
+                // Most properties have scalar values. However, some are nested
+                // arrays of maps (I'm looking at you, SQLite). YAML output is preferred
+                // for this sort of nested structure, but we'll hack an ugly solution
+                // here for text output.
+                switch val := val.(type) </span>{
+                case map[string]any:<span class="cov0" title="0">
+                        s := fmt.Sprintf("%v", val)
+                        row = []string{key, s}</span>
+                case []any:<span class="cov0" title="0">
+                        var elements []string
+
+                        for _, item := range val </span><span class="cov0" title="0">{
+                                switch item := item.(type) </span>{
+                                case map[string]any:<span class="cov0" title="0">
+                                        s, err := yamlw.MarshalToString(yamlPr, item)
+                                        if err != nil </span><span class="cov0" title="0">{
+                                                return err
+                                        }</span>
+
+                                        <span class="cov0" title="0">s = strings.ReplaceAll(s, "\n", "  ")
+                                        elements = append(elements, s)</span>
+                                case []string:<span class="cov0" title="0">
+                                        s := strings.Join(item, " ")
+                                        elements = append(elements, s)</span>
+                                default:<span class="cov0" title="0">
+                                        s := w.tbl.renderResultCell(kind.Text, item)
+                                        elements = append(elements, s)</span>
+                                }
+                        }
+
+                        <span class="cov0" title="0">row = []string{key, strings.Join(elements, "\n")}</span>
+                default:<span class="cov0" title="0">
+                        s := w.tbl.renderResultCell(kind.Text, val)
+                        row = []string{key, s}</span>
+                }
 
                 <span class="cov0" title="0">rows = append(rows, row)</span>
         }
@@ -19752,6 +19898,15 @@ func (w *mdWriter) SourceMetadata(md *source.Metadata) error <span class="cov0" 
 
         return writeYAML(w.out, w.yp, &amp;md2)
 }</span>
+
+// DBProperties implements output.MetadataWriter.
+func (w *mdWriter) DBProperties(props map[string]any) error <span class="cov0" title="0">{
+        if len(props) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov0" title="0">return writeYAML(w.out, w.yp, props)</span>
+}
 </pre>
 		
 		<pre class="file" id="file94" style="display: none">package yamlw
@@ -20142,6 +20297,16 @@ import (
         "github.com/goccy/go-yaml/printer"
         "github.com/neilotoole/sq/cli/output"
 )
+
+// MarshalToString renders v to a string.
+func MarshalToString(pr *output.Printing, v any) (string, error) <span class="cov0" title="0">{
+        p := newPrinter(pr)
+        buf := &amp;bytes.Buffer{}
+        if err := writeYAML(buf, p, v); err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+        <span class="cov0" title="0">return buf.String(), nil</span>
+}
 
 // writeYAML prints a YAML representation of v to out, using specs
 // from pr.
@@ -21129,26 +21294,6 @@ func (d *driveri) Truncate(_ context.Context, _ *source.Source, _ string, _ bool
 func (d *driveri) ValidateSource(src *source.Source) (*source.Source, error) <span class="cov8" title="1">{
         if src.Type != d.typ </span><span class="cov0" title="0">{
                 return nil, errz.Errorf("expected driver type {%s} but got {%s}", d.typ, src.Type)
-        }</span>
-
-        <span class="cov8" title="1">if src.Options != nil || len(src.Options) &gt; 0 </span><span class="cov8" title="1">{
-                d.log.Error("FIXME: need to validate source")
-                // FIXME: Validate source
-
-                // d.log.Debug("Validating source",
-                //         lga.Src, src,
-                //         lga.Opts, src.Options.Encode(),
-                // )
-                //
-                // key := "header"
-                // v := src.Options.Get(key)
-                //
-                // if v != "" {
-                //         _, err := strconv.ParseBool(v)
-                //         if err != nil {
-                //                 return nil, errz.Wrapf(err, "unable to parse option {%s} having value {%s}", key, v)
-                //         }
-                // }
         }</span>
 
         <span class="cov8" title="1">return src, nil</span>
@@ -24226,7 +24371,7 @@ func getSourceMetadata(ctx context.Context, src *source.Source, db sqlz.DB) (*so
         <span class="cov0" title="0">g.Go(func() error </span><span class="cov0" title="0">{
                 return doRetry(gCtx, func() error </span><span class="cov0" title="0">{
                         var err error
-                        md.DBSettings, err = getDBSettings(gCtx, db)
+                        md.DBProperties, err = getDBProperties(gCtx, db)
                         return err
                 }</span>)
         })
@@ -24268,8 +24413,8 @@ func setSourceSummaryMeta(ctx context.Context, db sqlz.DB, md *source.Metadata) 
         return nil</span>
 }
 
-// getDBSettings returns the db settings as observed via "SHOW VARIABLES".
-func getDBSettings(ctx context.Context, db sqlz.DB) (map[string]any, error) <span class="cov0" title="0">{
+// getDBProperties returns the db settings as observed via "SHOW VARIABLES".
+func getDBProperties(ctx context.Context, db sqlz.DB) (map[string]any, error) <span class="cov0" title="0">{
         log := lg.FromContext(ctx)
 
         rows, err := db.QueryContext(ctx, "SHOW VARIABLES")
@@ -24631,6 +24776,11 @@ var _ driver.SQLDriver = (*driveri)(nil)
 type driveri struct {
         log *slog.Logger
 }
+
+// DBProperties implements driver.SQLDriver.
+func (d *driveri) DBProperties(ctx context.Context, db sqlz.DB) (map[string]any, error) <span class="cov0" title="0">{
+        return getDBProperties(ctx, db)
+}</span>
 
 // DriverMetadata implements driver.Driver.
 func (d *driveri) DriverMetadata() driver.Metadata <span class="cov8" title="1">{
@@ -25491,7 +25641,7 @@ current_setting('server_version'), version(), "current_user"()`
         <span class="cov0" title="0">md.Schema = schema.String
         md.FQName = md.Name + "." + schema.String
 
-        md.DBSettings, err = getPgSettings(ctx, db)
+        md.DBProperties, err = getPgSettings(ctx, db)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -26164,6 +26314,11 @@ func (d *driveri) Ping(ctx context.Context, src *source.Source) error <span clas
 
         return dbase.DB().Ping()</span>
 }
+
+// DBProperties implements driver.SQLDriver.
+func (d *driveri) DBProperties(ctx context.Context, db sqlz.DB) (map[string]any, error) <span class="cov0" title="0">{
+        return getPgSettings(ctx, db)
+}</span>
 
 // Truncate implements driver.Driver.
 // Note that Truncate makes a separate query to determine the
@@ -27244,16 +27399,18 @@ import (
         "fmt"
         "strings"
 
+        "github.com/neilotoole/sq/libsq/core/sqlz"
+
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/lg"
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 )
 
-// getDBSettings returns a map of the DB's settings, as exposed
+// getDBProperties returns a map of the DB's settings, as exposed
 // via SQLite's pragma mechanism.
 // See: https://www.sqlite.org/pragma.html
-func (d *database) getDBSettings(ctx context.Context) (map[string]any, error) <span class="cov8" title="1">{
-        pragmas, err := d.listPragmaNames(ctx)
+func getDBProperties(ctx context.Context, db sqlz.DB) (map[string]any, error) <span class="cov8" title="1">{
+        pragmas, err := listPragmaNames(ctx, db)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -27261,7 +27418,7 @@ func (d *database) getDBSettings(ctx context.Context) (map[string]any, error) <s
         <span class="cov8" title="1">m := make(map[string]any, len(pragmas))
         for _, pragma := range pragmas </span><span class="cov8" title="1">{
                 var val any
-                val, err = d.readPragma(ctx, pragma)
+                val, err = readPragma(ctx, db, pragma)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, errz.Wrapf(err, "read pragma: %s", pragma)
                 }</span>
@@ -27276,14 +27433,14 @@ func (d *database) getDBSettings(ctx context.Context) (map[string]any, error) <s
 
 // readPragma reads the values of pragma from the DB,and returns its value,
 // which is either a scalar value such as a string, or a map[string]any.
-func (d *database) readPragma(ctx context.Context, pragma string) (any, error) <span class="cov8" title="1">{
+func readPragma(ctx context.Context, db sqlz.DB, pragma string) (any, error) <span class="cov8" title="1">{
         var (
                 q    = fmt.Sprintf(`SELECT * FROM "pragma_%s"`, pragma)
                 rows *sql.Rows
                 err  error
         )
 
-        if rows, err = d.db.QueryContext(ctx, q); err != nil </span><span class="cov8" title="1">{
+        if rows, err = db.QueryContext(ctx, q); err != nil </span><span class="cov8" title="1">{
                 if strings.HasPrefix(err.Error(), "no such table") </span><span class="cov8" title="1">{
                         // Some of the pragmas can't be selected from. Ignore these.
                         // SQLite returns a generic (1) SQLITE_ERROR in this case,
@@ -27359,10 +27516,10 @@ func (d *database) readPragma(ctx context.Context, pragma string) (any, error) <
 
 // listPragmaNames lists the pragmas from pragma_pragma_list.
 // See: https://www.sqlite.org/pragma.html#pragma_pragma_list
-func (d *database) listPragmaNames(ctx context.Context) ([]string, error) <span class="cov8" title="1">{
+func listPragmaNames(ctx context.Context, db sqlz.DB) ([]string, error) <span class="cov8" title="1">{
         const qPragmas = `SELECT name FROM pragma_pragma_list ORDER BY name`
 
-        rows, err := d.db.QueryContext(ctx, qPragmas)
+        rows, err := db.QueryContext(ctx, qPragmas)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, errz.Err(err)
         }</span>
@@ -27604,6 +27761,11 @@ var _ driver.Driver = (*driveri)(nil)
 type driveri struct {
         log *slog.Logger
 }
+
+// DBProperties implements driver.SQLDriver.
+func (d *driveri) DBProperties(ctx context.Context, db sqlz.DB) (map[string]any, error) <span class="cov0" title="0">{
+        return getDBProperties(ctx, db)
+}</span>
 
 // DriverMetadata implements driver.Driver.
 func (d *driveri) DriverMetadata() driver.Metadata <span class="cov8" title="1">{
@@ -28337,7 +28499,7 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
 
         <span class="cov8" title="1">const q = "SELECT sqlite_version(), (SELECT name FROM pragma_database_list ORDER BY seq limit 1);"
 
-        err = d.DB().QueryRowContext(ctx, q).Scan(&amp;meta.DBVersion, &amp;meta.Schema)
+        err = d.db.QueryRowContext(ctx, q).Scan(&amp;meta.DBVersion, &amp;meta.Schema)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, errz.Err(err)
         }</span>
@@ -28359,7 +28521,7 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">meta.DBSettings, err = d.getDBSettings(ctx)
+        <span class="cov8" title="1">meta.DBProperties, err = getDBProperties(ctx, d.db)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -28613,7 +28775,7 @@ GROUP BY database_id) AS total_size_bytes`
         md.FQName = catalog + "." + schema
         md.Schema = schema
 
-        if md.DBSettings, err = getDBProperties(ctx, db); err != nil </span><span class="cov0" title="0">{
+        if md.DBProperties, err = getDBProperties(ctx, db); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
@@ -29495,15 +29657,19 @@ func (d *driveri) Ping(ctx context.Context, src *source.Source) error <span clas
         return errz.Err(err)</span>
 }
 
+// DBProperties implements driver.SQLDriver.
+func (d *driveri) DBProperties(ctx context.Context, db sqlz.DB) (map[string]any, error) <span class="cov0" title="0">{
+        return getDBProperties(ctx, db)
+}</span>
+
 // Truncate implements driver.Driver. Due to a quirk of SQL Server, the
 // operation is implemented in two statements. First "DELETE FROM tbl" to
 // delete all rows. Then, if reset is true, the table sequence counter
 // is reset via RESEED.
 //
 //nolint:lll
-func (d *driveri) Truncate(ctx context.Context, src *source.Source, tbl string, reset bool) (affected int64,
-        err error,
-) <span class="cov0" title="0">{
+func (d *driveri) Truncate(ctx context.Context, src *source.Source, tbl string, reset bool,
+) (affected int64, err error) <span class="cov0" title="0">{
         // https://docs.microsoft.com/en-us/sql/t-sql/statements/truncate-table-transact-sql?view=sql-server-ver15
 
         // When there are foreign key constraints on mssql tables,
@@ -32090,6 +32256,11 @@ func (d *database) SourceMetadata(_ context.Context) (*source.Metadata, error) <
 
         <span class="cov8" title="1">return meta, nil</span>
 }
+
+// DBProperties implements driver.Database. It returns an empty map.
+func (d *database) DBProperties(_ context.Context) (map[string]any, error) <span class="cov0" title="0">{
+        return map[string]any{}, nil
+}</span>
 
 // TableMetadata implements driver.Database.
 func (d *database) TableMetadata(_ context.Context, tblName string) (*source.TableMetadata, error) <span class="cov0" title="0">{
@@ -46121,7 +46292,7 @@ type SQLDriver interface {
                 where string) (*StmtExecer, error)
 
         // CreateTable creates the table defined by tblDef. Some implementations
-        // may not honor all of the fields of tblDef, e.g. an impl might not
+        // may not honor every field of tblDef, e.g. an impl might not
         // build the foreign key constraints. At a minimum the implementation
         // must honor the table name and column names and kinds from tblDef.
         CreateTable(ctx context.Context, db sqlz.DB, tblDef *sqlmodel.TableDef) error
@@ -46149,6 +46320,11 @@ type SQLDriver interface {
 
         // AlterTableRenameColumn renames a column.
         AlterTableRenameColumn(ctx context.Context, db sqlz.DB, tbl, col, newName string) error
+
+        // DBProperties returns a map of key-value database properties. The value
+        // is often a scalar such as an int, string, or bool, but can be a nested
+        // map or array.
+        DBProperties(ctx context.Context, db sqlz.DB) (map[string]any, error)
 }
 
 // Database models a database handle. It is conceptually equivalent to
@@ -46158,18 +46334,23 @@ type Database interface {
         // DB returns the sql.DB object for this Database.
         DB() *sql.DB
 
-        // SQLDriver returns the underlying database driver. This
-        // may be different from the type reported by the
-        // Database source.
+        // SQLDriver returns the underlying database driver. The type of the SQLDriver
+        // may be different from the driver type reported by the Source.
         SQLDriver() SQLDriver
 
         // Source returns the data source for which this connection was opened.
         Source() *source.Source
 
         // SourceMetadata returns metadata about the data source.
+        //
+        // TODO: SourceMetadata doesn't really belong on driver.Database. It
+        // should be moved to driver.Driver.
         SourceMetadata(ctx context.Context) (*source.Metadata, error)
 
         // TableMetadata returns metadata for the specified table in the data source.
+        //
+        // TODO: TableMetadata doesn't really belong on driver.Database. It
+        // should be moved to driver.Driver.
         TableMetadata(ctx context.Context, tblName string) (*source.TableMetadata, error)
 
         // Close is invoked to close and release any underlying resources.
@@ -50233,7 +50414,7 @@ type Metadata struct {
         // DBProperties are name-value pairs from the DB.
         // Typically the value is a scalar such as integer or string, but
         // it can be a nested value such as map or array.
-        DBSettings map[string]any `json:"db_properties,omitempty"`
+        DBProperties map[string]any `json:"db_properties,omitempty"`
 }
 
 // Table returns the named table, or nil.
@@ -50270,10 +50451,10 @@ func (md *Metadata) Clone() *Metadata <span class="cov0" title="0">{
                 Size:      md.Size,
         }
 
-        if md.DBSettings != nil </span><span class="cov0" title="0">{
-                c.DBSettings = make(map[string]any, len(md.DBSettings))
-                for k, v := range md.DBSettings </span><span class="cov0" title="0">{
-                        c.DBSettings[k] = v
+        if md.DBProperties != nil </span><span class="cov0" title="0">{
+                c.DBProperties = make(map[string]any, len(md.DBProperties))
+                for k, v := range md.DBProperties </span><span class="cov0" title="0">{
+                        c.DBProperties[k] = v
                 }</span>
         }
 
