@@ -251,7 +251,7 @@
 				
 				<option value="file97">github.com/neilotoole/sq/cli/run.go (57.0%)</option>
 				
-				<option value="file98">github.com/neilotoole/sq/cli/run/runcontext.go (71.4%)</option>
+				<option value="file98">github.com/neilotoole/sq/cli/run/run.go (71.4%)</option>
 				
 				<option value="file99">github.com/neilotoole/sq/cli/source.go (68.1%)</option>
 				
@@ -20631,7 +20631,9 @@ func preRun(cmd *cobra.Command, ru *run.Run) error <span class="cov8" title="1">
 }
 </pre>
 		
-		<pre class="file" id="file98" style="display: none">package run
+		<pre class="file" id="file98" style="display: none">// Package run holds the run.Run construct, which encapsulates CLI state
+// for a command execution.
+package run
 
 import (
         "context"
@@ -20648,7 +20650,7 @@ import (
         "github.com/spf13/cobra"
 )
 
-type runContextKey struct{}
+type runKey struct{}
 
 // NewContext returns ctx with ru added as a value.
 func NewContext(ctx context.Context, ru *Run) context.Context <span class="cov8" title="1">{
@@ -20656,12 +20658,12 @@ func NewContext(ctx context.Context, ru *Run) context.Context <span class="cov8"
                 ctx = context.Background()
         }</span>
 
-        <span class="cov8" title="1">return context.WithValue(ctx, runContextKey{}, ru)</span>
+        <span class="cov8" title="1">return context.WithValue(ctx, runKey{}, ru)</span>
 }
 
 // FromContext extracts the Run added to ctx via NewContext.
 func FromContext(ctx context.Context) *Run <span class="cov8" title="1">{
-        return ctx.Value(runContextKey{}).(*Run)
+        return ctx.Value(runKey{}).(*Run)
 }</span>
 
 // Run is a container for injectable resources passed
