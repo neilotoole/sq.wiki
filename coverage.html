@@ -249,7 +249,7 @@
 				
 				<option value="file96">github.com/neilotoole/sq/cli/output/yamlw/yamlw.go (0.0%)</option>
 				
-				<option value="file97">github.com/neilotoole/sq/cli/run.go (57.0%)</option>
+				<option value="file97">github.com/neilotoole/sq/cli/run.go (57.4%)</option>
 				
 				<option value="file98">github.com/neilotoole/sq/cli/run/run.go (71.4%)</option>
 				
@@ -20569,22 +20569,24 @@ func preRun(cmd *cobra.Command, ru *run.Run) error <span class="cov8" title="1">
         ru.Files.AddDriverDetectors(source.DetectMagicNumber)
 
         ru.DriverRegistry = driver.NewRegistry(log)
-        ru.Databases = driver.NewDatabases(log, ru.DriverRegistry, scratchSrcFunc)
+        dr := ru.DriverRegistry
+
+        ru.Databases = driver.NewDatabases(log, dr, scratchSrcFunc)
         ru.Cleanup.AddC(ru.Databases)
 
-        ru.DriverRegistry.AddProvider(sqlite3.Type, &amp;sqlite3.Provider{Log: log})
-        ru.DriverRegistry.AddProvider(postgres.Type, &amp;postgres.Provider{Log: log})
-        ru.DriverRegistry.AddProvider(sqlserver.Type, &amp;sqlserver.Provider{Log: log})
-        ru.DriverRegistry.AddProvider(mysql.Type, &amp;mysql.Provider{Log: log})
+        dr.AddProvider(sqlite3.Type, &amp;sqlite3.Provider{Log: log})
+        dr.AddProvider(postgres.Type, &amp;postgres.Provider{Log: log})
+        dr.AddProvider(sqlserver.Type, &amp;sqlserver.Provider{Log: log})
+        dr.AddProvider(mysql.Type, &amp;mysql.Provider{Log: log})
         csvp := &amp;csv.Provider{Log: log, Scratcher: ru.Databases, Files: ru.Files}
-        ru.DriverRegistry.AddProvider(csv.TypeCSV, csvp)
-        ru.DriverRegistry.AddProvider(csv.TypeTSV, csvp)
+        dr.AddProvider(csv.TypeCSV, csvp)
+        dr.AddProvider(csv.TypeTSV, csvp)
         ru.Files.AddDriverDetectors(csv.DetectCSV, csv.DetectTSV)
 
         jsonp := &amp;json.Provider{Log: log, Scratcher: ru.Databases, Files: ru.Files}
-        ru.DriverRegistry.AddProvider(json.TypeJSON, jsonp)
-        ru.DriverRegistry.AddProvider(json.TypeJSONA, jsonp)
-        ru.DriverRegistry.AddProvider(json.TypeJSONL, jsonp)
+        dr.AddProvider(json.TypeJSON, jsonp)
+        dr.AddProvider(json.TypeJSONA, jsonp)
+        dr.AddProvider(json.TypeJSONL, jsonp)
         sampleSize := drivers.OptIngestSampleSize.Get(cfg.Options)
         ru.Files.AddDriverDetectors(
                 json.DetectJSON(sampleSize),
@@ -20592,7 +20594,7 @@ func preRun(cmd *cobra.Command, ru *run.Run) error <span class="cov8" title="1">
                 json.DetectJSONL(sampleSize),
         )
 
-        ru.DriverRegistry.AddProvider(xlsx.Type, &amp;xlsx.Provider{Log: log, Scratcher: ru.Databases, Files: ru.Files})
+        dr.AddProvider(xlsx.Type, &amp;xlsx.Provider{Log: log, Scratcher: ru.Databases, Files: ru.Files})
         ru.Files.AddDriverDetectors(xlsx.DetectXLSX)
         // One day we may have more supported user driver genres.
         userDriverImporters := map[string]userdriver.ImportFunc{
