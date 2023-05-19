@@ -1187,7 +1187,7 @@ func readPassword(ctx context.Context, stdin *os.File, stdout io.Writer, pr *out
                 return b, nil</span>
         }
 
-        // This is a goroutine so that we can handle ctrl-c.
+        // Input is read in a goroutine so that we can handle ctrl-c.
         <span class="cov0" title="0">go func() </span><span class="cov0" title="0">{
                 buf := &amp;bytes.Buffer{}
                 fmt.Fprint(buf, "Password: ")
