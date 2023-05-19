@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/neilotoole/sq/cli/buildinfo/buildinfo.go (22.7%)</option>
 				
-				<option value="file1">github.com/neilotoole/sq/cli/cli.go (78.4%)</option>
+				<option value="file1">github.com/neilotoole/sq/cli/cli.go (78.2%)</option>
 				
 				<option value="file2">github.com/neilotoole/sq/cli/cmd_add.go (48.0%)</option>
 				
@@ -851,8 +851,7 @@ func addCmd(ru *run.Run, parentCmd, cmd *cobra.Command) *cobra.Command <span cla
         cmd.PreRunE = func(cmd *cobra.Command, args []string) error </span><span class="cov8" title="1">{
                 ru.Cmd = cmd
                 ru.Args = args
-                err := preRun(cmd, ru)
-                return err
+                return preRun(cmd, ru)
         }</span>
 
         <span class="cov8" title="1">runE := cmd.RunE
@@ -1885,7 +1884,6 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" t
         ru, ctx := run.FromContext(cmd.Context()), cmd.Context()
 
         o := ru.Config.Options
-
         opt := ru.OptionsRegistry.Get(args[0])
         if opt == nil </span><span class="cov0" title="0">{
                 return errz.Errorf("invalid config key: %s", args[0])
@@ -4762,8 +4760,7 @@ func completeSLQ(cmd *cobra.Command, args []string, toComplete string) ([]string
 func completeDriverType(cmd *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) <span class="cov0" title="0">{
         ru := getRun(cmd)
         if ru.Databases == nil </span><span class="cov0" title="0">{
-                err := preRun(cmd, ru)
-                if err != nil </span><span class="cov0" title="0">{
+                if err := preRun(cmd, ru); err != nil </span><span class="cov0" title="0">{
                         lg.Unexpected(logFrom(cmd), err)
                         return nil, cobra.ShellCompDirectiveError
                 }</span>
@@ -6085,10 +6082,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/stringz"
 
         "github.com/neilotoole/sq/libsq/core/errz"
-
-        // This package has some useful stuff that we're experimenting with.
-        // Eventually delete this.
-        _ "github.com/sourcegraph/go-diff/diff"
 )
 
 // sourceData encapsulates data about a source.
@@ -6189,22 +6182,6 @@ func Print(w io.Writer, pr *output.Printing, header, dif string) error <span cla
         <span class="cov8" title="1">_, err := fmt.Fprintln(w, after)
         return errz.Err(err)</span>
 }
-
-// func PrintSG(w io.Writer, pr *output.Printing, u string) error {
-//        fdr := sgdiff.NewFileDiffReader(strings.NewReader(u))
-//        fdiff, err := fdr.Read()
-//        if err != nil {
-//                return errz.Err(err)
-//        }
-//
-//        out, err := sgdiff.PrintFileDiff(fdiff)
-//        if err != nil {
-//                return errz.Err(err)
-//        }
-//
-//        _, err = fmt.Fprintln(w, string(out))
-//        return errz.Err(err)
-//}
 </pre>
 		
 		<pre class="file" id="file35" style="display: none">// Copyright 2019 The Go Authors. All rights reserved.
@@ -9498,7 +9475,7 @@ command, sq falls back to "text". Available formats:
                 0,
                 1000,
                 "Output writer buffer flush threshold in bytes",
-                `Size in bytes after which output Writers should flush any internal buffer.
+                `Size in bytes after which output writers should flush any internal buffer.
 Generally, it is not necessary to fiddle this knob.`,
         )
 
@@ -9603,7 +9580,7 @@ Note that this option is no-op if the rendered value is not an integer.
         )
 )
 
-// newWriters returns a Writers instance configured per defaults and/or
+// newWriters returns an output.Writers instance configured per defaults and/or
 // flags from cmd. The returned out2/errOut2 values may differ
 // from the out/errOut args (e.g. decorated to support colorization).
 func newWriters(cmd *cobra.Command, opts options.Options, out, errOut io.Writer,
@@ -9615,7 +9592,7 @@ func newWriters(cmd *cobra.Command, opts options.Options, out, errOut io.Writer,
         // Package tablew has writer impls for each of the writer interfaces,
         // so we use its Writers as the baseline. Later we check the format
         // flags and set the various writer fields depending upon which
-        // Writers the format implements.
+        // writers the format implements.
         w = &amp;output.Writers{
                 Printing: pr,
                 Record:   tablew.NewRecordWriter(out2, pr),
@@ -9686,9 +9663,9 @@ func newWriters(cmd *cobra.Command, opts options.Options, out, errOut io.Writer,
 }
 
 // getPrinting returns a Printing instance and
-// colorable or non-colorable Writers. It is permissible
+// colorable or non-colorable writers. It is permissible
 // for the cmd arg to be nil. The caller should use the returned
-// io.Writer instances instead of the supplied Writers, as they
+// io.Writer instances instead of the supplied writers, as they
 // may be decorated for dealing with color, etc.
 // The supplied opts must already have flags merged into it
 // via getOptionsFromCmd.
