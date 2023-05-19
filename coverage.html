@@ -319,7 +319,7 @@
 				
 				<option value="file131">github.com/neilotoole/sq/drivers/xlsx/import.go (73.9%)</option>
 				
-				<option value="file132">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (62.7%)</option>
+				<option value="file132">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (63.2%)</option>
 				
 				<option value="file133">github.com/neilotoole/sq/libsq/ast/arg.go (0.0%)</option>
 				
@@ -32246,11 +32246,6 @@ func (d *database) SourceMetadata(_ context.Context) (*source.Metadata, error) <
 
         <span class="cov8" title="1">return meta, nil</span>
 }
-
-// DBProperties implements driver.Database. It returns an empty map.
-func (d *database) DBProperties(_ context.Context) (map[string]any, error) <span class="cov0" title="0">{
-        return map[string]any{}, nil
-}</span>
 
 // TableMetadata implements driver.Database.
 func (d *database) TableMetadata(_ context.Context, tblName string) (*source.TableMetadata, error) <span class="cov0" title="0">{
