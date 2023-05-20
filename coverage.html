@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/neilotoole/sq/cli/buildinfo/buildinfo.go (22.7%)</option>
 				
-				<option value="file1">github.com/neilotoole/sq/cli/cli.go (78.2%)</option>
+				<option value="file1">github.com/neilotoole/sq/cli/cli.go (78.6%)</option>
 				
 				<option value="file2">github.com/neilotoole/sq/cli/cmd_add.go (48.0%)</option>
 				
@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/neilotoole/sq/cli/cmd_config_set.go (11.7%)</option>
 				
-				<option value="file9">github.com/neilotoole/sq/cli/cmd_diff.go (13.8%)</option>
+				<option value="file9">github.com/neilotoole/sq/cli/cmd_diff.go (30.0%)</option>
 				
 				<option value="file10">github.com/neilotoole/sq/cli/cmd_driver.go (63.6%)</option>
 				
@@ -153,11 +153,11 @@
 				
 				<option value="file48">github.com/neilotoole/sq/cli/error.go (32.0%)</option>
 				
-				<option value="file49">github.com/neilotoole/sq/cli/flags.go (44.8%)</option>
+				<option value="file49">github.com/neilotoole/sq/cli/flags.go (39.4%)</option>
 				
 				<option value="file50">github.com/neilotoole/sq/cli/logging.go (19.0%)</option>
 				
-				<option value="file51">github.com/neilotoole/sq/cli/options.go (77.6%)</option>
+				<option value="file51">github.com/neilotoole/sq/cli/options.go (80.4%)</option>
 				
 				<option value="file52">github.com/neilotoole/sq/cli/output.go (69.6%)</option>
 				
@@ -407,7 +407,7 @@
 				
 				<option value="file175">github.com/neilotoole/sq/libsq/core/lg/userlogdir/userlogdir.go (40.0%)</option>
 				
-				<option value="file176">github.com/neilotoole/sq/libsq/core/options/opt.go (74.5%)</option>
+				<option value="file176">github.com/neilotoole/sq/libsq/core/options/opt.go (75.2%)</option>
 				
 				<option value="file177">github.com/neilotoole/sq/libsq/core/options/options.go (84.0%)</option>
 				
@@ -779,6 +779,7 @@ func newCommandTree(ru *run.Run) (rootCmd *cobra.Command) <span class="cov8" tit
         rootCmd.SetOut(ru.Out)
         rootCmd.SetErr(ru.ErrOut)
         rootCmd.Flags().SortFlags = false
+        rootCmd.PersistentFlags().SortFlags = false
 
         helpCmd := addCmd(ru, rootCmd, newHelpCmd())
         rootCmd.SetHelpCommand(helpCmd)
@@ -844,6 +845,7 @@ func hasMatchingChildCommand(cmd *cobra.Command, s string) bool <span class="cov
 // addCmd adds the command returned by cmdFn to parentCmd.
 func addCmd(ru *run.Run, parentCmd, cmd *cobra.Command) *cobra.Command <span class="cov8" title="1">{
         cmd.Flags().SortFlags = false
+        cmd.PersistentFlags().SortFlags = false
 
         if cmd.Name() != "help" </span><span class="cov8" title="1">{
                 // Don't add the --help flag to the help command.
@@ -1100,7 +1102,7 @@ func execSrcAdd(cmd *cobra.Command, args []string) error <span class="cov8" titl
 
         // If the -p flag is set, sq looks for password input on stdin,
         // or sq prompts the user.
-        <span class="cov8" title="1">if cmdFlagTrue(cmd, flag.PasswordPrompt) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if cmdFlagIsSetTrue(cmd, flag.PasswordPrompt) </span><span class="cov0" title="0">{
                 var passwd []byte
                 if passwd, err = readPassword(cmd.Context(), ru.Stdin, ru.Out, ru.Writers.Printing); err != nil </span><span class="cov0" title="0">{
                         return err
@@ -1132,7 +1134,7 @@ func execSrcAdd(cmd *cobra.Command, args []string) error <span class="cov8" titl
                 return err
         }</span>
 
-        <span class="cov8" title="1">if cfg.Collection.Active() == nil || cmdFlagTrue(cmd, flag.AddActive) </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if cfg.Collection.Active() == nil || cmdFlagIsSetTrue(cmd, flag.AddActive) </span><span class="cov8" title="1">{
                 // If no current active data source, use this one, OR if
                 // flagAddActive is true.
                 if _, err = cfg.Collection.SetActive(src.Handle, false); err != nil </span><span class="cov0" title="0">{
@@ -1148,7 +1150,7 @@ func execSrcAdd(cmd *cobra.Command, args []string) error <span class="cov8" titl
                 return err
         }</span>
 
-        <span class="cov8" title="1">if !cmdFlagTrue(cmd, flag.SkipVerify) </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if !cmdFlagIsSetTrue(cmd, flag.SkipVerify) </span><span class="cov8" title="1">{
                 // Typically we want to ping the source before adding it.
                 // But, sometimes not, for example if a source is temporarily offline.
                 if err = drvr.Ping(cmd.Context(), src); err != nil </span><span class="cov0" title="0">{
@@ -2037,9 +2039,9 @@ See docs for more: https://sq.io/docs/config
 import (
         "github.com/neilotoole/sq/cli/diff"
         "github.com/neilotoole/sq/cli/flag"
-        "github.com/neilotoole/sq/libsq/core/options"
-
         "github.com/neilotoole/sq/cli/run"
+        "github.com/neilotoole/sq/libsq/core/options"
+        "github.com/samber/lo"
 
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/source"
@@ -2048,11 +2050,21 @@ import (
 
 var OptDiffNumLines = options.NewInt(
         "diff.num-lines",
+        "lines",
         'n',
         3,
         "Number of lines to show surrounding diff",
-        `Number of lines to show surrounding diff.`,
+        `Number of lines &gt;= 0 to show surrounding diff.`,
 )
+
+var allDiffOptionFlags = []string{
+        flag.DiffAll,
+        flag.DiffSummary,
+        flag.DiffTables,
+        flag.DiffDBProps,
+        flag.DiffRowCount,
+        flag.DiffData,
+}
 
 func newDiffCmd() *cobra.Command <span class="cov8" title="1">{
         cmd := &amp;cobra.Command{
@@ -2071,26 +2083,39 @@ default is 3.`,
                         max:            2,
                 }).complete,
                 RunE: execDiff,
+                // FIXME: Rewrite this example text with new usage model.
                 Example: `  # Diff sources
   $ sq diff @prod/sakila @staging/sakila
 
   # As above, but show 7 lines surrounding each diff
-  $ sq @prod/sakila @staging/sakila -n7
+  $ sq diff @prod/sakila @staging/sakila -n7
 
-  # Diff sources, summary only
-  $ sq diff --summary @prod/sakila @staging/sakila
+  # Diff sources, but don't diff individual tables (summary diff only)
+  $ sq diff --tables=false @prod/sakila @staging/sakila
 
   # Compare "actor" table in prod vs staging
   $ sq diff @prod/sakila.actor @staging/sakila.actor`,
         }
 
-        cmd.Flags().Bool(flag.DiffSummary, false, flag.DiffSummaryUsage)
-        cmd.Flags().IntP(flag.DiffNumLines, flag.DiffNumLinesShort, OptDiffNumLines.Default(), flag.DiffNumLinesUsage)
+        addOptionFlag(cmd.Flags(), OptDiffNumLines)
 
-        return cmd
-}</span>
+        cmd.Flags().BoolP(flag.DiffSummary, flag.DiffSummaryShort, false, flag.DiffSummaryUsage)
+        cmd.Flags().BoolP(flag.DiffDBProps, flag.DiffDBPropsShort, false, flag.DiffDBPropsUsage)
+        cmd.Flags().BoolP(flag.DiffTables, flag.DiffTablesShort, false, flag.DiffTablesUsage)
+        cmd.Flags().BoolP(flag.DiffRowCount, flag.DiffRowCountShort, false, flag.DiffRowCountUsage)
+        cmd.Flags().BoolP(flag.DiffData, flag.DiffDataShort, false, flag.DiffDataUsage)
+        cmd.Flags().BoolP(flag.DiffAll, flag.DiffAllShort, false, flag.DiffAllUsage)
 
-// execDiff compares schemas or tables.
+        // If flag.DiffAll is provided, no other flag can be provided.
+        nonAllFlags := lo.Drop(allDiffOptionFlags, 0)
+        for i := range nonAllFlags </span><span class="cov8" title="1">{
+                cmd.MarkFlagsMutuallyExclusive(flag.DiffAll, nonAllFlags[i])
+        }</span>
+
+        <span class="cov8" title="1">return cmd</span>
+}
+
+// execDiff compares sources or tables.
 func execDiff(cmd *cobra.Command, args []string) error <span class="cov0" title="0">{
         ctx := cmd.Context()
         ru := run.FromContext(ctx)
@@ -2105,40 +2130,66 @@ func execDiff(cmd *cobra.Command, args []string) error <span class="cov0" title=
                 return errz.Wrapf(err, "invalid input (2nd arg): %s", args[1])
         }</span>
 
-        <span class="cov0" title="0">showSummary := cmdFlagTrue(cmd, flag.DiffSummary)
-
-        o, err := getOptionsFromCmd(cmd)
+        <span class="cov0" title="0">o, err := getOptionsFromCmd(cmd)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        // TODO: Unify num lines flag with option
         <span class="cov0" title="0">numLines := OptDiffNumLines.Get(o)
         if numLines &lt; 0 </span><span class="cov0" title="0">{
                 return errz.Errorf("config: {%s} must be a non-negative integer, but got %d",
                         flag.DiffNumLines, numLines)
         }</span>
 
-        <span class="cov0" title="0">if cmdFlagChanged(cmd, flag.DiffNumLines) </span><span class="cov0" title="0">{
-                numLines, err = cmd.Flags().GetInt(flag.DiffNumLines)
-                if err != nil </span><span class="cov0" title="0">{
-                        return errz.Err(err)
-                }</span>
-
-                <span class="cov0" title="0">if numLines &lt; 0 </span><span class="cov0" title="0">{
-                        return errz.Errorf("flag --%s must be a non-negative integer, but got %d",
-                                flag.DiffNumLines, numLines)
-                }</span>
-        }
-
         <span class="cov0" title="0">switch </span>{
         case table1 == "" &amp;&amp; table2 == "":<span class="cov0" title="0">
-                return diff.ExecSourceDiff(ctx, ru, numLines, showSummary, handle1, handle2)</span>
+                diffOpts := getDiffSourceOptions(cmd)
+                return diff.ExecSourceDiff(ctx, ru, numLines, diffOpts, handle1, handle2)</span>
         case table1 == "" || table2 == "":<span class="cov0" title="0">
                 return errz.Errorf("invalid args: both must be @HANDLE or @HANDLE.TABLE")</span>
         default:<span class="cov0" title="0">
                 return diff.ExecTableDiff(ctx, ru, numLines, handle1, table1, handle2, table2)</span>
         }
+}
+
+func getDiffSourceOptions(cmd *cobra.Command) *diff.Options <span class="cov0" title="0">{
+        if !isAnyDiffSourceOptionFlagChanged(cmd) </span><span class="cov0" title="0">{
+                // Default
+                return &amp;diff.Options{
+                        Summary:      true,
+                        DBProperties: false,
+                        Tables:       true,
+                        RowCount:     true,
+                        Data:         false,
+                }
+        }</span>
+
+        <span class="cov0" title="0">if cmdFlagChanged(cmd, flag.DiffAll) </span><span class="cov0" title="0">{
+                return &amp;diff.Options{
+                        Summary:      true,
+                        DBProperties: true,
+                        Tables:       true,
+                        RowCount:     true,
+                        Data:         true,
+                }
+        }</span>
+
+        <span class="cov0" title="0">return &amp;diff.Options{
+                Summary:      cmdFlagIsSetTrue(cmd, flag.DiffSummary),
+                DBProperties: cmdFlagIsSetTrue(cmd, flag.DiffDBProps),
+                Tables:       cmdFlagIsSetTrue(cmd, flag.DiffTables),
+                RowCount:     cmdFlagIsSetTrue(cmd, flag.DiffRowCount),
+                Data:         cmdFlagIsSetTrue(cmd, flag.DiffData),
+        }</span>
+}
+
+func isAnyDiffSourceOptionFlagChanged(cmd *cobra.Command) bool <span class="cov0" title="0">{
+        for _, name := range allDiffOptionFlags </span><span class="cov0" title="0">{
+                if cmdFlagChanged(cmd, name) </span><span class="cov0" title="0">{
+                        return true
+                }</span>
+        }
+        <span class="cov0" title="0">return false</span>
 }
 </pre>
 		
@@ -2443,7 +2494,7 @@ func execInspect(cmd *cobra.Command, args []string) error <span class="cov8" tit
                 <span class="cov0" title="0">return ru.Writers.Metadata.TableMetadata(tblMeta)</span>
         }
 
-        <span class="cov8" title="1">if cmdFlagTrue(cmd, flag.InspectDBProps) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if cmdFlagIsSetTrue(cmd, flag.InspectDBProps) </span><span class="cov0" title="0">{
                 sqlDrvr := dbase.SQLDriver()
                 var props map[string]any
                 if props, err = sqlDrvr.DBProperties(ctx, dbase.DB()); err != nil </span><span class="cov0" title="0">{
@@ -2460,7 +2511,7 @@ func execInspect(cmd *cobra.Command, args []string) error <span class="cov8" tit
 
         // This is a bit hacky, but it works... if not "--verbose", then just zap
         // the DBVars, as we usually don't want to see those
-        <span class="cov8" title="1">if !cmdFlagTrue(cmd, flag.Verbose) </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if !cmdFlagIsSetTrue(cmd, flag.Verbose) </span><span class="cov8" title="1">{
                 srcMeta.DBProperties = nil
         }</span>
 
@@ -2522,7 +2573,7 @@ func execList(cmd *cobra.Command, args []string) error <span class="cov8" title=
         ru := run.FromContext(cmd.Context())
         coll := ru.Config.Collection
 
-        if cmdFlagTrue(cmd, flag.ListGroup) </span><span class="cov0" title="0">{
+        if cmdFlagIsSetTrue(cmd, flag.ListGroup) </span><span class="cov0" title="0">{
                 // We're listing groups, not sources.
 
                 var fromGroup string
@@ -2890,13 +2941,7 @@ import (
 )
 
 // OptPingTimeout controls ping timeout.
-var OptPingTimeout = options.NewDuration(
-        "ping.timeout",
-        0,
-        time.Second*10,
-        "ping timeout duration",
-        "How long to wait before ping timeout occurs. For example: 500ms or 2m10s.",
-)
+var OptPingTimeout = options.NewDuration("ping.timeout", "", 0, time.Second*10, "ping timeout duration", "How long to wait before ping timeout occurs. For example: 500ms or 2m10s.")
 
 func newPingCmd() *cobra.Command <span class="cov8" title="1">{
         cmd := &amp;cobra.Command{
@@ -3272,6 +3317,9 @@ See docs and more: https://sq.io`,
   # drop table
   $ sq tbl drop @sakila_sl3.actor2`,
         }
+
+        cmd.Flags().SortFlags = false
+        cmd.PersistentFlags().SortFlags = false
 
         // The --help flag must be explicitly added to rootCmd,
         // or else cobra tries to do its own (unwanted) thing.
@@ -4648,15 +4696,9 @@ import (
 // OptShellCompletionTimeout determines how long to wait until for long-running
 // shell completion operations (such as fetching table names from a DB) before
 // giving up.
-var OptShellCompletionTimeout = options.NewDuration(
-        "shell-completion.timeout",
-        0,
-        time.Millisecond*500,
-        "shell completion timeout",
-        `How long shell completion should wait before giving up. This can
+var OptShellCompletionTimeout = options.NewDuration("shell-completion.timeout", "", 0, time.Millisecond*500, "shell completion timeout", `How long shell completion should wait before giving up. This can
 become relevant when shell completion inspects a source's metadata, e.g. to
-offer a list of tables in a source.`,
-)
+offer a list of tables in a source.`)
 
 // completionFunc is a shell completion function.
 type completionFunc func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective)
@@ -6138,6 +6180,13 @@ type sourceDiff struct {
 // tableDiff is a container for a table diff.
 type tableDiff struct {
         td1, td2 *tableData
+        header   string
+        diff     string
+}
+
+// dbPropsDiff is a container for a DB properties diff.
+type dbPropsDiff struct {
+        sd1, sd2 *sourceData
         header   string
         diff     string
 }
@@ -8160,7 +8209,7 @@ func renderSourceMeta2YAML(sm *source.Metadata) (string, error) <span class="cov
 // The returned YAML is subtly different from that
 // returned by yamlw.NewSourceWriter. For example, it
 // adds a "column_count" field.
-func renderTableMeta2YAML(tm *source.TableMetadata) (string, error) <span class="cov0" title="0">{
+func renderTableMeta2YAML(showRowCounts bool, tm *source.TableMetadata) (string, error) <span class="cov0" title="0">{
         if tm == nil </span><span class="cov0" title="0">{
                 return "", nil
         }</span>
@@ -8168,11 +8217,13 @@ func renderTableMeta2YAML(tm *source.TableMetadata) (string, error) <span class=
         // tableMeta hosts values of source.TableMetadata in the
         // structure that diff wants.
         <span class="cov0" title="0">type tableMeta struct {
-                Name        string                `json:"name" yaml:"name"`
-                FQName      string                `json:"name_fq,omitempty" yaml:"name_fq,omitempty"`
-                TableType   string                `json:"table_type,omitempty" yaml:"table_type,omitempty"`
-                DBTableType string                `json:"table_type_db,omitempty" yaml:"table_type_db,omitempty"`
-                RowCount    int64                 `json:"row_count" yaml:"row_count"`
+                Name        string `json:"name" yaml:"name"`
+                FQName      string `json:"name_fq,omitempty" yaml:"name_fq,omitempty"`
+                TableType   string `json:"table_type,omitempty" yaml:"table_type,omitempty"`
+                DBTableType string `json:"table_type_db,omitempty" yaml:"table_type_db,omitempty"`
+                // RowCount is a pointer, because its display is controlled
+                // by a variable.
+                RowCount    *int64                `json:"row_count,omitempty" yaml:"row_count,omitempty"`
                 Size        *int64                `json:"size,omitempty" yaml:"size,omitempty"`
                 Comment     string                `json:"comment,omitempty" yaml:"comment,omitempty"`
                 ColumnCount int64                 `json:"column_count" yaml:"column_count"`
@@ -8184,7 +8235,6 @@ func renderTableMeta2YAML(tm *source.TableMetadata) (string, error) <span class=
                 FQName:      tm.FQName,
                 TableType:   tm.TableType,
                 DBTableType: tm.DBTableType,
-                RowCount:    tm.RowCount,
                 // TODO: Printing of Size should be controlled by a param,
                 // e.g. "show-volatile-fields". Until then, we omit it.
                 Size:        nil,
@@ -8193,7 +8243,25 @@ func renderTableMeta2YAML(tm *source.TableMetadata) (string, error) <span class=
                 Columns:     tm.Columns,
         }
 
-        b, err := ioz.MarshalYAML(tmr)
+        if showRowCounts </span><span class="cov0" title="0">{
+                tmr.RowCount = &amp;tm.RowCount
+        }</span>
+
+        <span class="cov0" title="0">b, err := ioz.MarshalYAML(tmr)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov0" title="0">return string(b), nil</span>
+}
+
+// renderDBProperties2YAML returns a YAML rendering of db properties.
+func renderDBProperties2YAML(props map[string]any) (string, error) <span class="cov0" title="0">{
+        if len(props) == 0 </span><span class="cov0" title="0">{
+                return "", nil
+        }</span>
+
+        <span class="cov0" title="0">b, err := ioz.MarshalYAML(props)
         if err != nil </span><span class="cov0" title="0">{
                 return "", err
         }</span>
@@ -8220,8 +8288,20 @@ import (
         "golang.org/x/sync/errgroup"
 )
 
-// ExecSourceDiff diffs handle1 and handle2.
-func ExecSourceDiff(ctx context.Context, ru *run.Run, numLines int, summary bool, handle1, handle2 string) error <span class="cov0" title="0">{
+type Options struct {
+        Summary      bool
+        DBProperties bool
+        Tables       bool
+        RowCount     bool
+        Data         bool
+}
+
+// ExecSourceDiff diffs handle1 and handle2. If diffProps is true, the
+// source database properties are diffed. If diffTables is true, the
+// individual tables are also diffed.
+func ExecSourceDiff(ctx context.Context, ru *run.Run, numLines int,
+        opts *Options, handle1, handle2 string,
+) error <span class="cov0" title="0">{
         var (
                 sd1 = &amp;sourceData{handle: handle1}
                 sd2 = &amp;sourceData{handle: handle2}
@@ -8230,6 +8310,9 @@ func ExecSourceDiff(ctx context.Context, ru *run.Run, numLines int, summary bool
         g, gCtx := errgroup.WithContext(ctx)
         g.Go(func() error </span><span class="cov0" title="0">{
                 var err error
+                // TODO: This mechanism fetches the entire source metadata. That's
+                // only necessary if both opts.DBProperties and opts.Tables are true.
+                // This mechanism can be improved to only fetch the relevant data.
                 sd1.src, sd1.srcMeta, err = fetchSourceMeta(gCtx, ru, handle1)
                 return err
         }</span>)
@@ -8242,43 +8325,43 @@ func ExecSourceDiff(ctx context.Context, ru *run.Run, numLines int, summary bool
                 return err
         }</span>
 
-        <span class="cov0" title="0">srcDiff, tblDiffs, err := buildSourceDiff(numLines, sd1, sd2)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        <span class="cov0" title="0">if err := Print(ru.Out, ru.Writers.Printing, srcDiff.header, srcDiff.diff); err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        <span class="cov0" title="0">if summary </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-
-        <span class="cov0" title="0">for _, tblDiff := range tblDiffs </span><span class="cov0" title="0">{
-                if err := Print(ru.Out, ru.Writers.Printing, tblDiff.header, tblDiff.diff); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if opts.Summary </span><span class="cov0" title="0">{
+                srcDiff, err := buildSourceSummaryDiff(numLines, sd1, sd2)
+                if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
+
+                <span class="cov0" title="0">if err = Print(ru.Out, ru.Writers.Printing, srcDiff.header, srcDiff.diff); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+
+        <span class="cov0" title="0">if opts.DBProperties </span><span class="cov0" title="0">{
+                propsDiff, err := buildDBPropsDiff(numLines, sd1, sd2)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">if err = Print(ru.Out, ru.Writers.Printing, propsDiff.header, propsDiff.diff); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+
+        <span class="cov0" title="0">if opts.Tables </span><span class="cov0" title="0">{
+                tblDiffs, err := buildSourceTableDiffs(numLines, opts.RowCount, sd1, sd2)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">for _, tblDiff := range tblDiffs </span><span class="cov0" title="0">{
+                        if err := Print(ru.Out, ru.Writers.Printing, tblDiff.header, tblDiff.diff); err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                }
         }
 
         <span class="cov0" title="0">return nil</span>
 }
 
-func buildSourceDiff(numLines int, sd1, sd2 *sourceData) (srcDiff *sourceDiff, tblDiffs []*tableDiff, err error) <span class="cov0" title="0">{
-        srcDiff, err = buildSourceSummaryDiff(numLines, sd1, sd2)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, nil, err
-        }</span>
-
-        <span class="cov0" title="0">tblDiffs, err = buildSourceTableDiffs(numLines, sd1, sd2)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, nil, err
-        }</span>
-
-        <span class="cov0" title="0">return srcDiff, tblDiffs, nil</span>
-}
-
-func buildSourceTableDiffs(numLines int, sd1, sd2 *sourceData) ([]*tableDiff, error) <span class="cov0" title="0">{
+func buildSourceTableDiffs(numLines int, showRowCounts bool, sd1, sd2 *sourceData) ([]*tableDiff, error) <span class="cov0" title="0">{
         var allTblNames []string
 
         for _, tbl := range sd1.srcMeta.Tables </span><span class="cov0" title="0">{
@@ -8305,7 +8388,7 @@ func buildSourceTableDiffs(numLines int, sd1, sd2 *sourceData) ([]*tableDiff, er
                         srcMeta: sd2.srcMeta,
                 }
 
-                dff, err := buildTableDiff(numLines, td1, td2)
+                dff, err := buildTableDiff(numLines, showRowCounts, td1, td2)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, err
                 }</span>
@@ -8345,6 +8428,41 @@ func buildSourceSummaryDiff(numLines int, sd1, sd2 *sourceData) (*sourceDiff, er
                 sd1:    sd1,
                 sd2:    sd2,
                 header: fmt.Sprintf("sq diff --summary %s %s", sd1.handle, sd2.handle),
+                diff:   unified,
+        }
+
+        return diff, nil</span>
+}
+
+func buildDBPropsDiff(numLines int, sd1, sd2 *sourceData) (*dbPropsDiff, error) <span class="cov0" title="0">{
+        var (
+                body1, body2 string
+                err          error
+        )
+
+        if body1, err = renderDBProperties2YAML(sd1.srcMeta.DBProperties); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">if body2, err = renderDBProperties2YAML(sd2.srcMeta.DBProperties); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">edits := myers.ComputeEdits(body1, body2)
+        unified, err := udiff.ToUnified(
+                sd1.handle,
+                sd2.handle,
+                body1,
+                edits,
+                numLines,
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, errz.Err(err)
+        }</span>
+
+        <span class="cov0" title="0">diff := &amp;dbPropsDiff{
+                sd1:    sd1,
+                sd2:    sd2,
+                header: fmt.Sprintf("sq diff --dbprops %s %s", sd1.handle, sd2.handle),
                 diff:   unified,
         }
 
@@ -8409,7 +8527,8 @@ func ExecTableDiff(ctx context.Context, ru *run.Run, numLines int, handle1, tabl
                 return err
         }</span>
 
-        <span class="cov0" title="0">tblDiff, err := buildTableDiff(numLines, td1, td2)
+        // TODO: showRowCounts should come from config
+        <span class="cov0" title="0">tblDiff, err := buildTableDiff(numLines, true, td1, td2)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -8422,16 +8541,16 @@ func ExecTableDiff(ctx context.Context, ru *run.Run, numLines int, handle1, tabl
         <span class="cov0" title="0">return Print(ru.Out, ru.Writers.Printing, tblDiff.header, tblDiff.diff)</span>
 }
 
-func buildTableDiff(lines int, td1, td2 *tableData) (*tableDiff, error) <span class="cov0" title="0">{
+func buildTableDiff(lines int, showRowCounts bool, td1, td2 *tableData) (*tableDiff, error) <span class="cov0" title="0">{
         var (
                 body1, body2 string
                 err          error
         )
 
-        if body1, err = renderTableMeta2YAML(td1.tblMeta); err != nil </span><span class="cov0" title="0">{
+        if body1, err = renderTableMeta2YAML(showRowCounts, td1.tblMeta); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov0" title="0">if body2, err = renderTableMeta2YAML(td2.tblMeta); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if body2, err = renderTableMeta2YAML(showRowCounts, td2.tblMeta); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
@@ -8652,9 +8771,10 @@ func cmdFlagChanged(cmd *cobra.Command, name string) bool <span class="cov8" tit
         <span class="cov8" title="1">return f.Changed</span>
 }
 
-// cmdFlagTrue returns true if flag name has been changed
+// cmdFlagIsSetTrue returns true if flag name has been changed
 // and the flag value is true.
-func cmdFlagTrue(cmd *cobra.Command, name string) bool <span class="cov8" title="1">{
+// Contrast with cmdFlagIsSetTrue.
+func cmdFlagIsSetTrue(cmd *cobra.Command, name string) bool <span class="cov8" title="1">{
         if !cmdFlagChanged(cmd, name) </span><span class="cov8" title="1">{
                 return false
         }</span>
@@ -8665,6 +8785,18 @@ func cmdFlagTrue(cmd *cobra.Command, name string) bool <span class="cov8" title=
         }
 
         <span class="cov8" title="1">return b</span>
+}
+
+// cmdFlagIsSetTrue returns the bool value of flag name. If the flag
+// has not been set, its default value is returned.
+// Contrast with cmdFlagIsSetTrue.
+func cmdFlagBool(cmd *cobra.Command, name string) bool <span class="cov0" title="0">{
+        b, err := cmd.Flags().GetBool(name)
+        if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span> // Should never happen
+        }
+
+        <span class="cov0" title="0">return b</span>
 }
 
 // getBootstrapFlagValue parses osArgs looking for flg. The flag is always
@@ -8732,21 +8864,9 @@ import (
 )
 
 var (
-        OptLogEnabled = options.NewBool(
-                "log",
-                0,
-                false,
-                "Enable logging",
-                "Enable logging.",
-        )
+        OptLogEnabled = options.NewBool("log", "", 0, false, "Enable logging", "Enable logging.")
 
-        OptLogFile = options.NewString(
-                "log.file",
-                0,
-                getDefaultLogFilePath(),
-                "Log file path",
-                `Path to log file. Empty value disables logging.`,
-        )
+        OptLogFile = options.NewString("log.file", "", 0, getDefaultLogFilePath(), "Log file path", `Path to log file. Empty value disables logging.`)
 
         OptLogLevel = NewLogLevelOpt(
                 "log.level",
@@ -9027,7 +9147,7 @@ var _ options.Opt = LogLevelOpt{}
 
 // NewLogLevelOpt returns a new LogLevelOpt instance.
 func NewLogLevelOpt(key string, defaultVal slog.Level, usage, help string) LogLevelOpt <span class="cov8" title="1">{
-        opt := options.NewBaseOpt(key, 0, usage, help)
+        opt := options.NewBaseOpt(key, "", 0, usage, help)
         return LogLevelOpt{BaseOpt: opt, defaultVal: defaultVal}
 }</span>
 
@@ -9138,14 +9258,14 @@ import (
 )
 
 // getOptionsFromFlags builds options.Options from flags. In effect, a flag
-// such as --ingest.header is mapped to an option.Opt of the same name.
+// such as --ingest.header is mapped to an option.Opt of the same name. Note
+// however that Opt.Flag and Opt.Key can differ.
 //
 // See also: getOptionsFromCmd, applySourceOptions, applyCollectionOptions.
 func getOptionsFromFlags(flags *pflag.FlagSet, reg *options.Registry) (options.Options, error) <span class="cov8" title="1">{
         o := options.Options{}
         err := reg.Visit(func(opt options.Opt) error </span><span class="cov8" title="1">{
-                key := opt.Key()
-                f := flags.Lookup(key)
+                f := flags.Lookup(opt.Flag())
                 if f == nil </span><span class="cov8" title="1">{
                         return nil
                 }</span>
@@ -9159,7 +9279,7 @@ func getOptionsFromFlags(flags *pflag.FlagSet, reg *options.Registry) (options.O
                         return nil
                 }</span>
 
-                <span class="cov8" title="1">o[key] = f.Value.String()
+                <span class="cov8" title="1">o[opt.Key()] = f.Value.String()
                 return nil</span>
         })
         <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
@@ -9320,29 +9440,31 @@ func filterOptionsForSrc(typ source.DriverType, opts ...options.Opt) []options.O
         <span class="cov8" title="1">return opts</span>
 }
 
-// addOptionFlag adds a flag derived from opt to flags, returning the key.
+// addOptionFlag adds a flag derived from opt to flags, returning the
+// flag name used.
 func addOptionFlag(flags *pflag.FlagSet, opt options.Opt) (key string) <span class="cov8" title="1">{
-        key = opt.Key()
+        key = opt.Flag()
+
         switch opt := opt.(type) </span>{
-        case options.Int:<span class="cov0" title="0">
+        case options.Int:<span class="cov8" title="1">
                 if opt.Short() == 0 </span><span class="cov0" title="0">{
-                        flags.Int(key, opt.Get(nil), opt.Usage())
+                        flags.Int(key, opt.Default(), opt.Usage())
                         return key
                 }</span>
 
-                <span class="cov0" title="0">flags.IntP(key, string(opt.Short()), opt.Get(nil), opt.Usage())
+                <span class="cov8" title="1">flags.IntP(key, string(opt.Short()), opt.Default(), opt.Usage())
                 return key</span>
         case options.Bool:<span class="cov8" title="1">
                 if opt.Short() == 0 </span><span class="cov8" title="1">{
-                        flags.Bool(key, opt.Get(nil), opt.Usage())
+                        flags.Bool(key, opt.Default(), opt.Usage())
                         return key
                 }</span>
 
-                <span class="cov0" title="0">flags.BoolP(key, string(opt.Short()), opt.Get(nil), opt.Usage())
+                <span class="cov0" title="0">flags.BoolP(key, string(opt.Short()), opt.Default(), opt.Usage())
                 return</span>
         case options.Duration:<span class="cov0" title="0">
                 if opt.Short() == 0 </span><span class="cov0" title="0">{
-                        flags.Duration(key, opt.Get(nil), opt.Usage())
+                        flags.Duration(key, opt.Default(), opt.Usage())
                         return key
                 }</span>
 
@@ -9352,7 +9474,7 @@ func addOptionFlag(flags *pflag.FlagSet, opt options.Opt) (key string) <span cla
         }
 
         <span class="cov8" title="1">defVal := ""
-        if v := opt.GetAny(nil); v != nil </span><span class="cov8" title="1">{
+        if v := opt.DefaultAny(); v != nil </span><span class="cov8" title="1">{
                 defVal = fmt.Sprintf("%v", v)
         }</span>
 
@@ -9423,15 +9545,8 @@ import (
 )
 
 var (
-        OptPrintHeader = options.NewBool(
-                "header",
-                0,
-                true,
-                "Print header row",
-                `Controls whether a header row is printed. This applies only
-to certain formats, such as "text" or "csv".`,
-                "format",
-        )
+        OptPrintHeader = options.NewBool("header", "", 0, true, "Print header row", `Controls whether a header row is printed. This applies only
+to certain formats, such as "text" or "csv".`, "format")
 
         OptFormat = NewFormatOpt(
                 "format",
@@ -9447,63 +9562,25 @@ command, sq falls back to "text". Available formats:
   markdown, html, xlsx, xml, yaml, raw`,
         )
 
-        OptVerbose = options.NewBool(
-                "verbose",
-                'v',
-                false,
-                "Print verbose output",
-                `Print verbose output.`,
-                "format",
-        )
+        OptVerbose = options.NewBool("verbose", "", 'v', false, "Print verbose output", `Print verbose output.`, "format")
 
-        OptMonochrome = options.NewBool(
-                "monochrome",
-                'M',
-                false,
-                "Don't print color output",
-                `Don't print color output.`,
-                "format",
-        )
+        OptMonochrome = options.NewBool("monochrome", "", 'M', false, "Don't print color output", `Don't print color output.`, "format")
 
-        OptCompact = options.NewBool(
-                "compact",
-                'c',
-                false,
-                "Compact instead of pretty-printed output",
-                `Compact instead of pretty-printed output.`,
-                "format",
-        )
+        OptCompact = options.NewBool("compact", "", 'c', false, "Compact instead of pretty-printed output", `Compact instead of pretty-printed output.`, "format")
 
-        OptTuningFlushThreshold = options.NewInt(
-                "tuning.flush-threshold",
-                0,
-                1000,
-                "Output writer buffer flush threshold in bytes",
-                `Size in bytes after which output writers should flush any internal buffer.
-Generally, it is not necessary to fiddle this knob.`,
-        )
+        OptTuningFlushThreshold = options.NewInt("tuning.flush-threshold", "", 0, 1000, "Output writer buffer flush threshold in bytes", `Size in bytes after which output writers should flush any internal buffer.
+Generally, it is not necessary to fiddle this knob.`)
 
         timeLayoutsList = "Predefined values:\n" + stringz.IndentLines(
                 wordwrap.WrapString(strings.Join(timez.NamedLayouts(), ", "), 64),
                 "  ")
 
-        OptDatetimeFormat = options.NewString(
-                "format.datetime",
-                0,
-                "RFC3339",
-                "Timestamp format: constant such as RFC3339 or a strftime format",
-                `Timestamp format. This can be one of several predefined constants such
+        OptDatetimeFormat = options.NewString("format.datetime", "", 0, "RFC3339", "Timestamp format: constant such as RFC3339 or a strftime format", `Timestamp format. This can be one of several predefined constants such
 as "RFC3339" or "Unix", or a strftime format such as "%Y-%m-%d %H:%M:%S".
 
-`+timeLayoutsList,
-        )
+`+timeLayoutsList)
 
-        OptDatetimeFormatAsNumber = options.NewBool(
-                "format.datetime.number",
-                0,
-                true,
-                "Render numeric datetime value as number instead of string",
-                `Render numeric datetime value as number instead of string, if possible.
+        OptDatetimeFormatAsNumber = options.NewBool("format.datetime.number", "", 0, true, "Render numeric datetime value as number instead of string", `Render numeric datetime value as number instead of string, if possible.
 If format.datetime renders a numeric value (e.g. a Unix timestamp such
 as "1591843854"), that value is typically rendered as a string. For some output
 formats, such as JSON, it can be useful to instead render the value as a naked
@@ -9514,32 +9591,20 @@ is not an integer.
   [{"first_name":"PENELOPE","last_update":"1591843854"}]
   format.datetime.number=true
   [{"first_name":"PENELOPE","last_update":1591843854}]
-`,
-        )
+`)
 
         // FIXME: add opts OptDateFormatNumber and OptTimeFormatNumber.
         // The doc should note that OptDatetimeFormatNumber has primacy, and
         // to setting that flag instead.
 
-        OptDateFormat = options.NewString(
-                "format.date",
-                0,
-                "DateOnly",
-                "Date format: constant such as DateOnly or a strftime format",
-                `Date format. This can be one of several predefined constants such
+        OptDateFormat = options.NewString("format.date", "", 0, "DateOnly", "Date format: constant such as DateOnly or a strftime format", `Date format. This can be one of several predefined constants such
 as "DateOnly" or "Unix", or a strftime format such as "%Y-%m-%d".
 Note that date values are sometimes programmatically indistinguishable
 from datetime values. In that situation, use format.datetime instead.
 
-`+timeLayoutsList,
-        )
+`+timeLayoutsList)
 
-        OptDateFormatAsNumber = options.NewBool(
-                "format.date.number",
-                0,
-                true,
-                "Render numeric date value as number instead of string",
-                `Render numeric date value as number instead of string, if possible.
+        OptDateFormatAsNumber = options.NewBool("format.date.number", "", 0, true, "Render numeric date value as number instead of string", `Render numeric date value as number instead of string, if possible.
 If format.date renders a numeric value (e.g. a year such as "1979"), that value
 is typically rendered as a string. For some output formats, such as JSON, it can
 be useful to instead render the value as a naked number instead of a string.
@@ -9549,28 +9614,16 @@ Note that this option is no-op if the rendered value is not an integer.
   [{"first_name":"PENELOPE","birth_year":"1979"}]
   format.date.number=true
   [{"first_name":"PENELOPE","birth_year":1979}]
-`,
-        )
+`)
 
-        OptTimeFormat = options.NewString(
-                "format.time",
-                0,
-                "TimeOnly",
-                "Time format: constant such as TimeOnly or a strftime format",
-                `Time format. This can be one of several predefined constants such
+        OptTimeFormat = options.NewString("format.time", "", 0, "TimeOnly", "Time format: constant such as TimeOnly or a strftime format", `Time format. This can be one of several predefined constants such
 as "TimeOnly" or "Unix", or a strftime format such as "%Y-%m-%d".
 Note that time values are sometimes programmatically indistinguishable
 from datetime values. In that situation, use format.datetime instead.
 
-`+timeLayoutsList,
-        )
+`+timeLayoutsList)
 
-        OptTimeFormatAsNumber = options.NewBool(
-                "format.time.number",
-                0,
-                true,
-                "Render numeric time value as number instead of string",
-                `Render numeric time value as number instead of string, if possible.
+        OptTimeFormatAsNumber = options.NewBool("format.time.number", "", 0, true, "Render numeric time value as number instead of string", `Render numeric time value as number instead of string, if possible.
 If format.time renders a numeric value (e.g. "59"), that value
 is typically rendered as a string. For some output formats, such as JSON, it can
 be useful to instead render the value as a naked number instead of a string.
@@ -9580,8 +9633,7 @@ Note that this option is no-op if the rendered value is not an integer.
   [{"first_name":"PENELOPE","favorite_minute":"59"}]
   format.time.number=true
   [{"first_name":"PENELOPE","favorite_minute":59}]
-`,
-        )
+`)
 )
 
 // newWriters returns an output.Writers instance configured per defaults and/or
@@ -9780,7 +9832,7 @@ var _ options.Opt = FormatOpt{}
 
 // NewFormatOpt returns a new FormatOpt instance.
 func NewFormatOpt(key string, defaultVal format.Format, usage, help string) FormatOpt <span class="cov8" title="1">{
-        opt := options.NewBaseOpt(key, 0, usage, help)
+        opt := options.NewBaseOpt(key, "", 0, usage, help)
         return FormatOpt{BaseOpt: opt, defaultVal: defaultVal}
 }</span>
 
@@ -21687,6 +21739,7 @@ import (
 // or as the zero value for the kind of that field.
 var OptEmptyAsNull = options.NewBool(
         "driver.csv.empty-as-null",
+        "",
         0,
         true,
         "Treat ingest empty CSV fields as NULL",
@@ -21699,6 +21752,7 @@ the zero value for that type is used, e.g. empty string or 0.`,
 // OptDelim specifies the CSV delimiter to use.
 var OptDelim = options.NewString(
         "driver.csv.delim",
+        "",
         0,
         delimCommaKey,
         "Delimiter for ingest CSV data",
@@ -43297,6 +43351,12 @@ type Opt interface {
         // Key returns the Opt key, such as "ping.timeout".
         Key() string
 
+        // Flag is the long flag name to use, which is typically the same value
+        // as returned by Opt.Key. However, a distinct value can be supplied, such
+        // that flag usage and config usage have different keys. For example,
+        // an Opt might have a key "diff.num-lines", but a flag "lines".
+        Flag() string
+
         // Short is the short key. The zero value indicates no short key.
         // For example, if the key is "json", the short key could be 'j'.
         Short() rune
@@ -43339,26 +43399,38 @@ type Opt interface {
 // types can build on.
 type BaseOpt struct {
         key   string
+        flag  string
         short rune
         usage string
         help  string
         tags  []string
 }
 
-// NewBaseOpt returns a new BaseOpt.
-func NewBaseOpt(key string, short rune, usage, help string, tags ...string) BaseOpt <span class="cov8" title="1">{
-        return BaseOpt{
+// NewBaseOpt returns a new BaseOpt. If flag is empty string, key is
+// used as the flag value.
+func NewBaseOpt(key, flag string, short rune, usage, help string, tags ...string) BaseOpt <span class="cov8" title="1">{
+        if flag == "" </span><span class="cov8" title="1">{
+                flag = key
+        }</span>
+
+        <span class="cov8" title="1">return BaseOpt{
                 key:   key,
+                flag:  flag,
                 short: short,
                 usage: usage,
                 help:  help,
                 tags:  tags,
-        }
-}</span>
+        }</span>
+}
 
 // Key implements options.Opt.
 func (op BaseOpt) Key() string <span class="cov8" title="1">{
         return op.key
+}</span>
+
+// Flag implements options.Opt.
+func (op BaseOpt) Flag() string <span class="cov8" title="1">{
+        return op.flag
 }</span>
 
 // Short implements options.Opt.
@@ -43413,10 +43485,11 @@ func (op BaseOpt) Process(o Options) (Options, error) <span class="cov8" title="
 
 var _ Opt = String{}
 
-// NewString returns an options.String instance.
-func NewString(key string, short rune, defaultVal, usage, help string, tags ...string) String <span class="cov8" title="1">{
+// NewString returns an options.String instance. If flag is empty, the
+// value of key is used.
+func NewString(key, flag string, short rune, defaultVal, usage, help string, tags ...string) String <span class="cov8" title="1">{
         return String{
-                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, help: help, tags: tags},
+                BaseOpt:    NewBaseOpt(key, flag, short, usage, help, tags...),
                 defaultVal: defaultVal,
         }
 }</span>
@@ -43465,10 +43538,11 @@ func (op String) Get(o Options) string <span class="cov8" title="1">{
 
 var _ Opt = Int{}
 
-// NewInt returns an options.Int instance.
-func NewInt(key string, short rune, defaultVal int, usage, help string, tags ...string) Int <span class="cov8" title="1">{
+// NewInt returns an options.Int instance. If flag is empty, the
+// value of key is used.
+func NewInt(key, flag string, short rune, defaultVal int, usage, help string, tags ...string) Int <span class="cov8" title="1">{
         return Int{
-                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, help: help, tags: tags},
+                BaseOpt:    NewBaseOpt(key, flag, short, usage, help, tags...),
                 defaultVal: defaultVal,
         }
 }</span>
@@ -43592,10 +43666,11 @@ func (op Int) Process(o Options) (Options, error) <span class="cov8" title="1">{
 
 var _ Opt = Bool{}
 
-// NewBool returns an options.Bool instance.
-func NewBool(key string, short rune, defaultVal bool, usage, help string, tags ...string) Bool <span class="cov8" title="1">{
+// NewBool returns an options.Bool instance. If flag is empty, the value
+// of key is used.
+func NewBool(key, flag string, short rune, defaultVal bool, usage, help string, tags ...string) Bool <span class="cov8" title="1">{
         return Bool{
-                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, help: help, tags: tags},
+                BaseOpt:    NewBaseOpt(key, flag, short, usage, help, tags...),
                 defaultVal: defaultVal,
         }
 }</span>
@@ -43638,7 +43713,7 @@ func (op Bool) Get(o Options) bool <span class="cov8" title="1">{
 }
 
 // Default returns the default value of op.
-func (op Bool) Default() bool <span class="cov0" title="0">{
+func (op Bool) Default() bool <span class="cov8" title="1">{
         return op.defaultVal
 }</span>
 
@@ -43694,10 +43769,11 @@ func (op Bool) Process(o Options) (Options, error) <span class="cov8" title="1">
 
 var _ Opt = Duration{}
 
-// NewDuration returns an options.Duration instance.
-func NewDuration(key string, short rune, defaultVal time.Duration, usage, help string, tags ...string) Duration <span class="cov8" title="1">{
+// NewDuration returns an options.Duration instance. If flag is empty, the
+// value of key is used.
+func NewDuration(key, flag string, short rune, defaultVal time.Duration, usage, help string, tags ...string) Duration <span class="cov8" title="1">{
         return Duration{
-                BaseOpt:    BaseOpt{key: key, short: short, usage: usage, help: help, tags: tags},
+                BaseOpt:    NewBaseOpt(key, flag, short, usage, help, tags...),
                 defaultVal: defaultVal,
         }
 }</span>
@@ -43748,6 +43824,11 @@ func (op Duration) Process(o Options) (Options, error) <span class="cov8" title=
 // GetAny implements options.Opt.
 func (op Duration) GetAny(o Options) any <span class="cov8" title="1">{
         return op.Get(o)
+}</span>
+
+// Default returns the default value of op.
+func (op Duration) Default() time.Duration <span class="cov0" title="0">{
+        return op.defaultVal
 }</span>
 
 // DefaultAny implements options.Opt.
@@ -46070,6 +46151,7 @@ var (
         // OptConnMaxOpen controls sql.DB.SetMaxOpenConn.
         OptConnMaxOpen = options.NewInt(
                 "conn.max-open",
+                "",
                 0,
                 0,
                 "Max open connections to DB",
@@ -46082,6 +46164,7 @@ A value of zero indicates no limit.`,
         // OptConnMaxIdle controls sql.DB.SetMaxIdleConns.
         OptConnMaxIdle = options.NewInt(
                 "conn.max-idle",
+                "",
                 0,
                 2,
                 "Max connections in idle connection pool",
@@ -46095,6 +46178,7 @@ If n &lt;= 0, no idle connections are retained.`,
         // OptConnMaxIdleTime controls sql.DB.SetConnMaxIdleTime.
         OptConnMaxIdleTime = options.NewDuration(
                 "conn.max-idle-time",
+                "",
                 0,
                 time.Second*2,
                 "Max connection idle time",
@@ -46107,6 +46191,7 @@ connections are not closed due to a connection's idle time.`,
         // OptConnMaxLifetime controls sql.DB.SetConnMaxLifetime.
         OptConnMaxLifetime = options.NewDuration(
                 "conn.max-lifetime",
+                "",
                 0,
                 time.Minute*10,
                 "Max connection lifetime",
@@ -46120,6 +46205,7 @@ If n &lt;= 0, connections are not closed due to a connection's age.`,
         // between retries.
         OptMaxRetryInterval = options.NewDuration(
                 "retry.max-interval",
+                "",
                 0,
                 time.Second*3,
                 "Max interval between retries",
@@ -46131,26 +46217,20 @@ repeated retry operations back off, typically using a Fibonacci backoff.`,
 
         // OptTuningErrgroupLimit controls the maximum number of goroutines that can be spawned
         // by an errgroup.
-        OptTuningErrgroupLimit = options.NewInt(
-                "tuning.errgroup-limit",
-                0,
-                16,
-                "Max goroutines in any one errgroup",
-                `Controls the maximum number of goroutines that can be spawned
+        OptTuningErrgroupLimit = options.NewInt("tuning.errgroup-limit", "", 0, 16, "Max goroutines in any one errgroup", `Controls the maximum number of goroutines that can be spawned
 by an errgroup. Note that this is the limit for any one errgroup, but not a
 ceiling on the total number of goroutines spawned, as some errgroups may
 themselves start an errgroup.
 
 This knob is primarily for internal use. Ultimately it should go away
 in favor of dynamic errgroup limit setting based on availability
-of additional DB conns, etc.`,
-                "tuning",
-        )
+of additional DB conns, etc.`, "tuning")
 
         // OptTuningRecChanSize is the size of the buffer chan for record
         // insertion/writing.
         OptTuningRecChanSize = options.NewInt(
                 "tuning.record-buffer",
+                "",
                 0,
                 1024,
                 "Size of record buffer",
@@ -49308,14 +49388,13 @@ func (fs *Files) Size(src *Source) (size int64, err error) <span class="cov8" ti
         <span class="cov8" title="1">return size, nil</span>
 }
 
-// AddStdin copies f to fs's cache: the stdin data loc f
+// AddStdin copies f to fs's cache: the stdin data in f
 // is later accessible via fs.Open(src) where src.Handle
 // is StdinHandle; f's type can be detected via TypeStdin.
 // Note that f is closed by this method.
 //
-// DESIGN: it's possible we'll ditch AddStdin and TypeStdin
-//
-//        loc some future version; this mechanism is a stopgap.
+// REVISIT: it's possible we'll ditch AddStdin and TypeStdin
+// in some future version; this mechanism is a stopgap.
 func (fs *Files) AddStdin(f *os.File) error <span class="cov8" title="1">{
         fs.mu.Lock()
         defer fs.mu.Unlock()
@@ -49733,7 +49812,7 @@ func httpURL(s string) (u *url.URL, ok bool) <span class="cov8" title="1">{
         <span class="cov8" title="1">return u, true</span>
 }
 
-// TempDirFile creates a new temporary file loc a new temp dir,
+// TempDirFile creates a new temporary file in a new temp dir,
 // opens the file for reading and writing, and returns the resulting *os.File,
 // as well as the parent dir.
 // It is the caller's responsibility to close the file and remove the temp
@@ -49885,14 +49964,14 @@ func SuggestHandle(coll *Collection, typ DriverType, loc string) (string, error)
         <span class="cov8" title="1">ext := typ.String()
         if ext == "" </span><span class="cov8" title="1">{
                 if len(ploc.ext) &gt; 0 </span><span class="cov8" title="1">{
-                        ext = ploc.ext[1:] // trim the leading period loc ".xlsx" etc
+                        ext = ploc.ext[1:] // trim the leading period in ".xlsx" etc
                 }</span>
         }
 
         <span class="cov8" title="1">if alias, ok := handleTypeAliases[ext]; ok </span><span class="cov8" title="1">{
                 ext = alias
         }</span>
-        // make sure there's nothing funky loc ext or name
+        // make sure there's nothing funky in ext or name
         <span class="cov8" title="1">ext = stringz.SanitizeAlphaNumeric(ext, '_')
         // NOTE: We used to utilize ext in the suggested handle name,
         // e.g. "@actor_csv". With the advent of source groups, we now
@@ -50188,7 +50267,7 @@ type parsedLoc struct {
         // ext is the file extension, if applicable.
         ext string
 
-        // dsn is the connection "data source name" that can be used loc a
+        // dsn is the connection "data source name" that can be used in a
         // call to sql/Open. Empty for non-SQL locations.
         dsn string
 }
@@ -50388,10 +50467,13 @@ type Metadata struct {
         // User is the username, if applicable.
         User string `json:"user,omitempty" yaml:"user,omitempty"`
 
-        // Size is the physical size of the source loc bytes, e.g. DB file size.
+        // Size is the physical size of the source in bytes, e.g. DB file size.
         Size int64 `json:"size" yaml:"size"`
 
-        // Tables is the metadata for each table loc the source.
+        // TableCount is the number of talb
+        TableCount int64 `json:"table_count" yaml:"table_count"`
+
+        // Tables is the metadata for each table in the source.
         Tables []*TableMetadata `json:"tables"`
 
         // DBProperties are name-value pairs from the DB.
@@ -50488,10 +50570,10 @@ type TableMetadata struct {
         // The value is driver-dependent, e.g. "BASE TABLE" or "VIEW" for postgres.
         DBTableType string `json:"table_type_db,omitempty" yaml:"table_type_db,omitempty"`
 
-        // RowCount is the number of rows loc the table.
+        // RowCount is the number of rows in the table.
         RowCount int64 `json:"row_count" yaml:"row_count"`
 
-        // Size is the physical size of the table loc bytes. For a view, this
+        // Size is the physical size of the table in bytes. For a view, this
         // may be nil.
         Size *int64 `json:"size,omitempty" yaml:"size,omitempty"`
 
@@ -50810,6 +50892,8 @@ func (s *Source) ShortLocation() string <span class="cov0" title="0">{
         <span class="cov0" title="0">return ShortLocation(s.Location)</span>
 }
 
+// Redefine the DriverType values here rather than introducing
+// a circular dependency on the driver impl packages.
 const (
         typeSL3  = DriverType("sqlite3")
         typePg   = DriverType("postgres")
