@@ -59,53 +59,53 @@
 				
 				<option value="file1">github.com/neilotoole/sq/cli/cli.go (78.6%)</option>
 				
-				<option value="file2">github.com/neilotoole/sq/cli/cmd_add.go (48.0%)</option>
+				<option value="file2">github.com/neilotoole/sq/cli/cmd_add.go (48.5%)</option>
 				
 				<option value="file3">github.com/neilotoole/sq/cli/cmd_completion.go (22.2%)</option>
 				
-				<option value="file4">github.com/neilotoole/sq/cli/cmd_config.go (46.2%)</option>
+				<option value="file4">github.com/neilotoole/sq/cli/cmd_config.go (50.0%)</option>
 				
 				<option value="file5">github.com/neilotoole/sq/cli/cmd_config_edit.go (1.6%)</option>
 				
-				<option value="file6">github.com/neilotoole/sq/cli/cmd_config_get.go (25.9%)</option>
+				<option value="file6">github.com/neilotoole/sq/cli/cmd_config_get.go (28.6%)</option>
 				
-				<option value="file7">github.com/neilotoole/sq/cli/cmd_config_ls.go (29.2%)</option>
+				<option value="file7">github.com/neilotoole/sq/cli/cmd_config_ls.go (32.0%)</option>
 				
-				<option value="file8">github.com/neilotoole/sq/cli/cmd_config_set.go (11.7%)</option>
+				<option value="file8">github.com/neilotoole/sq/cli/cmd_config_set.go (12.8%)</option>
 				
 				<option value="file9">github.com/neilotoole/sq/cli/cmd_diff.go (30.0%)</option>
 				
-				<option value="file10">github.com/neilotoole/sq/cli/cmd_driver.go (63.6%)</option>
+				<option value="file10">github.com/neilotoole/sq/cli/cmd_driver.go (66.7%)</option>
 				
-				<option value="file11">github.com/neilotoole/sq/cli/cmd_group.go (20.0%)</option>
+				<option value="file11">github.com/neilotoole/sq/cli/cmd_group.go (23.1%)</option>
 				
 				<option value="file12">github.com/neilotoole/sq/cli/cmd_help.go (100.0%)</option>
 				
-				<option value="file13">github.com/neilotoole/sq/cli/cmd_inspect.go (65.0%)</option>
+				<option value="file13">github.com/neilotoole/sq/cli/cmd_inspect.go (65.6%)</option>
 				
-				<option value="file14">github.com/neilotoole/sq/cli/cmd_ls.go (45.8%)</option>
+				<option value="file14">github.com/neilotoole/sq/cli/cmd_ls.go (48.0%)</option>
 				
 				<option value="file15">github.com/neilotoole/sq/cli/cmd_man.go (25.0%)</option>
 				
-				<option value="file16">github.com/neilotoole/sq/cli/cmd_mv.go (11.9%)</option>
+				<option value="file16">github.com/neilotoole/sq/cli/cmd_mv.go (12.9%)</option>
 				
-				<option value="file17">github.com/neilotoole/sq/cli/cmd_ping.go (82.2%)</option>
+				<option value="file17">github.com/neilotoole/sq/cli/cmd_ping.go (82.4%)</option>
 				
-				<option value="file18">github.com/neilotoole/sq/cli/cmd_remove.go (73.3%)</option>
+				<option value="file18">github.com/neilotoole/sq/cli/cmd_remove.go (74.2%)</option>
 				
 				<option value="file19">github.com/neilotoole/sq/cli/cmd_root.go (100.0%)</option>
 				
 				<option value="file20">github.com/neilotoole/sq/cli/cmd_scratch.go (9.1%)</option>
 				
-				<option value="file21">github.com/neilotoole/sq/cli/cmd_slq.go (61.3%)</option>
+				<option value="file21">github.com/neilotoole/sq/cli/cmd_slq.go (62.3%)</option>
 				
 				<option value="file22">github.com/neilotoole/sq/cli/cmd_sql.go (78.3%)</option>
 				
-				<option value="file23">github.com/neilotoole/sq/cli/cmd_src.go (57.9%)</option>
+				<option value="file23">github.com/neilotoole/sq/cli/cmd_src.go (60.0%)</option>
 				
-				<option value="file24">github.com/neilotoole/sq/cli/cmd_tbl.go (61.2%)</option>
+				<option value="file24">github.com/neilotoole/sq/cli/cmd_tbl.go (61.9%)</option>
 				
-				<option value="file25">github.com/neilotoole/sq/cli/cmd_version.go (77.4%)</option>
+				<option value="file25">github.com/neilotoole/sq/cli/cmd_version.go (77.8%)</option>
 				
 				<option value="file26">github.com/neilotoole/sq/cli/complete.go (1.3%)</option>
 				
@@ -393,7 +393,7 @@
 				
 				<option value="file168">github.com/neilotoole/sq/libsq/core/errz/stack.go (33.9%)</option>
 				
-				<option value="file169">github.com/neilotoole/sq/libsq/core/ioz/ioz.go (50.0%)</option>
+				<option value="file169">github.com/neilotoole/sq/libsq/core/ioz/ioz.go (56.0%)</option>
 				
 				<option value="file170">github.com/neilotoole/sq/libsq/core/kind/detect.go (89.4%)</option>
 				
@@ -1024,6 +1024,7 @@ More examples:
                 Long:  `Add data source specified by LOCATION, optionally identified by @HANDLE.`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
@@ -1379,6 +1380,7 @@ func newConfigLocationCmd() *cobra.Command <span class="cov8" title="1">{
   Origin: env`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
         return cmd
@@ -1696,6 +1698,7 @@ just for that source.`,
   $ sq config get --src @sakila conn.max-open`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
@@ -1784,6 +1787,7 @@ just for that source.`,
   $ sq config ls --src @active`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
@@ -1871,6 +1875,7 @@ Use "sq config get -v" to list available options.`,
   $ sq config set conn.max-open --help`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
@@ -2137,8 +2142,7 @@ func execDiff(cmd *cobra.Command, args []string) error <span class="cov0" title=
 
         <span class="cov0" title="0">numLines := OptDiffNumLines.Get(o)
         if numLines &lt; 0 </span><span class="cov0" title="0">{
-                return errz.Errorf("config: {%s} must be a non-negative integer, but got %d",
-                        flag.DiffNumLines, numLines)
+                return errz.Errorf("number of lines to show must be &gt;= 0")
         }</span>
 
         <span class="cov0" title="0">switch </span>{
@@ -2226,6 +2230,7 @@ func newDriverListCmd() *cobra.Command <span class="cov8" title="1">{
                 RunE:  execDriverList,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
@@ -2277,6 +2282,7 @@ Use 'sq ls -g' to list groups.`,
   /`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
@@ -2398,9 +2404,11 @@ If @HANDLE is not provided, the active data source is assumed.`,
   $ cat data.xlsx | sq inspect`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
+
         cmd.Flags().BoolP(flag.InspectDBProps, flag.InspectDBPropsShort, false, flag.InspectDBPropsUsage)
 
         return cmd
@@ -2561,9 +2569,11 @@ any further descendants.
   $ sq ls -g prod`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
+
         cmd.Flags().BoolP(flag.ListGroup, flag.ListGroupShort, false, flag.ListGroupUsage)
 
         return cmd
@@ -2697,6 +2707,7 @@ source handles are files, and groups are directories.`,
   $ sq mv production prod`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
@@ -2981,6 +2992,7 @@ The exit code is 1 if ping fails for any of the sources.`,
   $ sq ping --tsv @my1`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.CSV, flag.CSVShort, false, flag.CSVUsage)
         cmd.Flags().BoolP(flag.TSV, flag.TSVShort, false, flag.TSVUsage)
@@ -3187,6 +3199,7 @@ may have changed, if that source or group was removed.`,
   $ sq rm @staging/sakila_db @staging/backup_db dev`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
@@ -3337,13 +3350,11 @@ See docs and more: https://sq.io`,
         addQueryCmdFlags(cmd)
         cmd.Flags().Bool(flag.Version, false, flag.VersionUsage)
 
-        cmd.PersistentFlags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
-        cmd.PersistentFlags().BoolP(flag.Header, flag.HeaderShort, true, flag.HeaderUsage)
-        cmd.PersistentFlags().BoolP(flag.NoHeader, flag.NoHeaderShort, false, flag.NoHeaderUsage)
-        cmd.MarkFlagsMutuallyExclusive(flag.Header, flag.NoHeader)
         cmd.PersistentFlags().BoolP(flag.Monochrome, flag.MonochromeShort, false, flag.MonochromeUsage)
         cmd.PersistentFlags().BoolP(flag.Verbose, flag.VerboseShort, false, flag.VerboseUsage)
+
         cmd.PersistentFlags().String(flag.Config, "", flag.ConfigUsage)
+
         cmd.PersistentFlags().Bool(flag.LogEnabled, false, flag.LogEnabledUsage)
         cmd.PersistentFlags().String(flag.LogFile, "", flag.LogFileUsage)
         cmd.PersistentFlags().String(flag.LogLevel, "", flag.LogLevelUsage)
@@ -3780,8 +3791,16 @@ func preprocessUserSLQ(ctx context.Context, ru *run.Run, args []string) (string,
         return query, nil</span>
 }
 
+func addTextFlags(cmd *cobra.Command) <span class="cov8" title="1">{
+        cmd.Flags().BoolP(flag.Text, flag.TextShort, false, flag.TextUsage)
+        cmd.Flags().BoolP(flag.Header, flag.HeaderShort, true, flag.HeaderUsage)
+        cmd.Flags().BoolP(flag.NoHeader, flag.NoHeaderShort, false, flag.NoHeaderUsage)
+        cmd.MarkFlagsMutuallyExclusive(flag.Header, flag.NoHeader)
+}</span>
+
 // addQueryCmdFlags sets the common flags for the slq/sql commands.
 func addQueryCmdFlags(cmd *cobra.Command) <span class="cov8" title="1">{
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.JSONA, flag.JSONAShort, false, flag.JSONAUsage)
         cmd.Flags().BoolP(flag.JSONL, flag.JSONLShort, false, flag.JSONLUsage)
@@ -4135,6 +4154,7 @@ func newSrcCommand() *cobra.Command <span class="cov8" title="1">{
 source. Otherwise, set @HANDLE as the active data source.`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().BoolP(flag.YAML, flag.YAMLShort, false, flag.YAMLUsage)
@@ -4224,10 +4244,10 @@ func newTblCopyCmd() *cobra.Command <span class="cov8" title="1">{
   $ sq tbl copy .actor
 
   # Copy table structure, but don't copy table data
-  $ sq tbl copy --data=false .actor
-`,
+  $ sq tbl copy --data=false .actor`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
         cmd.Flags().Bool(flag.TblData, true, flag.TblDataUsage)
@@ -4339,10 +4359,10 @@ only applies to SQL sources.`,
   $ sq tbl truncate .payment
 
   # truncate multiple tables
-  $ sq tbl truncate .payment @sakila_sl3.actor
-`,
+  $ sq tbl truncate .payment @sakila_sl3.actor`,
         }
 
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
 
         return cmd
@@ -4392,8 +4412,7 @@ only applies to SQL sources.`,
   $ sq tbl drop .payment
 
   # drop multiple tables
-  $ sq drop .payment @sakila_sl3.actor
-`,
+  $ sq drop .payment @sakila_sl3.actor`,
         }
 
         return cmd
@@ -4515,6 +4534,8 @@ import (
         "strings"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/ioz"
+
         "github.com/neilotoole/sq/cli/run"
 
         "github.com/neilotoole/sq/cli/flag"
@@ -4557,7 +4578,7 @@ Before upgrading, check the changelog: https://sq.io/changelog`,
   $ sq version -j | jq -r .version
   v0.32.0`,
         }
-
+        addTextFlags(cmd)
         cmd.Flags().BoolP(flag.JSON, flag.JSONShort, false, flag.JSONUsage)
         cmd.Flags().BoolP(flag.Compact, flag.CompactShort, false, flag.CompactUsage)
 
@@ -4600,6 +4621,8 @@ func execVersion(cmd *cobra.Command, _ []string) error <span class="cov8" title=
         <span class="cov8" title="1">return ru.Writers.Version.Version(buildinfo.Info(), latestVersion)</span>
 }
 
+// fetchBrewVersion fetches the latest available sq version via
+// the published brew formula.
 func fetchBrewVersion(ctx context.Context) (string, error) <span class="cov8" title="1">{
         const u = `https://raw.githubusercontent.com/neilotoole/homebrew-sq/master/sq.rb`
 
@@ -4608,11 +4631,11 @@ func fetchBrewVersion(ctx context.Context) (string, error) <span class="cov8" ti
                 return "", errz.Err(err)
         }</span>
 
-        <span class="cov8" title="1">resp, err := http.DefaultClient.Do(req)
+        <span class="cov8" title="1">resp, err := http.DefaultClient.Do(req) //nolint:bodyclose
         if err != nil </span><span class="cov0" title="0">{
                 return "", errz.Wrap(err, "failed to check sq brew repo")
         }</span>
-        <span class="cov8" title="1">defer resp.Body.Close()
+        <span class="cov8" title="1">defer ioz.Close(ctx, resp.Body)
 
         if resp.StatusCode != http.StatusOK </span><span class="cov0" title="0">{
                 return "", errz.Errorf("failed to check sq brew repo: %d %s",
@@ -42424,13 +42447,34 @@ package ioz
 
 import (
         "bytes"
+        "context"
         "io"
         "os"
+
+        "github.com/neilotoole/sq/libsq/core/lg"
 
         "github.com/goccy/go-yaml"
 
         "github.com/neilotoole/sq/libsq/core/errz"
 )
+
+// Close is a convenience function to close c, logging a warning
+// if c.Close returns an error. This is useful in defer, e.g.
+//
+//        defer ioz.Close(ctx, c)
+func Close(ctx context.Context, c io.Closer) <span class="cov8" title="1">{
+        if c == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">err := c.Close()
+        if ctx == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">log := lg.FromContext(ctx)
+        lg.WarnIfError(log, "Close", err)</span>
+}
 
 // PrintFile reads file from name and writes it to stdout.
 func PrintFile(name string) error <span class="cov0" title="0">{
