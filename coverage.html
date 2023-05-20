@@ -2049,12 +2049,12 @@ import (
 )
 
 var OptDiffNumLines = options.NewInt(
-        "diff.num-lines",
-        "lines",
-        'n',
+        "diff.lines",
+        "unified",
+        'U',
         3,
-        "Number of lines to show surrounding diff",
-        `Number of lines &gt;= 0 to show surrounding diff.`,
+        "Generate diffs with &lt;n&gt; lines of context",
+        `Generate diffs with &lt;n&gt; lines of context, where n &gt;= 0.`,
 )
 
 var allDiffOptionFlags = []string{
@@ -2075,8 +2075,8 @@ func newDiffCmd() *cobra.Command <span class="cov8" title="1">{
 When comparing sources, use flag --summary to perform only a high-level
 diff. Note that this may miss column-level differences.
 
-Flag --lines (-n) controls the number of lines to show surrounding a diff. The
-default is 3.`,
+Flag --unified (-U) controls the number of lines to show surrounding a diff. The
+default is 3, but this can be changed via "sq config set diff.lines".`,
                 Args: cobra.ExactArgs(2),
                 ValidArgsFunction: (&amp;handleTableCompleter{
                         handleRequired: true,
@@ -2088,7 +2088,7 @@ default is 3.`,
   $ sq diff @prod/sakila @staging/sakila
 
   # As above, but show 7 lines surrounding each diff
-  $ sq diff @prod/sakila @staging/sakila -n7
+  $ sq diff @prod/sakila @staging/sakila -U7
 
   # Diff sources, but don't diff individual tables (summary diff only)
   $ sq diff --tables=false @prod/sakila @staging/sakila
@@ -2146,7 +2146,7 @@ func execDiff(cmd *cobra.Command, args []string) error <span class="cov0" title=
                 diffOpts := getDiffSourceOptions(cmd)
                 return diff.ExecSourceDiff(ctx, ru, numLines, diffOpts, handle1, handle2)</span>
         case table1 == "" || table2 == "":<span class="cov0" title="0">
-                return errz.Errorf("invalid args: both must be @HANDLE or @HANDLE.TABLE")</span>
+                return errz.Errorf("invalid args: both must be either @HANDLE or @HANDLE.TABLE")</span>
         default:<span class="cov0" title="0">
                 return diff.ExecTableDiff(ctx, ru, numLines, handle1, table1, handle2, table2)</span>
         }
@@ -2941,7 +2941,14 @@ import (
 )
 
 // OptPingTimeout controls ping timeout.
-var OptPingTimeout = options.NewDuration("ping.timeout", "", 0, time.Second*10, "ping timeout duration", "How long to wait before ping timeout occurs. For example: 500ms or 2m10s.")
+var OptPingTimeout = options.NewDuration(
+        "ping.timeout",
+        "",
+        0,
+        time.Second*10,
+        "ping timeout duration",
+        "How long to wait before ping timeout occurs. For example: 500ms or 2m10s.",
+)
 
 func newPingCmd() *cobra.Command <span class="cov8" title="1">{
         cmd := &amp;cobra.Command{
@@ -4696,9 +4703,16 @@ import (
 // OptShellCompletionTimeout determines how long to wait until for long-running
 // shell completion operations (such as fetching table names from a DB) before
 // giving up.
-var OptShellCompletionTimeout = options.NewDuration("shell-completion.timeout", "", 0, time.Millisecond*500, "shell completion timeout", `How long shell completion should wait before giving up. This can
+var OptShellCompletionTimeout = options.NewDuration(
+        "shell-completion.timeout",
+        "",
+        0,
+        time.Millisecond*500,
+        "shell completion timeout",
+        `How long shell completion should wait before giving up. This can
 become relevant when shell completion inspects a source's metadata, e.g. to
-offer a list of tables in a source.`)
+offer a list of tables in a source.`,
+)
 
 // completionFunc is a shell completion function.
 type completionFunc func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective)
@@ -6928,7 +6942,8 @@ import (
         "fmt"
 )
 
-//  For each D, vec[D] has length D+1,
+//        For each D, vec[D] has length D+1,
+//
 // and the label for (D, k) is stored in vec[D][(D+k)/2].
 type label struct {
         vec [][]int
@@ -7478,6 +7493,7 @@ func (s stringSeqs) lengths() (int, int) <span class="cov8" title="1">{ return l
 func (s stringSeqs) commonPrefixLen(ai, aj, bi, bj int) int <span class="cov8" title="1">{
         return commonPrefixLenString(s.a[ai:aj], s.b[bi:bj])
 }</span>
+
 func (s stringSeqs) commonSuffixLen(ai, aj, bi, bj int) int <span class="cov8" title="1">{
         return commonSuffixLenString(s.a[ai:aj], s.b[bi:bj])
 }</span>
@@ -7490,6 +7506,7 @@ func (s bytesSeqs) lengths() (int, int) <span class="cov8" title="1">{ return le
 func (s bytesSeqs) commonPrefixLen(ai, aj, bi, bj int) int <span class="cov8" title="1">{
         return commonPrefixLenBytes(s.a[ai:aj:aj], s.b[bi:bj:bj])
 }</span>
+
 func (s bytesSeqs) commonSuffixLen(ai, aj, bi, bj int) int <span class="cov8" title="1">{
         return commonSuffixLenBytes(s.a[ai:aj:aj], s.b[bi:bj:bj])
 }</span>
@@ -7500,6 +7517,7 @@ func (s runesSeqs) lengths() (int, int) <span class="cov8" title="1">{ return le
 func (s runesSeqs) commonPrefixLen(ai, aj, bi, bj int) int <span class="cov8" title="1">{
         return commonPrefixLenRunes(s.a[ai:aj:aj], s.b[bi:bj:bj])
 }</span>
+
 func (s runesSeqs) commonSuffixLen(ai, aj, bi, bj int) int <span class="cov8" title="1">{
         return commonSuffixLenRunes(s.a[ai:aj:aj], s.b[bi:bj:bj])
 }</span>
@@ -7520,6 +7538,7 @@ func commonPrefixLenBytes(a, b []byte) int <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">return i</span>
 }
+
 func commonPrefixLenRunes(a, b []rune) int <span class="cov8" title="1">{
         n := min(len(a), len(b))
         i := 0
@@ -7528,6 +7547,7 @@ func commonPrefixLenRunes(a, b []rune) int <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">return i</span>
 }
+
 func commonPrefixLenString(a, b string) int <span class="cov8" title="1">{
         n := min(len(a), len(b))
         i := 0
@@ -7546,6 +7566,7 @@ func commonSuffixLenBytes(a, b []byte) int <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">return i</span>
 }
+
 func commonSuffixLenRunes(a, b []rune) int <span class="cov8" title="1">{
         n := min(len(a), len(b))
         i := 0
@@ -7554,6 +7575,7 @@ func commonSuffixLenRunes(a, b []rune) int <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">return i</span>
 }
+
 func commonSuffixLenString(a, b string) int <span class="cov8" title="1">{
         n := min(len(a), len(b))
         i := 0
@@ -8790,7 +8812,7 @@ func cmdFlagIsSetTrue(cmd *cobra.Command, name string) bool <span class="cov8" t
 // cmdFlagIsSetTrue returns the bool value of flag name. If the flag
 // has not been set, its default value is returned.
 // Contrast with cmdFlagIsSetTrue.
-func cmdFlagBool(cmd *cobra.Command, name string) bool <span class="cov0" title="0">{
+func cmdFlagBool(cmd *cobra.Command, name string) bool <span class="cov0" title="0">{ //nolint:unused
         b, err := cmd.Flags().GetBool(name)
         if err != nil </span><span class="cov0" title="0">{
                 panic(err)</span> // Should never happen
@@ -8864,9 +8886,23 @@ import (
 )
 
 var (
-        OptLogEnabled = options.NewBool("log", "", 0, false, "Enable logging", "Enable logging.")
+        OptLogEnabled = options.NewBool(
+                "log",
+                "",
+                0,
+                false,
+                "Enable logging",
+                "Enable logging.",
+        )
 
-        OptLogFile = options.NewString("log.file", "", 0, getDefaultLogFilePath(), "Log file path", `Path to log file. Empty value disables logging.`)
+        OptLogFile = options.NewString(
+                "log.file",
+                "",
+                0,
+                getDefaultLogFilePath(),
+                "Log file path",
+                `Path to log file. Empty value disables logging.`,
+        )
 
         OptLogLevel = NewLogLevelOpt(
                 "log.level",
@@ -9545,14 +9581,21 @@ import (
 )
 
 var (
-        OptPrintHeader = options.NewBool("header", "", 0, true, "Print header row", `Controls whether a header row is printed. This applies only
-to certain formats, such as "text" or "csv".`, "format")
+        OptPrintHeader = options.NewBool(
+                "header",
+                "",
+                0,
+                true,
+                "Print header row",
+                `Controls whether a header row is printed. This applies only
+to certain formats, such as "text" or "csv".`,
+                "format",
+        )
 
         OptFormat = NewFormatOpt(
                 "format",
                 format.Text,
                 "Output format",
-
                 `Specify the output format. Some formats are only implemented for a subset of
 sq's commands. If the specified format is not available for a particular
 command, sq falls back to "text". Available formats:
@@ -9562,25 +9605,69 @@ command, sq falls back to "text". Available formats:
   markdown, html, xlsx, xml, yaml, raw`,
         )
 
-        OptVerbose = options.NewBool("verbose", "", 'v', false, "Print verbose output", `Print verbose output.`, "format")
+        OptVerbose = options.NewBool(
+                "verbose",
+                "",
+                'v',
+                false,
+                "Print verbose output",
+                `Print verbose output.`,
+                "format",
+        )
 
-        OptMonochrome = options.NewBool("monochrome", "", 'M', false, "Don't print color output", `Don't print color output.`, "format")
+        OptMonochrome = options.NewBool(
+                "monochrome",
+                "",
+                'M',
+                false,
+                "Don't print color output",
+                `Don't print color output.`,
+                "format",
+        )
 
-        OptCompact = options.NewBool("compact", "", 'c', false, "Compact instead of pretty-printed output", `Compact instead of pretty-printed output.`, "format")
+        OptCompact = options.NewBool(
+                "compact",
+                "",
+                'c',
+                false,
+                "Compact instead of pretty-printed output",
+                `Compact instead of pretty-printed output.`,
+                "format",
+        )
 
-        OptTuningFlushThreshold = options.NewInt("tuning.flush-threshold", "", 0, 1000, "Output writer buffer flush threshold in bytes", `Size in bytes after which output writers should flush any internal buffer.
-Generally, it is not necessary to fiddle this knob.`)
+        OptTuningFlushThreshold = options.NewInt(
+                "tuning.flush-threshold",
+                "",
+                0,
+                1000,
+                "Output writer buffer flush threshold in bytes",
+                `Size in bytes after which output writers should flush any internal buffer.
+Generally, it is not necessary to fiddle this knob.`,
+        )
 
         timeLayoutsList = "Predefined values:\n" + stringz.IndentLines(
                 wordwrap.WrapString(strings.Join(timez.NamedLayouts(), ", "), 64),
                 "  ")
 
-        OptDatetimeFormat = options.NewString("format.datetime", "", 0, "RFC3339", "Timestamp format: constant such as RFC3339 or a strftime format", `Timestamp format. This can be one of several predefined constants such
+        OptDatetimeFormat = options.NewString(
+                "format.datetime",
+                "",
+                0,
+                "RFC3339",
+                "Timestamp format: constant such as RFC3339 or a strftime format",
+                `Timestamp format. This can be one of several predefined constants such
 as "RFC3339" or "Unix", or a strftime format such as "%Y-%m-%d %H:%M:%S".
 
-`+timeLayoutsList)
+`+timeLayoutsList,
+        )
 
-        OptDatetimeFormatAsNumber = options.NewBool("format.datetime.number", "", 0, true, "Render numeric datetime value as number instead of string", `Render numeric datetime value as number instead of string, if possible.
+        OptDatetimeFormatAsNumber = options.NewBool(
+                "format.datetime.number",
+                "",
+                0,
+                true,
+                "Render numeric datetime value as number instead of string",
+                `Render numeric datetime value as number instead of string, if possible.
 If format.datetime renders a numeric value (e.g. a Unix timestamp such
 as "1591843854"), that value is typically rendered as a string. For some output
 formats, such as JSON, it can be useful to instead render the value as a naked
@@ -9591,20 +9678,34 @@ is not an integer.
   [{"first_name":"PENELOPE","last_update":"1591843854"}]
   format.datetime.number=true
   [{"first_name":"PENELOPE","last_update":1591843854}]
-`)
+`,
+        )
 
         // FIXME: add opts OptDateFormatNumber and OptTimeFormatNumber.
         // The doc should note that OptDatetimeFormatNumber has primacy, and
         // to setting that flag instead.
 
-        OptDateFormat = options.NewString("format.date", "", 0, "DateOnly", "Date format: constant such as DateOnly or a strftime format", `Date format. This can be one of several predefined constants such
+        OptDateFormat = options.NewString(
+                "format.date",
+                "",
+                0,
+                "DateOnly",
+                "Date format: constant such as DateOnly or a strftime format",
+                `Date format. This can be one of several predefined constants such
 as "DateOnly" or "Unix", or a strftime format such as "%Y-%m-%d".
 Note that date values are sometimes programmatically indistinguishable
 from datetime values. In that situation, use format.datetime instead.
 
-`+timeLayoutsList)
+`+timeLayoutsList,
+        )
 
-        OptDateFormatAsNumber = options.NewBool("format.date.number", "", 0, true, "Render numeric date value as number instead of string", `Render numeric date value as number instead of string, if possible.
+        OptDateFormatAsNumber = options.NewBool(
+                "format.date.number",
+                "",
+                0,
+                true,
+                "Render numeric date value as number instead of string",
+                `Render numeric date value as number instead of string, if possible.
 If format.date renders a numeric value (e.g. a year such as "1979"), that value
 is typically rendered as a string. For some output formats, such as JSON, it can
 be useful to instead render the value as a naked number instead of a string.
@@ -9614,16 +9715,30 @@ Note that this option is no-op if the rendered value is not an integer.
   [{"first_name":"PENELOPE","birth_year":"1979"}]
   format.date.number=true
   [{"first_name":"PENELOPE","birth_year":1979}]
-`)
+`,
+        )
 
-        OptTimeFormat = options.NewString("format.time", "", 0, "TimeOnly", "Time format: constant such as TimeOnly or a strftime format", `Time format. This can be one of several predefined constants such
+        OptTimeFormat = options.NewString(
+                "format.time",
+                "",
+                0,
+                "TimeOnly",
+                "Time format: constant such as TimeOnly or a strftime format",
+                `Time format. This can be one of several predefined constants such
 as "TimeOnly" or "Unix", or a strftime format such as "%Y-%m-%d".
 Note that time values are sometimes programmatically indistinguishable
 from datetime values. In that situation, use format.datetime instead.
 
-`+timeLayoutsList)
+`+timeLayoutsList,
+        )
 
-        OptTimeFormatAsNumber = options.NewBool("format.time.number", "", 0, true, "Render numeric time value as number instead of string", `Render numeric time value as number instead of string, if possible.
+        OptTimeFormatAsNumber = options.NewBool(
+                "format.time.number",
+                "",
+                0,
+                true,
+                "Render numeric time value as number instead of string",
+                `Render numeric time value as number instead of string, if possible.
 If format.time renders a numeric value (e.g. "59"), that value
 is typically rendered as a string. For some output formats, such as JSON, it can
 be useful to instead render the value as a naked number instead of a string.
@@ -9633,7 +9748,8 @@ Note that this option is no-op if the rendered value is not an integer.
   [{"first_name":"PENELOPE","favorite_minute":"59"}]
   format.time.number=true
   [{"first_name":"PENELOPE","favorite_minute":59}]
-`)
+`,
+        )
 )
 
 // newWriters returns an output.Writers instance configured per defaults and/or
@@ -46217,14 +46333,22 @@ repeated retry operations back off, typically using a Fibonacci backoff.`,
 
         // OptTuningErrgroupLimit controls the maximum number of goroutines that can be spawned
         // by an errgroup.
-        OptTuningErrgroupLimit = options.NewInt("tuning.errgroup-limit", "", 0, 16, "Max goroutines in any one errgroup", `Controls the maximum number of goroutines that can be spawned
+        OptTuningErrgroupLimit = options.NewInt(
+                "tuning.errgroup-limit",
+                "",
+                0,
+                16,
+                "Max goroutines in any one errgroup",
+                `Controls the maximum number of goroutines that can be spawned
 by an errgroup. Note that this is the limit for any one errgroup, but not a
 ceiling on the total number of goroutines spawned, as some errgroups may
 themselves start an errgroup.
 
 This knob is primarily for internal use. Ultimately it should go away
 in favor of dynamic errgroup limit setting based on availability
-of additional DB conns, etc.`, "tuning")
+of additional DB conns, etc.`,
+                "tuning",
+        )
 
         // OptTuningRecChanSize is the size of the buffer chan for record
         // insertion/writing.
