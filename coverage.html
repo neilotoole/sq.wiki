@@ -6384,7 +6384,11 @@ func populateRecordDiff(lines int, pr *output.Printing, recDiff *recordDiff) err
 }
 
 func renderRecord2YAML(pr *output.Printing, recMeta record.Meta, rec record.Record) (string, error) <span class="cov0" title="0">{
-        buf := &amp;bytes.Buffer{}
+        if rec == nil </span><span class="cov0" title="0">{
+                return "", nil
+        }</span>
+
+        <span class="cov0" title="0">buf := &amp;bytes.Buffer{}
         yw := yamlw.NewRecordWriter(buf, pr)
         if err := yw.Open(recMeta); err != nil </span><span class="cov0" title="0">{
                 return "", err
