@@ -123,29 +123,29 @@
 				
 				<option value="file33">github.com/neilotoole/sq/cli/config/yamlstore/yamlstore.go (75.6%)</option>
 				
-				<option value="file34">github.com/neilotoole/sq/cli/diff/data.go (0.0%)</option>
+				<option value="file34">github.com/neilotoole/sq/cli/diff/diff.go (62.1%)</option>
 				
-				<option value="file35">github.com/neilotoole/sq/cli/diff/diff.go (62.1%)</option>
+				<option value="file35">github.com/neilotoole/sq/cli/diff/internal/go-udiff/diff.go (81.2%)</option>
 				
-				<option value="file36">github.com/neilotoole/sq/cli/diff/internal/go-udiff/diff.go (81.2%)</option>
+				<option value="file36">github.com/neilotoole/sq/cli/diff/internal/go-udiff/difftest/difftest.go (69.2%)</option>
 				
-				<option value="file37">github.com/neilotoole/sq/cli/diff/internal/go-udiff/difftest/difftest.go (69.2%)</option>
+				<option value="file37">github.com/neilotoole/sq/cli/diff/internal/go-udiff/export.go (100.0%)</option>
 				
-				<option value="file38">github.com/neilotoole/sq/cli/diff/internal/go-udiff/export.go (100.0%)</option>
+				<option value="file38">github.com/neilotoole/sq/cli/diff/internal/go-udiff/lcs/common.go (90.5%)</option>
 				
-				<option value="file39">github.com/neilotoole/sq/cli/diff/internal/go-udiff/lcs/common.go (90.5%)</option>
+				<option value="file39">github.com/neilotoole/sq/cli/diff/internal/go-udiff/lcs/labels.go (68.8%)</option>
 				
-				<option value="file40">github.com/neilotoole/sq/cli/diff/internal/go-udiff/lcs/labels.go (68.8%)</option>
+				<option value="file40">github.com/neilotoole/sq/cli/diff/internal/go-udiff/lcs/old.go (98.3%)</option>
 				
-				<option value="file41">github.com/neilotoole/sq/cli/diff/internal/go-udiff/lcs/old.go (98.3%)</option>
+				<option value="file41">github.com/neilotoole/sq/cli/diff/internal/go-udiff/lcs/sequence.go (100.0%)</option>
 				
-				<option value="file42">github.com/neilotoole/sq/cli/diff/internal/go-udiff/lcs/sequence.go (100.0%)</option>
+				<option value="file42">github.com/neilotoole/sq/cli/diff/internal/go-udiff/myers/diff.go (98.0%)</option>
 				
-				<option value="file43">github.com/neilotoole/sq/cli/diff/internal/go-udiff/myers/diff.go (98.0%)</option>
+				<option value="file43">github.com/neilotoole/sq/cli/diff/internal/go-udiff/ndiff.go (63.6%)</option>
 				
-				<option value="file44">github.com/neilotoole/sq/cli/diff/internal/go-udiff/ndiff.go (63.6%)</option>
+				<option value="file44">github.com/neilotoole/sq/cli/diff/internal/go-udiff/unified.go (89.9%)</option>
 				
-				<option value="file45">github.com/neilotoole/sq/cli/diff/internal/go-udiff/unified.go (89.9%)</option>
+				<option value="file45">github.com/neilotoole/sq/cli/diff/record.go (0.0%)</option>
 				
 				<option value="file46">github.com/neilotoole/sq/cli/diff/render.go (0.0%)</option>
 				
@@ -6190,244 +6190,7 @@ func canonicalizeConfig(optsReg *options.Registry, cfg *config.Config) error <sp
 }
 </pre>
 		
-		<pre class="file" id="file34" style="display: none">package diff
-
-import (
-        "bytes"
-        "context"
-        "fmt"
-
-        "github.com/neilotoole/sq/cli/diff/internal/go-udiff"
-        "github.com/neilotoole/sq/cli/diff/internal/go-udiff/myers"
-
-        "github.com/neilotoole/sq/cli/output"
-
-        "github.com/neilotoole/sq/cli/output/yamlw"
-
-        "github.com/neilotoole/sq/libsq/core/errz"
-        "github.com/neilotoole/sq/libsq/core/lg/lga"
-
-        "github.com/neilotoole/sq/libsq/core/lg"
-
-        "github.com/neilotoole/sq/libsq/core/record"
-
-        "github.com/neilotoole/sq/libsq/core/stringz"
-
-        "github.com/neilotoole/sq/libsq"
-
-        "github.com/neilotoole/sq/cli/run"
-)
-
-func findDataDiffs(ctx context.Context, ru *run.Run, lines int,
-        td1, td2 *tableData,
-) (*recordDiff, error) <span class="cov0" title="0">{
-        const chSize = 100
-
-        log := lg.FromContext(ctx).
-                With("a", td1.src.Handle+"."+td1.tblName).
-                With("b", td2.src.Handle+"."+td2.tblName)
-
-        qc := &amp;libsq.QueryContext{
-                Collection:   ru.Config.Collection,
-                DBOpener:     ru.Databases,
-                JoinDBOpener: ru.Databases,
-        }
-
-        query1 := td1.src.Handle + "." + stringz.DoubleQuote(td1.tblName)
-        query2 := td2.src.Handle + "." + stringz.DoubleQuote(td2.tblName)
-
-        errCh := make(chan error, 5)
-        recw1 := &amp;recWriter{
-                recCh: make(chan record.Record, chSize),
-                errCh: errCh,
-        }
-        recw2 := &amp;recWriter{
-                recCh: make(chan record.Record, chSize),
-                errCh: errCh,
-        }
-
-        ctx2, cancelFn := context.WithCancel(ctx)
-        go func() </span><span class="cov0" title="0">{
-                err := libsq.ExecuteSLQ(ctx2, qc, query1, recw1)
-                if err != nil </span><span class="cov0" title="0">{
-                        cancelFn()
-                        select </span>{
-                        case errCh &lt;- err:<span class="cov0" title="0"></span>
-                        default:<span class="cov0" title="0"></span>
-                        }
-                }
-        }()
-        <span class="cov0" title="0">go func() </span><span class="cov0" title="0">{
-                err := libsq.ExecuteSLQ(ctx2, qc, query2, recw2)
-                if err != nil </span><span class="cov0" title="0">{
-                        cancelFn()
-                        select </span>{
-                        case errCh &lt;- err:<span class="cov0" title="0"></span>
-                        default:<span class="cov0" title="0"></span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">var (
-                rec1, rec2 record.Record
-                i          = -1
-                err        error
-                found      bool
-        )
-
-        for </span><span class="cov0" title="0">{
-                i++
-                rec1 = nil
-                rec2 = nil
-                err = nil
-
-                select </span>{
-                case err = &lt;-errCh:<span class="cov0" title="0"></span>
-                case &lt;-ctx.Done():<span class="cov0" title="0">
-                        err = errz.Err(ctx.Err())</span>
-                case rec1 = &lt;-recw1.recCh:<span class="cov0" title="0"></span>
-                }
-                <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
-                        cancelFn()
-                        log.Error("table diff", lga.Err, err)
-                        break</span>
-                }
-
-                <span class="cov0" title="0">select </span>{
-                case err = &lt;-errCh:<span class="cov0" title="0"></span>
-                case &lt;-ctx.Done():<span class="cov0" title="0">
-                        err = errz.Err(ctx.Err())</span>
-                case rec2 = &lt;-recw2.recCh:<span class="cov0" title="0"></span>
-                }
-                <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
-                        cancelFn()
-                        log.Error("table diff", lga.Err, err)
-                        break</span>
-                }
-
-                <span class="cov0" title="0">if rec1 == nil &amp;&amp; rec2 == nil </span><span class="cov0" title="0">{
-                        log.Debug("End of records")
-                        break</span>
-                }
-
-                <span class="cov0" title="0">if record.Equal(rec1, rec2) </span><span class="cov0" title="0">{
-                        continue</span>
-                }
-
-                // We've got a diff!
-                <span class="cov0" title="0">log.Debug("Found a table diff", "row", i)
-                found = true
-                break</span>
-        }
-
-        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-
-        <span class="cov0" title="0">if !found </span><span class="cov0" title="0">{
-                log.Debug("No diff")
-                return nil, nil //nolint:nilnil
-        }</span>
-
-        <span class="cov0" title="0">recDiff := &amp;recordDiff{
-                td1:      td1,
-                td2:      td2,
-                recMeta1: recw1.recMeta,
-                recMeta2: recw2.recMeta,
-                rec1:     rec1,
-                rec2:     rec2,
-                row:      i,
-        }
-
-        if err = populateRecordDiff(lines, ru.Writers.Printing, recDiff); err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-
-        <span class="cov0" title="0">return recDiff, nil</span>
-}
-
-func populateRecordDiff(lines int, pr *output.Printing, recDiff *recordDiff) error <span class="cov0" title="0">{
-        pr = pr.Clone()
-        pr.EnableColor(false)
-
-        var (
-                handleTbl1 = recDiff.td1.src.Handle + "." + recDiff.td1.tblName
-                handleTbl2 = recDiff.td2.src.Handle + "." + recDiff.td2.tblName
-
-                body1, body2 string
-                err          error
-        )
-
-        if body1, err = renderRecord2YAML(pr, recDiff.recMeta1, recDiff.rec1); err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">if body2, err = renderRecord2YAML(pr, recDiff.recMeta1, recDiff.rec2); err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        <span class="cov0" title="0">edits := myers.ComputeEdits(body1, body2)
-        recDiff.diff, err = udiff.ToUnified(
-                handleTbl1,
-                handleTbl2,
-                body1,
-                edits,
-                lines,
-        )
-        if err != nil </span><span class="cov0" title="0">{
-                return errz.Err(err)
-        }</span>
-
-        <span class="cov0" title="0">recDiff.header = fmt.Sprintf("sq diff %s %s | .[%d]",
-                handleTbl1, handleTbl2, recDiff.row)
-
-        return nil</span>
-}
-
-func renderRecord2YAML(pr *output.Printing, recMeta record.Meta, rec record.Record) (string, error) <span class="cov0" title="0">{
-        if rec == nil </span><span class="cov0" title="0">{
-                return "", nil
-        }</span>
-
-        <span class="cov0" title="0">buf := &amp;bytes.Buffer{}
-        yw := yamlw.NewRecordWriter(buf, pr)
-        if err := yw.Open(recMeta); err != nil </span><span class="cov0" title="0">{
-                return "", err
-        }</span>
-        <span class="cov0" title="0">if err := yw.WriteRecords([]record.Record{rec}); err != nil </span><span class="cov0" title="0">{
-                return "", err
-        }</span>
-        <span class="cov0" title="0">if err := yw.Flush(); err != nil </span><span class="cov0" title="0">{
-                return "", err
-        }</span>
-        <span class="cov0" title="0">if err := yw.Close(); err != nil </span><span class="cov0" title="0">{
-                return "", err
-        }</span>
-        <span class="cov0" title="0">return buf.String(), nil</span>
-}
-
-var _ libsq.RecordWriter = (*recWriter)(nil)
-
-type recWriter struct {
-        recCh   chan record.Record
-        errCh   chan error
-        recMeta record.Meta
-}
-
-// Open implements libsq.RecordWriter.
-func (d *recWriter) Open(_ context.Context, _ context.CancelFunc, recMeta record.Meta,
-) (recCh chan&lt;- record.Record, errCh &lt;-chan error, err error) <span class="cov0" title="0">{
-        d.recMeta = recMeta
-        return d.recCh, d.errCh, nil
-}</span>
-
-// Wait implements libsq.RecordWriter.
-func (d *recWriter) Wait() (written int64, err error) <span class="cov0" title="0">{
-        // We don't actually use the return values.
-        return 0, nil
-}</span>
-</pre>
-		
-		<pre class="file" id="file35" style="display: none">// Package diff contains the CLI's diff implementation.
+		<pre class="file" id="file34" style="display: none">// Package diff contains the CLI's diff implementation.
 //
 // Reference:
 // - https://github.com/aymanbagabas/go-udiff
@@ -6585,7 +6348,7 @@ func Print(w io.Writer, pr *output.Printing, header, dif string) error <span cla
 }
 </pre>
 		
-		<pre class="file" id="file36" style="display: none">// Copyright 2019 The Go Authors. All rights reserved.
+		<pre class="file" id="file35" style="display: none">// Copyright 2019 The Go Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -6756,7 +6519,7 @@ func expandEdit(edit Edit, src string) Edit <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file37" style="display: none">// Copyright 2019 The Go Authors. All rights reserved.
+		<pre class="file" id="file36" style="display: none">// Copyright 2019 The Go Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -7073,7 +6836,7 @@ func DiffTest(t *testing.T, compute func(before, after string) []diff.Edit) <spa
 }
 </pre>
 		
-		<pre class="file" id="file38" style="display: none">package udiff
+		<pre class="file" id="file37" style="display: none">package udiff
 
 // UnifiedDiff is a unified diff.
 type UnifiedDiff = unified
@@ -7085,7 +6848,7 @@ func ToUnifiedDiff(fromName, toName, content string, edits []Edit, numLines int)
 }</span>
 </pre>
 		
-		<pre class="file" id="file39" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
+		<pre class="file" id="file38" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -7266,7 +7029,7 @@ func ok(d, k int) bool <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file40" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
+		<pre class="file" id="file39" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -7324,7 +7087,7 @@ func newtriang(limit int) label <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file41" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
+		<pre class="file" id="file40" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -7806,7 +7569,7 @@ func (e *editGraph) twolcs(df, db, kf int) lcs <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file42" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
+		<pre class="file" id="file41" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -7928,7 +7691,7 @@ func min(x, y int) int <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file43" style="display: none">// Copyright 2019 The Go Authors. All rights reserved.
+		<pre class="file" id="file42" style="display: none">// Copyright 2019 The Go Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -8145,7 +7908,7 @@ func splitLines(text string) []string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file44" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
+		<pre class="file" id="file43" style="display: none">// Copyright 2022 The Go Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -8256,7 +8019,7 @@ func bytesIsASCII(s []byte) bool <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file45" style="display: none">// Copyright 2019 The Go Authors. All rights reserved.
+		<pre class="file" id="file44" style="display: none">// Copyright 2019 The Go Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -8503,6 +8266,248 @@ func (u unified) String() string <span class="cov8" title="1">{
         }
         <span class="cov8" title="1">return b.String()</span>
 }
+</pre>
+		
+		<pre class="file" id="file45" style="display: none">package diff
+
+import (
+        "bytes"
+        "context"
+        "fmt"
+
+        "github.com/neilotoole/sq/cli/diff/internal/go-udiff"
+        "github.com/neilotoole/sq/cli/diff/internal/go-udiff/myers"
+
+        "github.com/neilotoole/sq/cli/output"
+
+        "github.com/neilotoole/sq/cli/output/yamlw"
+
+        "github.com/neilotoole/sq/libsq/core/errz"
+        "github.com/neilotoole/sq/libsq/core/lg/lga"
+
+        "github.com/neilotoole/sq/libsq/core/lg"
+
+        "github.com/neilotoole/sq/libsq/core/record"
+
+        "github.com/neilotoole/sq/libsq/core/stringz"
+
+        "github.com/neilotoole/sq/libsq"
+
+        "github.com/neilotoole/sq/cli/run"
+)
+
+// findRecordDiff compares the row data in td1 and td2, returning
+// a recordDiff instance if there's a difference between the
+// equivalent rows. The function stops when it finds the first difference.
+func findRecordDiff(ctx context.Context, ru *run.Run, lines int,
+        td1, td2 *tableData,
+) (*recordDiff, error) <span class="cov0" title="0">{
+        const chSize = 100
+
+        log := lg.FromContext(ctx).
+                With("a", td1.src.Handle+"."+td1.tblName).
+                With("b", td2.src.Handle+"."+td2.tblName)
+
+        qc := &amp;libsq.QueryContext{
+                Collection:   ru.Config.Collection,
+                DBOpener:     ru.Databases,
+                JoinDBOpener: ru.Databases,
+        }
+
+        query1 := td1.src.Handle + "." + stringz.DoubleQuote(td1.tblName)
+        query2 := td2.src.Handle + "." + stringz.DoubleQuote(td2.tblName)
+
+        errCh := make(chan error, 5)
+        recw1 := &amp;recWriter{
+                recCh: make(chan record.Record, chSize),
+                errCh: errCh,
+        }
+        recw2 := &amp;recWriter{
+                recCh: make(chan record.Record, chSize),
+                errCh: errCh,
+        }
+
+        gCtx, cancelFn := context.WithCancel(ctx)
+        go func() </span><span class="cov0" title="0">{
+                err := libsq.ExecuteSLQ(gCtx, qc, query1, recw1)
+                if err != nil </span><span class="cov0" title="0">{
+                        cancelFn()
+                        select </span>{
+                        case errCh &lt;- err:<span class="cov0" title="0"></span>
+                        default:<span class="cov0" title="0"></span>
+                        }
+                }
+        }()
+        <span class="cov0" title="0">go func() </span><span class="cov0" title="0">{
+                err := libsq.ExecuteSLQ(gCtx, qc, query2, recw2)
+                if err != nil </span><span class="cov0" title="0">{
+                        cancelFn()
+                        select </span>{
+                        case errCh &lt;- err:<span class="cov0" title="0"></span>
+                        default:<span class="cov0" title="0"></span>
+                        }
+                }
+        }()
+
+        <span class="cov0" title="0">var (
+                rec1, rec2 record.Record
+                i          = -1
+                err        error
+                found      bool
+        )
+
+        for </span><span class="cov0" title="0">{
+                i++
+                rec1 = nil
+                rec2 = nil
+                err = nil
+
+                select </span>{
+                case err = &lt;-errCh:<span class="cov0" title="0"></span>
+                case &lt;-ctx.Done():<span class="cov0" title="0">
+                        err = errz.Err(ctx.Err())</span>
+                case rec1 = &lt;-recw1.recCh:<span class="cov0" title="0"></span>
+                }
+                <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                        cancelFn()
+                        log.Error("Table diff", lga.Err, err)
+                        break</span>
+                }
+
+                <span class="cov0" title="0">select </span>{
+                case err = &lt;-errCh:<span class="cov0" title="0"></span>
+                case &lt;-ctx.Done():<span class="cov0" title="0">
+                        err = errz.Err(ctx.Err())</span>
+                case rec2 = &lt;-recw2.recCh:<span class="cov0" title="0"></span>
+                }
+                <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                        cancelFn()
+                        log.Error("Table diff", lga.Err, err)
+                        break</span>
+                }
+
+                <span class="cov0" title="0">if rec1 == nil &amp;&amp; rec2 == nil </span><span class="cov0" title="0">{
+                        // End of data, no diff found
+                        break</span>
+                }
+
+                <span class="cov0" title="0">if record.Equal(rec1, rec2) </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                // We've got a diff!
+                <span class="cov0" title="0">log.Debug("Found a table diff", "row", i)
+                found = true
+                break</span>
+        }
+
+        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">if !found </span><span class="cov0" title="0">{
+                return nil, nil //nolint:nilnil
+        }</span>
+
+        <span class="cov0" title="0">recDiff := &amp;recordDiff{
+                td1:      td1,
+                td2:      td2,
+                recMeta1: recw1.recMeta,
+                recMeta2: recw2.recMeta,
+                rec1:     rec1,
+                rec2:     rec2,
+                row:      i,
+        }
+
+        if err = populateRecordDiff(lines, ru.Writers.Printing, recDiff); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return recDiff, nil</span>
+}
+
+type recordPrinterFunc func() output.RecordWriter
+
+func populateRecordDiff(lines int, pr *output.Printing, recDiff *recordDiff) error <span class="cov0" title="0">{
+        pr = pr.Clone()
+        pr.EnableColor(false)
+
+        var (
+                handleTbl1 = recDiff.td1.src.Handle + "." + recDiff.td1.tblName
+                handleTbl2 = recDiff.td2.src.Handle + "." + recDiff.td2.tblName
+
+                body1, body2 string
+                err          error
+        )
+
+        if body1, err = renderRecord2YAML(pr, recDiff.recMeta1, recDiff.rec1); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">if body2, err = renderRecord2YAML(pr, recDiff.recMeta1, recDiff.rec2); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">edits := myers.ComputeEdits(body1, body2)
+        recDiff.diff, err = udiff.ToUnified(
+                handleTbl1,
+                handleTbl2,
+                body1,
+                edits,
+                lines,
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                return errz.Err(err)
+        }</span>
+
+        <span class="cov0" title="0">recDiff.header = fmt.Sprintf("sq diff %s %s | .[%d]",
+                handleTbl1, handleTbl2, recDiff.row)
+
+        return nil</span>
+}
+
+func renderRecord2YAML(pr *output.Printing, recMeta record.Meta, rec record.Record) (string, error) <span class="cov0" title="0">{
+        if rec == nil </span><span class="cov0" title="0">{
+                return "", nil
+        }</span>
+
+        <span class="cov0" title="0">buf := &amp;bytes.Buffer{}
+        yw := yamlw.NewRecordWriter(buf, pr)
+        if err := yw.Open(recMeta); err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+        <span class="cov0" title="0">if err := yw.WriteRecords([]record.Record{rec}); err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+        <span class="cov0" title="0">if err := yw.Flush(); err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+        <span class="cov0" title="0">if err := yw.Close(); err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+        <span class="cov0" title="0">return buf.String(), nil</span>
+}
+
+var _ libsq.RecordWriter = (*recWriter)(nil)
+
+// recWriter
+type recWriter struct {
+        recCh   chan record.Record
+        errCh   chan error
+        recMeta record.Meta
+}
+
+// Open implements libsq.RecordWriter.
+func (d *recWriter) Open(_ context.Context, _ context.CancelFunc, recMeta record.Meta,
+) (recCh chan&lt;- record.Record, errCh &lt;-chan error, err error) <span class="cov0" title="0">{
+        d.recMeta = recMeta
+        return d.recCh, d.errCh, nil
+}</span>
+
+// Wait implements libsq.RecordWriter.
+func (d *recWriter) Wait() (written int64, err error) <span class="cov0" title="0">{
+        // We don't actually use Wait(), so just return zero values.
+        return 0, nil
+}</span>
 </pre>
 		
 		<pre class="file" id="file46" style="display: none">package diff
@@ -8906,7 +8911,7 @@ func ExecTableDiff(ctx context.Context, ru *run.Run, numLines int, elems *Elemen
                 }</span>
         }
 
-        <span class="cov0" title="0">recDiff, err := findDataDiffs(ctx, ru, numLines, td1, td2)
+        <span class="cov0" title="0">recDiff, err := findRecordDiff(ctx, ru, numLines, td1, td2)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
