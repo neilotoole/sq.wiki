@@ -165,7 +165,7 @@
 				
 				<option value="file54">github.com/neilotoole/sq/cli/output.go (69.6%)</option>
 				
-				<option value="file55">github.com/neilotoole/sq/cli/output/adapter.go (71.7%)</option>
+				<option value="file55">github.com/neilotoole/sq/cli/output/adapter.go (72.1%)</option>
 				
 				<option value="file56">github.com/neilotoole/sq/cli/output/csvw/csvwriter.go (75.0%)</option>
 				
@@ -1862,7 +1862,7 @@ func newConfigSetCmd() *cobra.Command <span class="cov8" title="1">{
                 Short:             "Set config value",
                 Long: `Set option value, for base config, or for a specified source.
 To get help for an individual option, use "sq config set OPTION --help".
-Use "sq config get -v" to list available options.`,
+Use "sq config ls -v" to list available options.`,
                 Example: `  # Set base output format
   $ sq config set format json
 
@@ -3703,7 +3703,7 @@ func execSLQPrint(ctx context.Context, ru *run.Run, mArgs map[string]string) err
                 Args:         mArgs,
         }
 
-        recw := output.NewRecordWriterAdapter(ru.Writers.Record)
+        recw := output.NewRecordWriterAdapter(ctx, ru.Writers.Record)
         execErr := libsq.ExecuteSLQ(ctx, qc, slq, recw)
         _, waitErr := recw.Wait()
         if execErr != nil </span><span class="cov0" title="0">{
@@ -4125,7 +4125,7 @@ func execSQLPrint(ctx context.Context, ru *run.Run, fromSrc *source.Source) erro
                 return err
         }</span>
 
-        <span class="cov8" title="1">recw := output.NewRecordWriterAdapter(ru.Writers.Record)
+        <span class="cov8" title="1">recw := output.NewRecordWriterAdapter(ctx, ru.Writers.Record)
         err = libsq.QuerySQL(ctx, dbase, recw, args[0])
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -6247,7 +6247,7 @@ func buildTableDataDiff(ctx context.Context, ru *run.Run, cfg *Config,
 
         buf1, buf2 := &amp;bytes.Buffer{}, &amp;bytes.Buffer{}
         w1, w2 := cfg.RecordWriterFn(buf1, pr), cfg.RecordWriterFn(buf2, pr)
-        recw1, recw2 := output.NewRecordWriterAdapter(w1), output.NewRecordWriterAdapter(w2)
+        recw1, recw2 := output.NewRecordWriterAdapter(ctx, w1), output.NewRecordWriterAdapter(ctx, w2)
 
         g, gCtx := errgroup.WithContext(ctx)
         g.Go(func() error </span><span class="cov0" title="0">{
@@ -10495,6 +10495,9 @@ import (
         "sync"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/options"
+        "github.com/neilotoole/sq/libsq/driver"
+
         "github.com/neilotoole/sq/libsq/core/record"
 
         "go.uber.org/atomic"
@@ -10534,14 +10537,11 @@ type RecordWriterAdapter struct {
         FlushAfterDuration time.Duration
 }
 
-// adapterRecChSize is the size of the record chan (effectively
-// the buffer) used by RecordWriterAdapter.
-// FIXME: adapterRecChSize should be user-configurable.
-const adapterRecChSize = 1000
-
 // NewRecordWriterAdapter returns a new RecordWriterAdapter.
-func NewRecordWriterAdapter(rw RecordWriter) *RecordWriterAdapter <span class="cov8" title="1">{
-        recCh := make(chan record.Record, adapterRecChSize)
+// The size of the internal buffer is controlled by driver.OptTuningRecChanSize.
+func NewRecordWriterAdapter(ctx context.Context, rw RecordWriter) *RecordWriterAdapter <span class="cov8" title="1">{
+        chSize := driver.OptTuningRecChanSize.Get(options.FromContext(ctx))
+        recCh := make(chan record.Record, chSize)
 
         return &amp;RecordWriterAdapter{rw: rw, recCh: recCh, wg: &amp;sync.WaitGroup{}, written: atomic.NewInt64(0)}
 }</span>
@@ -46960,7 +46960,7 @@ If n &lt;= 0, connections are not closed due to a connection's age.`,
                 0,
                 time.Second,
                 "Connection open timeout",
-                "Max time to wait before a connection open operation times out.",
+                "Max time to wait before a connection open timeout occurs.",
                 "source",
         )
 
@@ -53049,7 +53049,7 @@ func (h *Helper) QuerySQL(src *source.Source, query string, args ...any) (*Recor
         dbase := h.Open(src)
 
         sink := &amp;RecordSink{}
-        recw := output.NewRecordWriterAdapter(sink)
+        recw := output.NewRecordWriterAdapter(h.Context, sink)
         err := libsq.QuerySQL(h.Context, dbase, recw, query, args...)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -53082,7 +53082,7 @@ func (h *Helper) QuerySLQ(query string, args map[string]string) (*RecordSink, er
         }
 
         sink := &amp;RecordSink{}
-        recw := output.NewRecordWriterAdapter(sink)
+        recw := output.NewRecordWriterAdapter(h.Context, sink)
 
         err = libsq.ExecuteSLQ(h.Context, qc, query, recw)
         if err != nil </span><span class="cov0" title="0">{
