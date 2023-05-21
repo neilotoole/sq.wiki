@@ -213,7 +213,7 @@
 				
 				<option value="file78">github.com/neilotoole/sq/cli/output/outputx/outputx.go (0.0%)</option>
 				
-				<option value="file79">github.com/neilotoole/sq/cli/output/printing.go (65.0%)</option>
+				<option value="file79">github.com/neilotoole/sq/cli/output/printing.go (28.3%)</option>
 				
 				<option value="file80">github.com/neilotoole/sq/cli/output/raww/raww.go (78.3%)</option>
 				
@@ -2048,7 +2048,7 @@ See docs for more: https://sq.io/docs/config
 import (
         "github.com/neilotoole/sq/cli/diff"
         "github.com/neilotoole/sq/cli/flag"
-        "github.com/neilotoole/sq/cli/output/yamlw"
+        "github.com/neilotoole/sq/cli/output/jsonw"
         "github.com/neilotoole/sq/cli/run"
         "github.com/neilotoole/sq/libsq/core/options"
         "github.com/samber/lo"
@@ -2163,8 +2163,9 @@ func execDiff(cmd *cobra.Command, args []string) error <span class="cov0" title=
         }</span>
 
         <span class="cov0" title="0">diffCfg := &amp;diff.Config{
-                Lines:          OptDiffNumLines.Get(o),
-                RecordWriterFn: yamlw.NewRecordWriter,
+                Lines: OptDiffNumLines.Get(o),
+                // RecordWriterFn: yamlw.NewRecordWriter,
+                RecordWriterFn: jsonw.NewObjectRecordWriter,
         }
 
         if diffCfg.Lines &lt; 0 </span><span class="cov0" title="0">{
@@ -6216,7 +6217,6 @@ import (
         "github.com/neilotoole/sq/cli/run"
         "github.com/neilotoole/sq/libsq"
         "github.com/neilotoole/sq/libsq/core/errz"
-        "github.com/neilotoole/sq/libsq/core/stringz"
 )
 
 // buildTableDataDiff compares the row data in td1 and td2, returning
@@ -6234,13 +6234,9 @@ import (
 func buildTableDataDiff(ctx context.Context, ru *run.Run, cfg *Config,
         td1, td2 *tableData,
 ) (*tableDataDiff, error) <span class="cov0" title="0">{
-        // log := lg.FromContext(ctx).
-        //        With("a", td1.src.Handle+"."+td1.tblName).
-        //        With("b", td2.src.Handle+"."+td2.tblName)
-
         qc := run.NewQueryContext(ru)
-        query1 := td1.src.Handle + "." + stringz.DoubleQuote(td1.tblName)
-        query2 := td2.src.Handle + "." + stringz.DoubleQuote(td2.tblName)
+        query1 := td1.src.Handle + "." + td1.tblName
+        query2 := td2.src.Handle + "." + td2.tblName
 
         pr := ru.Writers.Printing.Clone()
         pr.EnableColor(false)
@@ -6251,11 +6247,21 @@ func buildTableDataDiff(ctx context.Context, ru *run.Run, cfg *Config,
 
         g, gCtx := errgroup.WithContext(ctx)
         g.Go(func() error </span><span class="cov0" title="0">{
-                return libsq.ExecuteSLQ(gCtx, qc, query1, recw1)
-        }</span>)
+                if err := libsq.ExecuteSLQ(gCtx, qc, query1, recw1); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov0" title="0">_, err := recw1.Wait()
+                return err</span>
+        })
         <span class="cov0" title="0">g.Go(func() error </span><span class="cov0" title="0">{
-                return libsq.ExecuteSLQ(gCtx, qc, query2, recw2)
-        }</span>)
+                if err := libsq.ExecuteSLQ(gCtx, qc, query2, recw2); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov0" title="0">_, err := recw2.Wait()
+                return err</span>
+        })
         <span class="cov0" title="0">if err := g.Wait(); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -17598,6 +17604,8 @@ func NewVerboseOpt(opt options.Opt, o options.Options) VerboseOpt <span class="c
 import (
         "time"
 
+        "github.com/samber/lo"
+
         "github.com/neilotoole/sq/libsq/core/timez"
 
         "github.com/fatih/color"
@@ -17784,7 +17792,7 @@ func NewPrinting() *Printing <span class="cov8" title="1">{
 }</span>
 
 // Clone returns a clone of pr.
-func (pr *Printing) Clone() *Printing <span class="cov0" title="0">{
+func (pr *Printing) CloneOld() *Printing <span class="cov0" title="0">{
         cp := func(c *color.Color) *color.Color </span><span class="cov0" title="0">{
                 x := *c
                 return &amp;x
@@ -17830,6 +17838,52 @@ func (pr *Printing) Clone() *Printing <span class="cov0" title="0">{
                 Success:                cp(pr.Success),
         }</span>
 }
+
+// Clone returns a clone of pr.
+func (pr *Printing) Clone() *Printing <span class="cov0" title="0">{
+        pr2 := &amp;Printing{
+                monochrome:             pr.monochrome,
+                FlushThreshold:         pr.FlushThreshold,
+                ShowHeader:             pr.ShowHeader,
+                Verbose:                pr.Verbose,
+                Compact:                pr.Compact,
+                Indent:                 pr.Indent,
+                Redact:                 pr.Redact,
+                FormatDatetime:         pr.FormatDatetime,
+                FormatDatetimeAsNumber: pr.FormatDatetimeAsNumber,
+                FormatTime:             pr.FormatTime,
+                FormatTimeAsNumber:     pr.FormatTimeAsNumber,
+                FormatDate:             pr.FormatDate,
+                FormatDateAsNumber:     pr.FormatDateAsNumber,
+        }
+
+        pr2.Active = lo.ToPtr(*pr.Active)
+        pr2.Bold = lo.ToPtr(*pr.Bold)
+        pr2.Bool = lo.ToPtr(*pr.Bool)
+        pr2.Bytes = lo.ToPtr(*pr.Bytes)
+        pr2.Datetime = lo.ToPtr(*pr.Datetime)
+        pr2.DiffPlus = lo.ToPtr(*pr.DiffPlus)
+        pr2.DiffMinus = lo.ToPtr(*pr.DiffMinus)
+        pr2.DiffHeader = lo.ToPtr(*pr.DiffHeader)
+        pr2.DiffSection = lo.ToPtr(*pr.DiffSection)
+        pr2.DiffNormal = lo.ToPtr(*pr.DiffNormal)
+        pr2.Duration = lo.ToPtr(*pr.Duration)
+        pr2.Error = lo.ToPtr(*pr.Error)
+        pr2.Faint = lo.ToPtr(*pr.Faint)
+        pr2.Handle = lo.ToPtr(*pr.Handle)
+        pr2.Header = lo.ToPtr(*pr.Header)
+        pr2.Hilite = lo.ToPtr(*pr.Hilite)
+        pr2.Key = lo.ToPtr(*pr.Key)
+        pr2.Location = lo.ToPtr(*pr.Location)
+        pr2.Null = lo.ToPtr(*pr.Null)
+        pr2.Normal = lo.ToPtr(*pr.Normal)
+        pr2.Number = lo.ToPtr(*pr.Number)
+        pr2.Punc = lo.ToPtr(*pr.Punc)
+        pr2.String = lo.ToPtr(*pr.String)
+        pr2.Success = lo.ToPtr(*pr.Success)
+
+        return pr2
+}</span>
 
 // LogValue implements slog.LogValuer.
 func (pr *Printing) LogValue() slog.Value <span class="cov0" title="0">{
