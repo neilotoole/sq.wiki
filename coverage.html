@@ -167,7 +167,7 @@
 				
 				<option value="file55">github.com/neilotoole/sq/cli/output/adapter.go (72.1%)</option>
 				
-				<option value="file56">github.com/neilotoole/sq/cli/output/csvw/csvwriter.go (74.4%)</option>
+				<option value="file56">github.com/neilotoole/sq/cli/output/csvw/csvw.go (69.0%)</option>
 				
 				<option value="file57">github.com/neilotoole/sq/cli/output/csvw/pingwriter.go (82.4%)</option>
 				
@@ -10753,23 +10753,27 @@ func (w *RecordWriter) WriteRecords(recs []record.Record) error <span class="cov
                         case nil:<span class="cov8" title="1"></span>
                                 // nil is rendered as empty string, which this cell already is
                         case *int64:<span class="cov8" title="1">
-                                fields[i] = strconv.FormatInt(*val, 10)</span>
+                                fields[i] = w.pr.Number.Sprint(strconv.FormatInt(*val, 10))</span>
                         case *string:<span class="cov8" title="1">
-                                fields[i] = *val</span>
+                                fields[i] = w.pr.String.Sprint(*val)</span>
                         case *bool:<span class="cov8" title="1">
-                                fields[i] = strconv.FormatBool(*val)</span>
+                                fields[i] = w.pr.Bool.Sprint(*val)</span>
                         case *float64:<span class="cov0" title="0">
-                                fields[i] = fmt.Sprintf("%v", *val)</span>
+                                fields[i] = w.pr.Number.Sprintf("%v", *val)</span>
                         case *[]byte:<span class="cov0" title="0">
-                                fields[i] = fmt.Sprintf("%v", string(*val))</span>
+                                var size int
+                                if val != nil </span><span class="cov0" title="0">{
+                                        size = len(*val)
+                                }</span>
+                                <span class="cov0" title="0">fields[i] = w.pr.Bytes.Sprintf("[%d bytes]", size)</span>
                         case *time.Time:<span class="cov8" title="1">
                                 switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                                 default:<span class="cov8" title="1">
-                                        fields[i] = w.pr.FormatDatetime(*val)</span>
+                                        fields[i] = w.pr.Datetime.Sprint(w.pr.FormatDatetime(*val))</span>
                                 case kind.Time:<span class="cov8" title="1">
-                                        fields[i] = w.pr.FormatTime(*val)</span>
+                                        fields[i] = w.pr.Datetime.Sprint(w.pr.FormatTime(*val))</span>
                                 case kind.Date:<span class="cov8" title="1">
-                                        fields[i] = w.pr.FormatDate(*val)</span>
+                                        fields[i] = w.pr.Datetime.Sprint(w.pr.FormatDate(*val))</span>
                                 }
                         }
                 }
