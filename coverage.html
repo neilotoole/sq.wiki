@@ -10765,7 +10765,7 @@ func (w *RecordWriter) WriteRecords(recs []record.Record) error <span class="cov
                                 if val != nil </span><span class="cov0" title="0">{
                                         size = len(*val)
                                 }</span>
-                                <span class="cov0" title="0">fields[i] = w.pr.Bytes.Sprintf("[%d]byte", size)</span>
+                                <span class="cov0" title="0">fields[i] = w.pr.Bytes.Sprintf("[%d bytes]", size)</span>
                         case *time.Time:<span class="cov8" title="1">
                                 switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                                 default:<span class="cov8" title="1">
