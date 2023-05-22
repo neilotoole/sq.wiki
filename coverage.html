@@ -6260,6 +6260,10 @@ import (
         "bytes"
         "context"
         "fmt"
+        "time"
+
+        "github.com/neilotoole/sq/libsq/core/options"
+        "github.com/neilotoole/sq/libsq/driver"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
@@ -6361,55 +6365,137 @@ func buildTableDataDiff(ctx context.Context, ru *run.Run, cfg *Config,
 
 // execSourceDataDiff executes a diff all tables found in either source.
 func execSourceDataDiff(ctx context.Context, ru *run.Run, cfg *Config, sd1, sd2 *sourceData) error <span class="cov0" title="0">{
+        o := options.FromContext(ctx)
+
         allTblNames := append(sd1.srcMeta.TableNames(), sd2.srcMeta.TableNames()...)
         allTblNames = lo.Uniq(allTblNames)
         slices.Sort(allTblNames)
 
-        tblDataDiffs := make([]*tableDataDiff, 0, len(allTblNames))
-        for _, tbl := range allTblNames </span><span class="cov0" title="0">{
-                select </span>{
-                case &lt;-ctx.Done():<span class="cov0" title="0">
-                        return errz.Err(ctx.Err())</span>
-                default:<span class="cov0" title="0"></span>
-                }
-                <span class="cov0" title="0">td1 := &amp;tableData{
-                        tblName: tbl,
-                        src:     sd1.src,
-                        srcMeta: sd1.srcMeta,
-                }
-                td2 := &amp;tableData{
-                        tblName: tbl,
-                        src:     sd2.src,
-                        srcMeta: sd2.srcMeta,
-                }
+        diffs := make([]*tableDataDiff, len(allTblNames))
 
-                tblDataDiff, err := buildTableDataDiff(ctx, ru, cfg, td1, td2)
-                if err != nil </span><span class="cov0" title="0">{
-                        return err
-                }</span>
+        // mIndex is a map of table name to its index in allTblNames.
+        mIndex := make(map[string]int, len(allTblNames))
+        for i := range allTblNames </span><span class="cov0" title="0">{
+                mIndex[allTblNames[i]] = i
+        }</span>
 
-                <span class="cov0" title="0">if tblDataDiff != nil </span><span class="cov0" title="0">{
-                        tblDataDiffs = append(tblDataDiffs, tblDataDiff)
-                }</span>
+        <span class="cov0" title="0">g, gCtx := errgroup.WithContext(ctx)
+        g.SetLimit(driver.OptTuningErrgroupLimit.Get(o))
+        diffCh := make(chan *tableDataDiff, driver.OptTuningRecChanSize.Get(o))
+
+        printErrCh := make(chan error, 1)
+        printIndex := 0
+
+        go func() </span><span class="cov0" title="0">{
+                // This is the read/print goroutine. Further down, in an errgroup, we spin
+                // up multiple goroutines to build a tableDataDiff for each table. Those
+                // errgroup goroutines write their results to diffCh. But they can be sent
+                // on diffCh in any order.
+                //
+                // This goroutine reads *tblDataDiff from diffCh, and looks up the index
+                // of that table in mIndex. Then, it sets diffs[i] with the tableDataDiff.
+                //
+                // Note that we want to print the diffs in the order specified by
+                // allTblNames. A printIndex counter is maintained. After the goroutine
+                // inserts a value into diffs, we then check if the next (as defined by
+                // printIndex) element of diffs is non-nil. If so, the goroutine prints
+                // that diff, and advances the printIndex counter.
+
+                defer func() </span><span class="cov0" title="0">{ close(printErrCh) }</span>()
+
+                <span class="cov0" title="0">var tblDataDiff *tableDataDiff
+                for </span><span class="cov0" title="0">{
+                        select </span>{
+                        case &lt;-gCtx.Done():<span class="cov0" title="0">
+                                return</span>
+                        case tblDataDiff = &lt;-diffCh:<span class="cov0" title="0">
+                                if tblDataDiff == nil </span><span class="cov0" title="0">{
+                                        // Channel is closed, means we're done.
+                                        return
+                                }</span>
+                        }
+
+                        <span class="cov0" title="0">diffIndex, ok := mIndex[tblDataDiff.td1.tblName]
+                        if !ok </span><span class="cov0" title="0">{
+                                // Shouldn't happen
+                                err := errz.Errorf("Index not found for table: %s", tblDataDiff.td1.tblName)
+                                printErrCh &lt;- err
+                                return
+                        }</span>
+
+                        // Put tblDataDiff into diffs.
+                        <span class="cov0" title="0">diffs[diffIndex] = tblDataDiff
+
+                        // Now check if the next diff is available to print.
+                        for </span><span class="cov0" title="0">{
+                                select </span>{
+                                case &lt;-gCtx.Done():<span class="cov0" title="0">
+                                        return</span>
+                                default:<span class="cov0" title="0"></span>
+                                }
+
+                                <span class="cov0" title="0">if printIndex &gt;= len(diffs) </span><span class="cov0" title="0">{
+                                        return
+                                }</span>
+
+                                <span class="cov0" title="0">if diffs[printIndex] == nil </span><span class="cov0" title="0">{
+                                        break</span>
+                                }
+
+                                <span class="cov0" title="0">tblDataDiff = diffs[printIndex]
+                                if err := Print(ru.Out, ru.Writers.Printing, tblDataDiff.header, tblDataDiff.diff); err != nil </span><span class="cov0" title="0">{
+                                        printErrCh &lt;- err
+                                        return
+                                }</span>
+
+                                <span class="cov0" title="0">printIndex++</span>
+                        }
+                }
+        }()
+
+        <span class="cov0" title="0">for _, tblName := range allTblNames </span><span class="cov0" title="0">{
+                tblName := tblName
+
+                // Add a little delay to allow the goroutine to get a head start
+                // on its successors. Benchmark: does this actually help?
+                time.Sleep(time.Microsecond * 10)
+
+                g.Go(func() error </span><span class="cov0" title="0">{
+                        select </span>{
+                        case &lt;-gCtx.Done():<span class="cov0" title="0">
+                                return errz.Err(gCtx.Err())</span>
+                        default:<span class="cov0" title="0"></span>
+                        }
+
+                        <span class="cov0" title="0">td1 := &amp;tableData{
+                                tblName: tblName,
+                                src:     sd1.src,
+                                srcMeta: sd1.srcMeta,
+                        }
+                        td2 := &amp;tableData{
+                                tblName: tblName,
+                                src:     sd2.src,
+                                srcMeta: sd2.srcMeta,
+                        }
+
+                        tblDataDiff, err := buildTableDataDiff(gCtx, ru, cfg, td1, td2)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+
+                        <span class="cov0" title="0">diffCh &lt;- tblDataDiff
+                        return nil</span>
+                })
         }
 
-        <span class="cov0" title="0">slices.SortFunc(tblDataDiffs, func(a, b *tableDataDiff) bool </span><span class="cov0" title="0">{
-                return a.td1.tblName &lt; b.td1.tblName
-        }</span>)
+        <span class="cov0" title="0">if err := g.Wait(); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">close(diffCh)
 
-        <span class="cov0" title="0">for _, tblDataDiff := range tblDataDiffs </span><span class="cov0" title="0">{
-                select </span>{
-                case &lt;-ctx.Done():<span class="cov0" title="0">
-                        return errz.Err(ctx.Err())</span>
-                default:<span class="cov0" title="0"></span>
-                }
-
-                <span class="cov0" title="0">if err := Print(ru.Out, ru.Writers.Printing, tblDataDiff.header, tblDataDiff.diff); err != nil </span><span class="cov0" title="0">{
-                        return err
-                }</span>
-        }
-
-        <span class="cov0" title="0">return nil</span>
+        // This has the effect of waiting until the print goroutine completes.
+        err := &lt;-printErrCh
+        return err</span>
 }
 </pre>
 		
