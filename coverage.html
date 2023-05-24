@@ -289,7 +289,7 @@
 				
 				<option value="file116">github.com/neilotoole/sq/drivers/mysql/errors.go (54.5%)</option>
 				
-				<option value="file117">github.com/neilotoole/sq/drivers/mysql/metadata.go (7.7%)</option>
+				<option value="file117">github.com/neilotoole/sq/drivers/mysql/metadata.go (6.5%)</option>
 				
 				<option value="file118">github.com/neilotoole/sq/drivers/mysql/mysql.go (10.0%)</option>
 				
@@ -451,7 +451,7 @@
 				
 				<option value="file197">github.com/neilotoole/sq/libsq/driver/dialect/dialect.go (80.0%)</option>
 				
-				<option value="file198">github.com/neilotoole/sq/libsq/driver/driver.go (69.4%)</option>
+				<option value="file198">github.com/neilotoole/sq/libsq/driver/driver.go (66.2%)</option>
 				
 				<option value="file199">github.com/neilotoole/sq/libsq/driver/record.go (36.5%)</option>
 				
@@ -25125,11 +25125,16 @@ func isErrTooManyConnections(err error) bool <span class="cov0" title="0">{
 import (
         "context"
         "database/sql"
+        "errors"
         "fmt"
         "reflect"
         "strconv"
         "strings"
         "time"
+
+        "github.com/go-sql-driver/mysql"
+
+        "github.com/samber/lo"
 
         "github.com/neilotoole/sq/libsq/core/record"
 
@@ -25479,11 +25484,6 @@ func getDBProperties(ctx context.Context, db sqlz.DB) (map[string]any, error) <s
 }
 
 // getAllTblMetas returns TableMetadata for each table/view in db.
-//
-// NOTE: getAllTblMetas has the potential to become deadlocked. It spawns
-// a number of goroutines, which can bump up against the max conn limit.
-// This function should be revisited to see if there's a better way
-// to implement it.
 func getAllTblMetas(ctx context.Context, db sqlz.DB) ([]*source.TableMetadata, error) <span class="cov0" title="0">{
         log := lg.FromContext(ctx)
 
@@ -25510,16 +25510,13 @@ ORDER BY c.TABLE_NAME ASC, c.ORDINAL_POSITION ASC`
         // |sakila      |actor     |BASE TABLE|             |32768     |last_update|4               |          |timestamp|timestamp           |NO         |CURRENT_TIMESTAMP|              |on update CURRENT_TIMESTAMP|
         // |sakila      |actor_info|VIEW      |VIEW         |NULL      |actor_id   |1               |          |smallint |smallint(5) unsigned|NO         |0                |              |                           |
 
-        var tblMetas []*source.TableMetadata
-        var schema string
-        var curTblName, curTblType, curTblComment sql.NullString
-        var curTblSize sql.NullInt64
-        var curTblMeta *source.TableMetadata
-
-        // g is an errgroup for fetching the
-        // row count for each table.
-        g, gCtx := errgroup.WithContext(ctx)
-        g.SetLimit(driver.OptTuningErrgroupLimit.Get(options.FromContext(ctx)))
+        var (
+                tblMetas                              []*source.TableMetadata
+                schema                                string
+                curTblName, curTblType, curTblComment sql.NullString
+                curTblSize                            sql.NullInt64
+                curTblMeta                            *source.TableMetadata
+        )
 
         rows, err := db.QueryContext(ctx, query)
         if err != nil </span><span class="cov0" title="0">{
@@ -25564,27 +25561,7 @@ ORDER BY c.TABLE_NAME ASC, c.ORDINAL_POSITION ASC`
                                 curTblMeta.Size = &amp;size
                         }</span>
 
-                        <span class="cov0" title="0">tblMetas = append(tblMetas, curTblMeta)
-
-                        rowCountTbl, rowCount, i := curTblName.String, &amp;curTblMeta.RowCount, len(tblMetas)-1
-                        g.Go(func() error </span><span class="cov0" title="0">{
-                                gErr := db.QueryRowContext(gCtx, "SELECT COUNT(*) FROM `"+rowCountTbl+"`").Scan(rowCount)
-                                if gErr != nil </span><span class="cov0" title="0">{
-                                        if hasErrCode(gErr, errNumTableNotExist) </span><span class="cov0" title="0">{
-                                                // The table was probably dropped while we were collecting
-                                                // metadata, but that's ok. We set the element to nil
-                                                // and we'll filter it out later.
-                                                log.Debug("Failed to get row count for table: ignoring error",
-                                                        lga.Table, curTblName.String,
-                                                        lga.Err, gErr)
-                                                tblMetas[i] = nil
-                                                return nil
-                                        }</span>
-
-                                        <span class="cov0" title="0">return errw(gErr)</span>
-                                }
-                                <span class="cov0" title="0">return nil</span>
-                        })
+                        <span class="cov0" title="0">tblMetas = append(tblMetas, curTblMeta)</span>
                 }
 
                 <span class="cov0" title="0">col := &amp;source.ColMetadata{
@@ -25609,11 +25586,6 @@ ORDER BY c.TABLE_NAME ASC, c.ORDINAL_POSITION ASC`
                 <span class="cov0" title="0">curTblMeta.Columns = append(curTblMeta.Columns, col)</span>
         }
 
-        <span class="cov0" title="0">err = g.Wait()
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-
         <span class="cov0" title="0">err = rows.Err()
         if err != nil </span><span class="cov0" title="0">{
                 return nil, errw(err)
@@ -25623,14 +25595,153 @@ ORDER BY c.TABLE_NAME ASC, c.ORDINAL_POSITION ASC`
         // count for the table (which can happen if the table is dropped
         // during the metadata collection process). So we filter out any
         // nil elements.
-        <span class="cov0" title="0">retTblMetas := make([]*source.TableMetadata, 0, len(tblMetas))
+        <span class="cov0" title="0">tblMetas = lo.Reject(tblMetas, func(item *source.TableMetadata, index int) bool </span><span class="cov0" title="0">{
+                return item == nil
+        }</span>)
+
+        <span class="cov0" title="0">tblNames := make([]string, 0, len(tblMetas))
         for i := range tblMetas </span><span class="cov0" title="0">{
                 if tblMetas[i] != nil </span><span class="cov0" title="0">{
-                        retTblMetas = append(retTblMetas, tblMetas[i])
+                        tblNames = append(tblNames, tblMetas[i].Name)
                 }</span>
         }
 
-        <span class="cov0" title="0">return retTblMetas, nil</span>
+        // We still need to populate table row counts.
+        <span class="cov0" title="0">var mTblRowCounts map[string]int64
+        if mTblRowCounts, err = getTableRowCountsBatch(ctx, db, tblNames); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">for i := range tblMetas </span><span class="cov0" title="0">{
+                tblMetas[i].RowCount = mTblRowCounts[tblMetas[i].Name]
+        }</span>
+
+        <span class="cov0" title="0">return tblMetas, nil</span>
+}
+
+// getTableRowCountsBatch invokes getTableRowCounts, but batches tblNames
+// into chunks, because MySQL will error if the query becomes too large.
+func getTableRowCountsBatch(ctx context.Context, db sqlz.DB, tblNames []string) (map[string]int64, error) <span class="cov0" title="0">{
+        // TODO: What value should batchSize be?
+        const batchSize = 100
+        var (
+                all     = map[string]int64{}
+                batches = lo.Chunk(tblNames, batchSize)
+        )
+
+        for i := range batches </span><span class="cov0" title="0">{
+                got, err := getTableRowCounts(ctx, db, batches[i])
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+
+                <span class="cov0" title="0">for k, v := range got </span><span class="cov0" title="0">{
+                        all[k] = v
+                }</span>
+        }
+
+        <span class="cov0" title="0">return all, nil</span>
+}
+
+// getTableRowCounts returns a map of table name to count of rows
+// in that table, as returned by "SELECT COUNT(*) FROM tblName".
+// If a table does not exist, the error is logged, but then
+// disregarded, as it's possible that a table can be deleted during
+// the operation. Thus the length of the returned map may be less
+// than len(tblNames).
+func getTableRowCounts(ctx context.Context, db sqlz.DB, tblNames []string) (map[string]int64, error) <span class="cov0" title="0">{
+        log := lg.FromContext(ctx)
+
+        var rows *sql.Rows
+        var err error
+
+        for </span><span class="cov0" title="0">{
+                if len(tblNames) == 0 </span><span class="cov0" title="0">{
+                        return map[string]int64{}, nil
+                }</span>
+
+                <span class="cov0" title="0">var qb strings.Builder
+                for i := 0; i &lt; len(tblNames); i++ </span><span class="cov0" title="0">{
+                        if i &gt; 0 </span><span class="cov0" title="0">{
+                                qb.WriteString("\nUNION\n")
+                        }</span>
+                        <span class="cov0" title="0">qb.WriteString(fmt.Sprintf("SELECT %s AS tn, COUNT(*) AS rc FROM %s",
+                                stringz.SingleQuote(tblNames[i]), stringz.BacktickQuote(tblNames[i])))</span>
+                }
+
+                <span class="cov0" title="0">query := qb.String()
+                rows, err = db.QueryContext(ctx, query)
+                if err == nil </span><span class="cov0" title="0">{
+                        // The query is good, continue below.
+                        break</span>
+                }
+
+                <span class="cov0" title="0">err = errw(err)
+                if errz.IsErrNotExist(err) </span><span class="cov0" title="0">{
+                        // Sometimes a table can get deleted during the operation. If so,
+                        // we just remove that table from the list, and try again.
+                        // We could also do this entire thing in a transaction, but where's
+                        // the fun in that...
+                        schema, tblName, ok := extractTblNameFromNotExistErr(err)
+                        if ok </span><span class="cov0" title="0">{
+                                log.Warn("Table doesn't exist, will try again without that table",
+                                        lga.Schema, schema, lga.Table, tblName)
+                                tblNames = lo.Without(tblNames, tblName)
+                                continue</span>
+                        }
+                }
+                <span class="cov0" title="0">return nil, err</span>
+        }
+
+        <span class="cov0" title="0">defer lg.WarnIfCloseError(log, lgm.CloseDBRows, rows)
+
+        var (
+                m       = make(map[string]int64, len(tblNames))
+                count   int64
+                tblName string
+        )
+        for rows.Next() </span><span class="cov0" title="0">{
+                if err = rows.Scan(&amp;tblName, &amp;count); err != nil </span><span class="cov0" title="0">{
+                        return nil, errw(err)
+                }</span>
+
+                <span class="cov0" title="0">m[tblName] = count</span>
+        }
+
+        <span class="cov0" title="0">if err = rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return nil, errw(err)
+        }</span>
+
+        <span class="cov0" title="0">return m, nil</span>
+}
+
+// extractTblNameFromNotExistErr is a filthy hack to extract schema
+// and table from err 1146 (table doesn't exist).
+func extractTblNameFromNotExistErr(err error) (schema, table string, ok bool) <span class="cov0" title="0">{
+        if err == nil </span><span class="cov0" title="0">{
+                return "", "", false
+        }</span>
+
+        <span class="cov0" title="0">var e *mysql.MySQLError
+        if !errors.As(err, &amp;e) </span><span class="cov0" title="0">{
+                return "", "", false
+        }</span>
+
+        <span class="cov0" title="0">if e.Number != errNumTableNotExist </span><span class="cov0" title="0">{
+                return "", "", false
+        }</span>
+
+        <span class="cov0" title="0">s := strings.TrimSuffix(strings.TrimPrefix(e.Message, "Table '"), "' doesn't exist")
+
+        if s == "" </span><span class="cov0" title="0">{
+                return "", "", false
+        }</span>
+
+        <span class="cov0" title="0">if schema, table, ok = strings.Cut(s, "."); ok </span><span class="cov0" title="0">{
+                return schema, table, ok
+        }</span>
+
+        <span class="cov0" title="0">return "", "", false</span>
 }
 
 // newInsertMungeFunc is lifted from driver.DefaultInsertMungeFunc.
@@ -29930,21 +30041,20 @@ GROUP BY database_id) AS total_size_bytes`
                         default:<span class="cov0" title="0"></span>
                         }
 
-                        <span class="cov0" title="0">var tblMeta *source.TableMetadata
-                        tblMeta, err = getTableMetadata(gCtx, db, catalog, schema, tblNames[i], tblTypes[i])
-                        if err != nil </span><span class="cov0" title="0">{
-                                if hasErrCode(err, errCodeObjectNotExist) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tblMeta, gErr := getTableMetadata(gCtx, db, catalog, schema, tblNames[i], tblTypes[i])
+                        if gErr != nil </span><span class="cov0" title="0">{
+                                if hasErrCode(gErr, errCodeObjectNotExist) </span><span class="cov0" title="0">{
                                         // This can happen if the table is dropped while
                                         // we're collecting metadata. We log a warning and continue.
                                         log.Warn("Table metadata: table not found (continuing regardless)",
                                                 lga.Table, tblNames[i],
-                                                lga.Err, err,
+                                                lga.Err, gErr,
                                         )
 
                                         return nil
                                 }</span>
 
-                                <span class="cov0" title="0">return err</span>
+                                <span class="cov0" title="0">return gErr</span>
                         }
                         <span class="cov0" title="0">tblMetas[i] = tblMeta
                         return nil</span>
@@ -47847,8 +47957,11 @@ func OpeningPing(ctx context.Context, src *source.Source, db *sql.DB) error <spa
         defer cancelFn()
 
         if err := db.PingContext(ctx); err != nil </span><span class="cov0" title="0">{
-                lg.WarnIfCloseError(lg.FromContext(ctx), lgm.CloseDB, db)
-                return errz.Wrapf(err, "open %s", src.Handle)
+                err = errz.Wrapf(err, "open ping %s", src.Handle)
+                log := lg.FromContext(ctx)
+                log.Error("Failed opening ping", lga.Src, src, lga.Err, err)
+                lg.WarnIfCloseError(log, lgm.CloseDB, db)
+                return err
         }</span>
 
         <span class="cov8" title="1">return nil</span>
