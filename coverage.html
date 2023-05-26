@@ -311,7 +311,7 @@
 				
 				<option value="file127">github.com/neilotoole/sq/drivers/sqlite3/render.go (61.3%)</option>
 				
-				<option value="file128">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (60.2%)</option>
+				<option value="file128">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (60.3%)</option>
 				
 				<option value="file129">github.com/neilotoole/sq/drivers/sqlserver/errors.go (60.0%)</option>
 				
@@ -2118,19 +2118,27 @@ func newDiffCmd() *cobra.Command <span class="cov8" title="1">{
         cmd := &amp;cobra.Command{
                 Use:   "diff @HANDLE1[.TABLE] @HANDLE2[.TABLE] [--data]",
                 Short: "BETA: Compare sources, or tables",
-                Long: `BETA: Compare the metadata or row data of sources or tables.
+                Long: `BETA: Compare metadata, or row data, of sources and tables.
 
-CAUTION: This feature is in BETA testing. Please report any issues:
+CAUTION: This feature is in beta testing. Please report any issues:
 
   https://github.com/neilotoole/sq/issues/new/choose
 
-When comparing sources ("source diff"), by default the source overview, schema,
-and table row counts are compared. Row data is not compared.
+When comparing sources ("source diff"), the default behavior is to diff the
+source overview, schema, and table row counts. Table row data is not compared.
 
-When comparing tables ("table diff"), by default the table schema and table
-row counts are compared. Row data is not compared.
+When comparing tables ("table diff"), the default is to diff table schema and
+row counts. Table row data is not compared.
 
-Use flags to specify the elements you want to compare. See the examples.
+Use flags to specify the elements you want to compare. The available
+elements are:
+
+  --overview   source metadata, without schema (source diff only)
+  --dbprops    database/server properties (source diff only)
+  --schema     schema structure, for database or individual table
+  --counts     show row counts when using --schema
+  --data       row data values
+  --all        all of the above
 
 Flag --data diffs the values of each row in the compared tables. Use with
 caution with large tables.
@@ -2146,7 +2154,7 @@ available formats are:
 
 The default format can be changed via:
 
-  $ sq config set diff.data.format
+  $ sq config set diff.data.format FORMAT
 
 The --format flag only applies with data diffs (--data). Metadata diffs are
 always output in YAML.
@@ -2156,7 +2164,7 @@ Note that --overview and --dbprops only apply to source diffs, not table diffs.
 Flag --unified (-U) controls the number of lines to show surrounding a diff.
 The default (3) can be changed via:
 
-  $ sq config set diff.lines`,
+  $ sq config set diff.lines N`,
                 Args: cobra.ExactArgs(2),
                 ValidArgsFunction: (&amp;handleTableCompleter{
                         handleRequired: true,
@@ -2180,7 +2188,7 @@ The default (3) can be changed via:
   $ sq diff @prod/sakila @staging/sakila --dbprops
 
   # Compare source overview, and DB properties.
-  $ sq diff @prod/sakila @staging/sakila -OP
+  $ sq diff @prod/sakila @staging/sakila -OB
 
   # Diff sources, but only compare schema.
   $ sq diff @prod/sakila @staging/sakila --schema
@@ -2188,23 +2196,23 @@ The default (3) can be changed via:
   # Compare schema table structure, and row counts.
   $ sq diff @prod/sakila @staging/sakila --SN
 
-  # Compare the data of each table. Caution: may be slow.
-  $ sq diff @prod/sakila @staging/sakila --data
-
   # Compare everything, including table data. Caution: can be slow.
   $ sq diff @prod/sakila @staging/sakila --all
 
-  # Compare metadata of actor table in prod vs staging
+  # Compare metadata of actor table in prod vs staging.
   $ sq diff @prod/sakila.actor @staging/sakila.actor
 
   Row data diff
   -------------
 
-  # Compare data in the actor tables. Caution: can be slow.
+  # Compare data in the actor tables.
   $ sq diff @prod/sakila.actor @staging/sakila.actor --data
 
   # Compare data in the actor tables, but output in JSONL.
-  $ sq diff @prod/sakila.actor @staging/sakila.actor --data --format jsonl`,
+  $ sq diff @prod/sakila.actor @staging/sakila.actor --data --format jsonl
+
+  # Compare data in all tables and views. Caution: may be slow.
+  $ sq diff @prod/sakila @staging/sakila --data`,
         }
 
         addOptionFlag(cmd.Flags(), OptDiffNumLines)
@@ -2530,25 +2538,31 @@ database. The flag is disregarded when inspecting a table.
 Use the --verbose flag to see more detail in some output formats.
 
 If @HANDLE is not provided, the active data source is assumed.`,
-                Example: `  # Inspect active data source
+                Example: `  # Inspect active data source.
   $ sq inspect
 
-  # Inspect @pg1 data source
+  # Inspect @pg1 data source.
   $ sq inspect @pg1
 
-  # Inspect @pg1 data source, showing verbose output
+  # Inspect @pg1 data source, showing verbose output.
   $ sq inspect -v @pg1
 
-  # Show DB properties for @pg1
+  # Show output in JSON (useful for piping to jq).
+  $ sq inspect --json @pg1
+
+  # Show output in YAML.
+  $ sq inspect --yaml @pg1
+
+  # Show DB properties for @pg1.
   $ sq inspect --dbprops @pg1
 
-  # Inspect 'actor' in @pg1 data source
+  # Inspect table "actor" in @pg1 data source.
   $ sq inspect @pg1.actor
 
-  # Inspect 'actor' in active data source
+  # Inspect "actor" in active data source.
   $ sq inspect .actor
 
-  # Inspect piped data
+  # Inspect piped data.
   $ cat data.xlsx | sq inspect`,
         }
 
@@ -6656,8 +6670,8 @@ func (td *tableData) clone() *tableData <span class="cov0" title="0">{ //nolint:
         }</span>
 }
 
-// sourceDiff is a container for a source diff.
-type sourceDiff struct {
+// sourceOverviewDiff is a container for a source overview diff.
+type sourceOverviewDiff struct {
         sd1, sd2 *sourceData
         header   string
         diff     string
@@ -8946,7 +8960,7 @@ func renderSourceMeta2YAML(sm *source.Metadata) (string, error) <span class="cov
                 DBVersion:  sm.DBVersion,
                 User:       sm.User,
                 Size:       sm.Size,
-                TableCount: int64(len(sm.Tables)),
+                TableCount: sm.TableCount,
         }
 
         b, err := ioz.MarshalYAML(smr)
@@ -9068,7 +9082,7 @@ func ExecSourceDiff(ctx context.Context, ru *run.Run, cfg *Config,
         }</span>
 
         <span class="cov0" title="0">if elems.Overview </span><span class="cov0" title="0">{
-                srcDiff, err := buildSourceSummaryDiff(cfg, sd1, sd2)
+                srcDiff, err := buildSourceOverviewDiff(cfg, sd1, sd2)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
@@ -9147,7 +9161,7 @@ func buildSourceTableDiffs(ctx context.Context, cfg *Config, showRowCounts bool,
         <span class="cov0" title="0">return diffs, nil</span>
 }
 
-func buildSourceSummaryDiff(cfg *Config, sd1, sd2 *sourceData) (*sourceDiff, error) <span class="cov0" title="0">{
+func buildSourceOverviewDiff(cfg *Config, sd1, sd2 *sourceData) (*sourceOverviewDiff, error) <span class="cov0" title="0">{
         var (
                 body1, body2 string
                 err          error
@@ -9172,10 +9186,10 @@ func buildSourceSummaryDiff(cfg *Config, sd1, sd2 *sourceData) (*sourceDiff, err
                 return nil, errz.Err(err)
         }</span>
 
-        <span class="cov0" title="0">diff := &amp;sourceDiff{
+        <span class="cov0" title="0">diff := &amp;sourceOverviewDiff{
                 sd1:    sd1,
                 sd2:    sd2,
-                header: fmt.Sprintf("sq diff --summary %s %s", sd1.handle, sd2.handle),
+                header: fmt.Sprintf("sq diff --overview %s %s", sd1.handle, sd2.handle),
                 diff:   unified,
         }
 
@@ -25486,7 +25500,9 @@ func getSourceMetadata(ctx context.Context, src *source.Source, db sqlz.DB) (*so
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">return md, nil</span>
+        <span class="cov0" title="0">md.TableCount = int64(len(md.Tables))
+
+        return md, nil</span>
 }
 
 func setSourceSummaryMeta(ctx context.Context, db sqlz.DB, md *source.Metadata) error <span class="cov0" title="0">{
@@ -26948,7 +26964,9 @@ current_setting('server_version'), version(), "current_user"()`
                         md.Tables = append(md.Tables, tblMetas[i])
                 }</span>
         }
-        <span class="cov0" title="0">return md, nil</span>
+
+        <span class="cov0" title="0">md.TableCount = int64(len(tblNames))
+        return md, nil</span>
 }
 
 func getPgSettings(ctx context.Context, db sqlz.DB) (map[string]any, error) <span class="cov0" title="0">{
@@ -29752,7 +29770,7 @@ func (d *database) TableMetadata(ctx context.Context, tblName string) (*source.T
 func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error) <span class="cov8" title="1">{
         // https://stackoverflow.com/questions/9646353/how-to-find-sqlite-database-file-version
 
-        meta := &amp;source.Metadata{Handle: d.src.Handle, Driver: Type, DBDriver: dbDrvr}
+        md := &amp;source.Metadata{Handle: d.src.Handle, Driver: Type, DBDriver: dbDrvr}
 
         dsn, err := PathFromLocation(d.src)
         if err != nil </span><span class="cov0" title="0">{
@@ -29761,34 +29779,36 @@ func (d *database) SourceMetadata(ctx context.Context) (*source.Metadata, error)
 
         <span class="cov8" title="1">const q = "SELECT sqlite_version(), (SELECT name FROM pragma_database_list ORDER BY seq limit 1);"
 
-        err = d.db.QueryRowContext(ctx, q).Scan(&amp;meta.DBVersion, &amp;meta.Schema)
+        err = d.db.QueryRowContext(ctx, q).Scan(&amp;md.DBVersion, &amp;md.Schema)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, errw(err)
         }</span>
 
-        <span class="cov8" title="1">meta.DBProduct = "SQLite3 v" + meta.DBVersion
+        <span class="cov8" title="1">md.DBProduct = "SQLite3 v" + md.DBVersion
 
         fi, err := os.Stat(dsn)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, errw(err)
         }</span>
 
-        <span class="cov8" title="1">meta.Size = fi.Size()
-        meta.Name = fi.Name()
-        meta.FQName = fi.Name() + "/" + meta.Schema
-        meta.Location = d.src.Location
+        <span class="cov8" title="1">md.Size = fi.Size()
+        md.Name = fi.Name()
+        md.FQName = fi.Name() + "/" + md.Schema
+        md.Location = d.src.Location
 
-        meta.Tables, err = getAllTblMeta(ctx, d.db)
+        md.Tables, err = getAllTblMeta(ctx, d.db)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">meta.DBProperties, err = getDBProperties(ctx, d.db)
+        <span class="cov8" title="1">md.TableCount = int64(len(md.Tables))
+
+        md.DBProperties, err = getDBProperties(ctx, d.db)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">return meta, nil</span>
+        <span class="cov8" title="1">return md, nil</span>
 }
 
 // Close implements driver.Database.
@@ -30144,7 +30164,9 @@ GROUP BY database_id) AS total_size_bytes`
                         md.Tables = append(md.Tables, tblMetas[i])
                 }</span>
         }
-        <span class="cov0" title="0">return md, nil</span>
+
+        <span class="cov0" title="0">md.TableCount = int64(len(md.Tables))
+        return md, nil</span>
 }
 
 func getTableMetadata(ctx context.Context, db sqlz.DB, tblCatalog,
@@ -51925,10 +51947,10 @@ type Metadata struct {
         // Size is the physical size of the source in bytes, e.g. DB file size.
         Size int64 `json:"size" yaml:"size"`
 
-        // TableCount is the number of talb
+        // TableCount is the count of tables (including views).
         TableCount int64 `json:"table_count" yaml:"table_count"`
 
-        // Tables is the metadata for each table in the source.
+        // Tables is the metadata for each table/view in the source.
         Tables []*TableMetadata `json:"tables"`
 
         // DBProperties are name-value pairs from the DB.
