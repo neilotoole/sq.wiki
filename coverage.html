@@ -237,7 +237,7 @@
 				
 				<option value="file90">github.com/neilotoole/sq/cli/output/tablew/sourcewriter.go (32.0%)</option>
 				
-				<option value="file91">github.com/neilotoole/sq/cli/output/tablew/tablew.go (27.0%)</option>
+				<option value="file91">github.com/neilotoole/sq/cli/output/tablew/tablew.go (26.1%)</option>
 				
 				<option value="file92">github.com/neilotoole/sq/cli/output/tablew/versionwriter.go (55.6%)</option>
 				
@@ -249,7 +249,7 @@
 				
 				<option value="file96">github.com/neilotoole/sq/cli/output/yamlw/metadatawriter.go (0.0%)</option>
 				
-				<option value="file97">github.com/neilotoole/sq/cli/output/yamlw/recordwriter.go (70.5%)</option>
+				<option value="file97">github.com/neilotoole/sq/cli/output/yamlw/recordwriter.go (70.0%)</option>
 				
 				<option value="file98">github.com/neilotoole/sq/cli/output/yamlw/sourcewriter.go (0.0%)</option>
 				
@@ -311,7 +311,7 @@
 				
 				<option value="file127">github.com/neilotoole/sq/drivers/sqlite3/render.go (61.3%)</option>
 				
-				<option value="file128">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (60.3%)</option>
+				<option value="file128">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (64.6%)</option>
 				
 				<option value="file129">github.com/neilotoole/sq/drivers/sqlserver/errors.go (60.0%)</option>
 				
@@ -429,7 +429,7 @@
 				
 				<option value="file186">github.com/neilotoole/sq/libsq/core/record/meta.go (82.1%)</option>
 				
-				<option value="file187">github.com/neilotoole/sq/libsq/core/record/record.go (72.5%)</option>
+				<option value="file187">github.com/neilotoole/sq/libsq/core/record/record.go (81.6%)</option>
 				
 				<option value="file188">github.com/neilotoole/sq/libsq/core/retry/retry.go (9.1%)</option>
 				
@@ -453,7 +453,7 @@
 				
 				<option value="file198">github.com/neilotoole/sq/libsq/driver/driver.go (66.2%)</option>
 				
-				<option value="file199">github.com/neilotoole/sq/libsq/driver/record.go (36.5%)</option>
+				<option value="file199">github.com/neilotoole/sq/libsq/driver/record.go (41.5%)</option>
 				
 				<option value="file200">github.com/neilotoole/sq/libsq/driver/registry.go (79.4%)</option>
 				
@@ -481,7 +481,7 @@
 				
 				<option value="file212">github.com/neilotoole/sq/testh/proj/proj.go (72.4%)</option>
 				
-				<option value="file213">github.com/neilotoole/sq/testh/record.go (92.0%)</option>
+				<option value="file213">github.com/neilotoole/sq/testh/record.go (92.7%)</option>
 				
 				<option value="file214">github.com/neilotoole/sq/testh/sakila/sakila.go (88.9%)</option>
 				
@@ -11000,28 +11000,28 @@ func (w *RecordWriter) WriteRecords(recs []record.Record) error <span class="cov
                                 fields[i] = fmt.Sprintf("%v", val)</span>
                         case nil:<span class="cov8" title="1"></span>
                                 // nil is rendered as empty string, which this cell already is
-                        case *int64:<span class="cov8" title="1">
-                                fields[i] = w.pr.Number.Sprint(strconv.FormatInt(*val, 10))</span>
-                        case *string:<span class="cov8" title="1">
-                                fields[i] = w.pr.String.Sprint(*val)</span>
-                        case *bool:<span class="cov8" title="1">
-                                fields[i] = w.pr.Bool.Sprint(*val)</span>
-                        case *float64:<span class="cov0" title="0">
-                                fields[i] = w.pr.Number.Sprintf("%v", *val)</span>
-                        case *[]byte:<span class="cov0" title="0">
+                        case int64:<span class="cov8" title="1">
+                                fields[i] = w.pr.Number.Sprint(strconv.FormatInt(val, 10))</span>
+                        case string:<span class="cov8" title="1">
+                                fields[i] = w.pr.String.Sprint(val)</span>
+                        case bool:<span class="cov8" title="1">
+                                fields[i] = w.pr.Bool.Sprint(val)</span>
+                        case float64:<span class="cov0" title="0">
+                                fields[i] = w.pr.Number.Sprintf("%v", val)</span>
+                        case []byte:<span class="cov0" title="0">
                                 var size int
                                 if val != nil </span><span class="cov0" title="0">{
-                                        size = len(*val)
+                                        size = len(val)
                                 }</span>
                                 <span class="cov0" title="0">fields[i] = w.pr.Bytes.Sprintf("[%d bytes]", size)</span>
-                        case *time.Time:<span class="cov8" title="1">
+                        case time.Time:<span class="cov8" title="1">
                                 switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                                 default:<span class="cov8" title="1">
-                                        fields[i] = w.pr.Datetime.Sprint(w.pr.FormatDatetime(*val))</span>
+                                        fields[i] = w.pr.Datetime.Sprint(w.pr.FormatDatetime(val))</span>
                                 case kind.Time:<span class="cov8" title="1">
-                                        fields[i] = w.pr.Datetime.Sprint(w.pr.FormatTime(*val))</span>
+                                        fields[i] = w.pr.Datetime.Sprint(w.pr.FormatTime(val))</span>
                                 case kind.Date:<span class="cov8" title="1">
-                                        fields[i] = w.pr.Datetime.Sprint(w.pr.FormatDate(*val))</span>
+                                        fields[i] = w.pr.Datetime.Sprint(w.pr.FormatDate(val))</span>
                                 }
                         }
                 }
@@ -11369,24 +11369,24 @@ func (w *recordWriter) writeRecord(rec record.Record) error <span class="cov8" t
                         // should never happen
                 case nil:<span class="cov0" title="0"></span>
                         // nil is rendered as empty string, which this cell already is
-                case *int64:<span class="cov8" title="1">
-                        s = strconv.FormatInt(*val, 10)</span>
-                case *string:<span class="cov8" title="1">
-                        s = html.EscapeString(*val)</span>
-                case *bool:<span class="cov0" title="0">
-                        s = strconv.FormatBool(*val)</span>
-                case *float64:<span class="cov0" title="0">
-                        s = stringz.FormatFloat(*val)</span>
-                case *[]byte:<span class="cov0" title="0">
-                        s = base64.StdEncoding.EncodeToString(*val)</span>
-                case *time.Time:<span class="cov8" title="1">
+                case int64:<span class="cov8" title="1">
+                        s = strconv.FormatInt(val, 10)</span>
+                case string:<span class="cov8" title="1">
+                        s = html.EscapeString(val)</span>
+                case bool:<span class="cov0" title="0">
+                        s = strconv.FormatBool(val)</span>
+                case float64:<span class="cov0" title="0">
+                        s = stringz.FormatFloat(val)</span>
+                case []byte:<span class="cov0" title="0">
+                        s = base64.StdEncoding.EncodeToString(val)</span>
+                case time.Time:<span class="cov8" title="1">
                         switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                         default:<span class="cov8" title="1">
-                                s = w.pr.FormatDatetime(*val)</span>
+                                s = w.pr.FormatDatetime(val)</span>
                         case kind.Time:<span class="cov0" title="0">
-                                s = w.pr.FormatTime(*val)</span>
+                                s = w.pr.FormatTime(val)</span>
                         case kind.Date:<span class="cov0" title="0">
-                                s = w.pr.FormatDate(*val)</span>
+                                s = w.pr.FormatDate(val)</span>
                         }
                 }
 
@@ -11555,8 +11555,8 @@ func (e monoEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string, as
         switch v := v.(type) </span>{
         case nil:<span class="cov8" title="1">
                 return append(b, "null"...), nil</span>
-        case *time.Time:<span class="cov8" title="1">
-                s := fn(*v)
+        case time.Time:<span class="cov8" title="1">
+                s := fn(v)
                 if asNumber </span><span class="cov0" title="0">{
                         if i, err := strconv.ParseInt(s, 10, 64); err == nil </span><span class="cov0" title="0">{
                                 b = strconv.AppendInt(b, i, 10)
@@ -11567,9 +11567,9 @@ func (e monoEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string, as
                 b = append(b, []byte(s)...)
                 b = append(b, '"')
                 return b, nil</span>
-        case *string:<span class="cov0" title="0">
+        case string:<span class="cov0" title="0">
                 // If we've got a string, assume it's in the correct format
-                return encodeString(b, *v, false)</span>
+                return encodeString(b, v, false)</span>
         default:<span class="cov0" title="0">
                 return b, errz.Errorf("unsupported time type %T: %v", v, v)</span>
         }
@@ -11583,32 +11583,32 @@ func (e monoEncoder) encodeAny(b []byte, v any) ([]byte, error) <span class="cov
         case nil:<span class="cov8" title="1">
                 return append(b, "null"...), nil</span>
 
-        case *int64:<span class="cov8" title="1">
-                return strconv.AppendInt(b, *v, 10), nil</span>
+        case int64:<span class="cov8" title="1">
+                return strconv.AppendInt(b, v, 10), nil</span>
 
-        case *float64:<span class="cov8" title="1">
-                return append(b, stringz.FormatFloat(*v)...), nil</span>
+        case float64:<span class="cov8" title="1">
+                return append(b, stringz.FormatFloat(v)...), nil</span>
 
-        case *bool:<span class="cov8" title="1">
-                return strconv.AppendBool(b, *v), nil</span>
+        case bool:<span class="cov8" title="1">
+                return strconv.AppendBool(b, v), nil</span>
 
-        case *[]byte:<span class="cov8" title="1">
+        case []byte:<span class="cov8" title="1">
                 var err error
-                b, err = encodeBytes(b, *v)
+                b, err = encodeBytes(b, v)
                 if err != nil </span><span class="cov0" title="0">{
                         return b, errz.Err(err)
                 }</span>
                 <span class="cov8" title="1">return b, nil</span>
 
-        case *string:<span class="cov8" title="1">
+        case string:<span class="cov8" title="1">
                 var err error
-                b, err = encodeString(b, *v, false)
+                b, err = encodeString(b, v, false)
                 if err != nil </span><span class="cov0" title="0">{
                         return b, errz.Err(err)
                 }</span>
                 <span class="cov8" title="1">return b, nil</span>
 
-        case *time.Time:<span class="cov0" title="0">
+        case time.Time:<span class="cov0" title="0">
                 // We really shouldn't be hitting this path? Instead should
                 // hit encodeTime.
                 return e.doEncodeTime(b, v, e.formatDatetime, e.formatDatetimeAsNumber)</span>
@@ -11645,9 +11645,9 @@ func (e *colorEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string, 
         switch v := v.(type) </span>{
         case nil:<span class="cov0" title="0">
                 return e.clrs.AppendNull(b), nil</span>
-        case *time.Time:<span class="cov0" title="0">
+        case time.Time:<span class="cov0" title="0">
                 b = append(b, e.clrs.Time.Prefix...)
-                s := fn(*v)
+                s := fn(v)
 
                 if asNumber </span><span class="cov0" title="0">{
                         if i, err := strconv.ParseInt(s, 10, 64); err == nil </span><span class="cov0" title="0">{
@@ -11663,11 +11663,11 @@ func (e *colorEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string, 
                 b = append(b, e.clrs.Time.Suffix...)
                 return b, nil</span>
 
-        case *string:<span class="cov0" title="0">
+        case string:<span class="cov0" title="0">
                 // If we've got a string, assume it's in the correct format
                 b = append(b, e.clrs.Time.Prefix...)
                 var err error
-                b, err = encodeString(b, *v, false)
+                b, err = encodeString(b, v, false)
                 if err != nil </span><span class="cov0" title="0">{
                         return b[0:start], err
                 }</span>
@@ -11686,41 +11686,41 @@ func (e *colorEncoder) encodeAny(b []byte, v any) ([]byte, error) <span class="c
         case nil:<span class="cov0" title="0">
                 return e.clrs.AppendNull(b), nil</span>
 
-        case *int64:<span class="cov0" title="0">
+        case int64:<span class="cov0" title="0">
                 b = append(b, e.clrs.Number.Prefix...)
-                b = strconv.AppendInt(b, *v, 10)
+                b = strconv.AppendInt(b, v, 10)
                 return append(b, e.clrs.Number.Suffix...), nil</span>
 
-        case *float64:<span class="cov0" title="0">
+        case float64:<span class="cov0" title="0">
                 b = append(b, e.clrs.Number.Prefix...)
-                b = append(b, stringz.FormatFloat(*v)...)
+                b = append(b, stringz.FormatFloat(v)...)
                 return append(b, e.clrs.Number.Suffix...), nil</span>
 
-        case *bool:<span class="cov0" title="0">
+        case bool:<span class="cov0" title="0">
                 b = append(b, e.clrs.Bool.Prefix...)
-                b = strconv.AppendBool(b, *v)
+                b = strconv.AppendBool(b, v)
                 return append(b, e.clrs.Bool.Suffix...), nil</span>
 
-        case *[]byte:<span class="cov0" title="0">
+        case []byte:<span class="cov0" title="0">
                 var err error
                 b = append(b, e.clrs.Bytes.Prefix...)
-                b, err = encodeBytes(b, *v)
+                b, err = encodeBytes(b, v)
                 if err != nil </span><span class="cov0" title="0">{
                         return b, errz.Err(err)
                 }</span>
                 <span class="cov0" title="0">b = append(b, e.clrs.Bytes.Suffix...)
                 return b, nil</span>
 
-        case *string:<span class="cov0" title="0">
+        case string:<span class="cov0" title="0">
                 b = append(b, e.clrs.String.Prefix...)
                 var err error
-                b, err = encodeString(b, *v, false)
+                b, err = encodeString(b, v, false)
                 if err != nil </span><span class="cov0" title="0">{
                         return b, errz.Err(err)
                 }</span>
                 <span class="cov0" title="0">return append(b, e.clrs.String.Suffix...), nil</span>
 
-        case *time.Time:<span class="cov0" title="0">
+        case time.Time:<span class="cov0" title="0">
                 // We really shouldn't be hitting this path? Instead should
                 // hit encodeTime.
                 return e.doEncodeTime(b, v, e.formatDatetime, e.formatDatetimeAsNumber)</span>
@@ -17852,24 +17852,24 @@ func (w *RecordWriter) writeRecord(rec record.Record) error <span class="cov8" t
 
                 case nil:<span class="cov0" title="0"></span>
                         // nil is rendered as empty string, which this cell already is
-                case *int64:<span class="cov8" title="1">
-                        s = strconv.FormatInt(*val, 10)</span>
-                case *string:<span class="cov8" title="1">
-                        s = escapeMarkdown(*val)</span>
-                case *bool:<span class="cov0" title="0">
-                        s = strconv.FormatBool(*val)</span>
-                case *float64:<span class="cov0" title="0">
-                        s = stringz.FormatFloat(*val)</span>
-                case *[]byte:<span class="cov0" title="0">
-                        s = base64.StdEncoding.EncodeToString(*val)</span>
-                case *time.Time:<span class="cov8" title="1">
+                case int64:<span class="cov8" title="1">
+                        s = strconv.FormatInt(val, 10)</span>
+                case string:<span class="cov8" title="1">
+                        s = escapeMarkdown(val)</span>
+                case bool:<span class="cov0" title="0">
+                        s = strconv.FormatBool(val)</span>
+                case float64:<span class="cov0" title="0">
+                        s = stringz.FormatFloat(val)</span>
+                case []byte:<span class="cov0" title="0">
+                        s = base64.StdEncoding.EncodeToString(val)</span>
+                case time.Time:<span class="cov8" title="1">
                         switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                         default:<span class="cov8" title="1">
-                                s = w.pr.FormatDatetime(*val)</span>
+                                s = w.pr.FormatDatetime(val)</span>
                         case kind.Time:<span class="cov0" title="0">
-                                s = w.pr.FormatTime(*val)</span>
+                                s = w.pr.FormatTime(val)</span>
                         case kind.Date:<span class="cov0" title="0">
-                                s = w.pr.FormatDate(*val)</span>
+                                s = w.pr.FormatDate(val)</span>
                         }
                 }
 
@@ -18345,24 +18345,24 @@ func (w *recordWriter) WriteRecords(recs []record.Record) error <span class="cov
                 for i, val := range rec </span><span class="cov8" title="1">{
                         switch val := val.(type) </span>{
                         case nil:<span class="cov0" title="0"></span>
-                        case *[]byte:<span class="cov8" title="1">
-                                _, _ = w.out.Write(*val)</span>
-                        case *string:<span class="cov8" title="1">
-                                _, _ = w.out.Write([]byte(*val))</span>
-                        case *bool:<span class="cov0" title="0">
-                                fmt.Fprint(w.out, strconv.FormatBool(*val))</span>
-                        case *int64:<span class="cov8" title="1">
-                                fmt.Fprint(w.out, strconv.FormatInt(*val, 10))</span>
-                        case *float64:<span class="cov0" title="0">
-                                fmt.Fprint(w.out, stringz.FormatFloat(*val))</span>
-                        case *time.Time:<span class="cov8" title="1">
+                        case []byte:<span class="cov8" title="1">
+                                _, _ = w.out.Write(val)</span>
+                        case string:<span class="cov8" title="1">
+                                _, _ = w.out.Write([]byte(val))</span>
+                        case bool:<span class="cov0" title="0">
+                                fmt.Fprint(w.out, strconv.FormatBool(val))</span>
+                        case int64:<span class="cov8" title="1">
+                                fmt.Fprint(w.out, strconv.FormatInt(val, 10))</span>
+                        case float64:<span class="cov0" title="0">
+                                fmt.Fprint(w.out, stringz.FormatFloat(val))</span>
+                        case time.Time:<span class="cov8" title="1">
                                 switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                                 default:<span class="cov8" title="1">
-                                        fmt.Fprint(w.out, w.pr.FormatDatetime(*val))</span>
+                                        fmt.Fprint(w.out, w.pr.FormatDatetime(val))</span>
                                 case kind.Time:<span class="cov0" title="0">
-                                        fmt.Fprint(w.out, w.pr.FormatTime(*val))</span>
+                                        fmt.Fprint(w.out, w.pr.FormatTime(val))</span>
                                 case kind.Date:<span class="cov0" title="0">
-                                        fmt.Fprint(w.out, w.pr.FormatDate(*val))</span>
+                                        fmt.Fprint(w.out, w.pr.FormatDate(val))</span>
                                 }
                         default:<span class="cov0" title="0">
                                 // should never happen
@@ -20136,36 +20136,33 @@ type table struct {
 
 func (t *table) renderResultCell(knd kind.Kind, val any) string <span class="cov8" title="1">{ //nolint:funlen,cyclop,gocognit,gocyclo
         switch val := val.(type) </span>{
-        case string:<span class="cov0" title="0">
-                return val</span>
+        case nil:<span class="cov0" title="0">
+                return t.sprintNull()</span>
         case *sql.NullString:<span class="cov0" title="0">
                 if !val.Valid </span><span class="cov0" title="0">{
                         return t.sprintNull()
                 }</span>
                 <span class="cov0" title="0">return t.pr.String.Sprint(val.String)</span>
-        case *string:<span class="cov8" title="1">
-                if val == nil </span><span class="cov0" title="0">{
-                        return t.sprintNull()
-                }</span>
+        case string:<span class="cov8" title="1">
 
                 // Although val is string, we allow for the case where
                 // the kind is not kind.Text: for example, sqlite returns
                 // values of kind.Time as a string.
 
-                <span class="cov8" title="1">switch knd </span>{ //nolint:exhaustive // ignore kind.Unknown and kind.Null
+                switch knd </span>{ //nolint:exhaustive // ignore kind.Unknown and kind.Null
                 case kind.Datetime, kind.Date, kind.Time:<span class="cov0" title="0">
-                        return t.pr.Datetime.Sprint(*val)</span>
+                        return t.pr.Datetime.Sprint(val)</span>
                 case kind.Decimal, kind.Float, kind.Int:<span class="cov0" title="0">
-                        return t.pr.Number.Sprint(*val)</span>
+                        return t.pr.Number.Sprint(val)</span>
                 case kind.Bool:<span class="cov0" title="0">
-                        return t.pr.Bool.Sprint(*val)</span>
+                        return t.pr.Bool.Sprint(val)</span>
                 case kind.Bytes:<span class="cov0" title="0">
-                        return t.sprintBytes([]byte(*val))</span>
+                        return t.sprintBytes([]byte(val))</span>
                 case kind.Text:<span class="cov8" title="1">
-                        return t.pr.String.Sprint(*val)</span>
+                        return t.pr.String.Sprint(val)</span>
                 default:<span class="cov0" title="0">
                         // Shouldn't happen
-                        return *val</span>
+                        return val</span>
                 }
 
         case float64:<span class="cov0" title="0">
@@ -20187,7 +20184,7 @@ func (t *table) renderResultCell(knd kind.Kind, val any) string <span class="cov
                         return t.sprintNull()
                 }</span>
                 <span class="cov0" title="0">return t.sprintFloat64(float64(*val))</span>
-        case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:<span class="cov0" title="0">
+        case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:<span class="cov8" title="1">
                 s := fmt.Sprintf("%d", val)
                 return t.pr.Number.Sprint(s)</span>
         case *int:<span class="cov0" title="0">
@@ -20210,11 +20207,11 @@ func (t *table) renderResultCell(knd kind.Kind, val any) string <span class="cov
                         return t.sprintNull()
                 }</span>
                 <span class="cov0" title="0">return t.sprintInt64(int64(*val))</span>
-        case *int64:<span class="cov8" title="1">
+        case *int64:<span class="cov0" title="0">
                 if val == nil </span><span class="cov0" title="0">{
                         return t.sprintNull()
                 }</span>
-                <span class="cov8" title="1">return t.sprintInt64(*val)</span>
+                <span class="cov0" title="0">return t.sprintInt64(*val)</span>
         case *uint:<span class="cov0" title="0">
                 if val == nil </span><span class="cov0" title="0">{
                         return t.sprintNull()
@@ -20252,22 +20249,22 @@ func (t *table) renderResultCell(knd kind.Kind, val any) string <span class="cov
                         return t.sprintNull()
                 }</span>
                 <span class="cov0" title="0">return t.pr.Bool.Sprint(strconv.FormatBool(*val))</span>
-        case *time.Time:<span class="cov8" title="1">
-                if val == nil </span><span class="cov0" title="0">{
+        case time.Time:<span class="cov8" title="1">
+                if val.IsZero() </span><span class="cov0" title="0">{
                         return t.sprintNull()
                 }</span>
 
                 <span class="cov8" title="1">var s string
                 switch knd </span>{ //nolint:exhaustive
                 default:<span class="cov8" title="1">
-                        s = t.pr.FormatDatetime(*val)</span>
+                        s = t.pr.FormatDatetime(val)</span>
 
                         // s = val.Format(timez.DefaultTimestampFormat)
                 case kind.Time:<span class="cov0" title="0">
-                        s = t.pr.FormatTime(*val)</span>
+                        s = t.pr.FormatTime(val)</span>
                         // s = val.Format(timez.DefaultTimeFormat)
                 case kind.Date:<span class="cov0" title="0">
-                        s = t.pr.FormatDate(*val)</span>
+                        s = t.pr.FormatDate(val)</span>
                         // s = val.Format(timez.DefaultDateFormat)
                 }
 
@@ -20278,8 +20275,7 @@ func (t *table) renderResultCell(knd kind.Kind, val any) string <span class="cov
                         return t.sprintNull()
                 }</span>
                 <span class="cov0" title="0">return t.pr.Bool.Sprint(strconv.FormatBool(val.Bool))</span>
-        case nil:<span class="cov0" title="0">
-                return t.sprintNull()</span>
+
         case []byte:<span class="cov0" title="0">
                 return t.sprintBytes(val)</span>
         case *[]byte:<span class="cov0" title="0">
@@ -20308,7 +20304,7 @@ func (t *table) sprintNull() string <span class="cov0" title="0">{
         return t.pr.Null.Sprint("NULL")
 }</span>
 
-func (t *table) sprintInt64(num int64) string <span class="cov8" title="1">{
+func (t *table) sprintInt64(num int64) string <span class="cov0" title="0">{
         return t.pr.Number.Sprint(strconv.FormatInt(num, 10))
 }</span>
 
@@ -20523,27 +20519,27 @@ func (w *recordWriter) WriteRecords(recs []record.Record) error <span class="cov
 
                         switch val := val.(type) </span>{
                         case nil:<span class="cov8" title="1"></span>
-                        case *[]byte:<span class="cov8" title="1">
-                                cell.SetValue(*val)</span>
-                        case *string:<span class="cov8" title="1">
-                                cell.SetString(*val)</span>
-                        case *bool:<span class="cov8" title="1">
-                                cell.SetBool(*val)</span>
-                        case *int64:<span class="cov8" title="1">
-                                cell.SetInt64(*val)</span>
-                        case *float64:<span class="cov8" title="1">
-                                cell.SetFloat(*val)</span>
-                        case *time.Time:<span class="cov8" title="1">
+                        case []byte:<span class="cov8" title="1">
+                                cell.SetValue(val)</span>
+                        case string:<span class="cov8" title="1">
+                                cell.SetString(val)</span>
+                        case bool:<span class="cov8" title="1">
+                                cell.SetBool(val)</span>
+                        case int64:<span class="cov8" title="1">
+                                cell.SetInt64(val)</span>
+                        case float64:<span class="cov8" title="1">
+                                cell.SetFloat(val)</span>
+                        case time.Time:<span class="cov8" title="1">
                                 switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                                 default:<span class="cov8" title="1">
-                                        cell.SetDateTime(*val)</span>
+                                        cell.SetDateTime(val)</span>
                                 case kind.Date:<span class="cov8" title="1">
-                                        cell.SetDate(*val)</span>
+                                        cell.SetDate(val)</span>
                                 case kind.Time:<span class="cov0" title="0">
                                         // TODO: Maybe there's a way of setting a specific
                                         //  time (as opposed to date or datetime) value, but
                                         //  for now we just use a string.
-                                        cell.SetValue(w.pr.FormatTime(*val))</span>
+                                        cell.SetValue(w.pr.FormatTime(val))</span>
                                 }
                         default:<span class="cov0" title="0">
                                 // should never happen
@@ -20741,29 +20737,29 @@ func (w *recordWriter) writeRecord(rec record.Record) error <span class="cov8" t
                         }</span>
                         <span class="cov0" title="0">w.fieldPrintFns[i](w.outBuf, tmpBuf.String())
                         tmpBuf.Reset()</span>
-                case *string:<span class="cov8" title="1">
-                        err = xml.EscapeText(tmpBuf, []byte(*val))
+                case string:<span class="cov8" title="1">
+                        err = xml.EscapeText(tmpBuf, []byte(val))
                         if err != nil </span><span class="cov0" title="0">{
                                 return errz.Err(err)
                         }</span>
                         <span class="cov8" title="1">w.fieldPrintFns[i](w.outBuf, tmpBuf.String())
                         tmpBuf.Reset()</span>
-                case *[]byte:<span class="cov8" title="1">
-                        w.fieldPrintFns[i](w.outBuf, base64.StdEncoding.EncodeToString(*val))</span>
-                case *bool:<span class="cov8" title="1">
-                        w.fieldPrintFns[i](w.outBuf, strconv.FormatBool(*val))</span>
-                case *int64:<span class="cov8" title="1">
-                        w.fieldPrintFns[i](w.outBuf, strconv.FormatInt(*val, 10))</span>
-                case *float64:<span class="cov8" title="1">
-                        w.fieldPrintFns[i](w.outBuf, stringz.FormatFloat(*val))</span>
-                case *time.Time:<span class="cov8" title="1">
+                case []byte:<span class="cov8" title="1">
+                        w.fieldPrintFns[i](w.outBuf, base64.StdEncoding.EncodeToString(val))</span>
+                case bool:<span class="cov8" title="1">
+                        w.fieldPrintFns[i](w.outBuf, strconv.FormatBool(val))</span>
+                case int64:<span class="cov8" title="1">
+                        w.fieldPrintFns[i](w.outBuf, strconv.FormatInt(val, 10))</span>
+                case float64:<span class="cov8" title="1">
+                        w.fieldPrintFns[i](w.outBuf, stringz.FormatFloat(val))</span>
+                case time.Time:<span class="cov8" title="1">
                         switch w.recMeta[i].Kind() </span>{ //nolint:exhaustive
                         default:<span class="cov8" title="1">
-                                w.fieldPrintFns[i](w.outBuf, w.pr.FormatDatetime(*val))</span>
+                                w.fieldPrintFns[i](w.outBuf, w.pr.FormatDatetime(val))</span>
                         case kind.Time:<span class="cov0" title="0">
-                                w.fieldPrintFns[i](w.outBuf, w.pr.FormatTime(*val))</span>
+                                w.fieldPrintFns[i](w.outBuf, w.pr.FormatTime(val))</span>
                         case kind.Date:<span class="cov8" title="1">
-                                w.fieldPrintFns[i](w.outBuf, w.pr.FormatDate(*val))</span>
+                                w.fieldPrintFns[i](w.outBuf, w.pr.FormatDate(val))</span>
                         }
                 }
 
@@ -21066,8 +21062,8 @@ func (w *recordWriter) WriteRecords(recs []record.Record) error <span class="cov
                                 continue</span>
                         }
 
-                        <span class="cov8" title="1">if tm, ok := val.(*time.Time); ok </span><span class="cov8" title="1">{
-                                if tm == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if tm, ok := val.(time.Time); ok </span><span class="cov8" title="1">{
+                                if tm.IsZero() </span><span class="cov0" title="0">{
                                         buf.WriteString(w.null)
                                         continue</span>
                                 }
@@ -21125,12 +21121,16 @@ func (w *recordWriter) renderTime(fieldMeta *record.FieldMeta, val any) (string,
                 timeFormatter func(time.Time) string
                 asNumber      bool
                 isNumber      bool
-                tm            *time.Time
+                tm            time.Time
                 ok            bool
         )
 
-        if tm, ok = val.(*time.Time); !ok </span><span class="cov0" title="0">{
+        if tm, ok = val.(time.Time); !ok </span><span class="cov0" title="0">{
                 return "", errz.Errorf("unexpected value type: expected %T, but got %T", tm, val)
+        }</span>
+
+        <span class="cov8" title="1">if tm.IsZero() </span><span class="cov0" title="0">{
+                return w.null, nil
         }</span>
 
         <span class="cov8" title="1">switch fieldMeta.Kind() </span>{ //nolint:exhaustive
@@ -21149,7 +21149,7 @@ func (w *recordWriter) renderTime(fieldMeta *record.FieldMeta, val any) (string,
                         fieldMeta.Kind(), val)</span>
         }
 
-        <span class="cov8" title="1">v := timeFormatter(*tm)
+        <span class="cov8" title="1">v := timeFormatter(tm)
         if _, err := strconv.ParseInt(v, 10, 64); err == nil </span><span class="cov0" title="0">{
                 isNumber = true
         }</span>
@@ -29256,32 +29256,28 @@ func newRecordFromScanRow(meta record.Meta, row []any) (rec record.Record) <span
                         rec[i] = nil</span>
                 case *int64:<span class="cov0" title="0">
                         record.SetKindIfUnknown(meta, i, kind.Int)
-                        v := *col
-                        rec[i] = &amp;v</span>
+                        rec[i] = *col</span>
                 case int64:<span class="cov8" title="1">
                         record.SetKindIfUnknown(meta, i, kind.Int)
-                        rec[i] = &amp;col</span>
+                        rec[i] = col</span>
                 case *float64:<span class="cov0" title="0">
                         record.SetKindIfUnknown(meta, i, kind.Float)
-                        v := *col
-                        rec[i] = &amp;v</span>
+                        rec[i] = *col</span>
                 case float64:<span class="cov8" title="1">
                         record.SetKindIfUnknown(meta, i, kind.Float)
-                        rec[i] = &amp;col</span>
+                        rec[i] = col</span>
                 case *bool:<span class="cov0" title="0">
                         record.SetKindIfUnknown(meta, i, kind.Bool)
-                        v := *col
-                        rec[i] = &amp;v</span>
+                        rec[i] = *col</span>
                 case bool:<span class="cov0" title="0">
                         record.SetKindIfUnknown(meta, i, kind.Bool)
-                        rec[i] = &amp;col</span>
+                        rec[i] = col</span>
                 case *string:<span class="cov0" title="0">
                         record.SetKindIfUnknown(meta, i, kind.Text)
-                        v := *col
-                        rec[i] = &amp;v</span>
+                        rec[i] = *col</span>
                 case string:<span class="cov8" title="1">
                         record.SetKindIfUnknown(meta, i, kind.Text)
-                        rec[i] = &amp;col</span>
+                        rec[i] = col</span>
                 case *[]byte:<span class="cov8" title="1">
                         if col == nil || *col == nil </span><span class="cov8" title="1">{
                                 rec[i] = nil
@@ -29292,32 +29288,29 @@ func newRecordFromScanRow(meta record.Meta, row []any) (rec record.Record) <span
                                 // We only want to use []byte for kind.Bytes. Otherwise
                                 // switch to a string.
                                 s := string(*col)
-                                rec[i] = &amp;s
+                                rec[i] = s
                                 record.SetKindIfUnknown(meta, i, kind.Text)
                                 continue</span>
                         }
 
                         <span class="cov8" title="1">if len(*col) == 0 </span><span class="cov8" title="1">{
-                                v := []byte{}
-                                rec[i] = &amp;v
+                                rec[i] = []byte{}
                         }</span> else<span class="cov8" title="1"> {
                                 dest := make([]byte, len(*col))
                                 copy(dest, *col)
-                                rec[i] = &amp;dest
+                                rec[i] = dest
                         }</span>
                         <span class="cov8" title="1">record.SetKindIfUnknown(meta, i, kind.Bytes)</span>
                 case *sql.NullInt64:<span class="cov8" title="1">
                         if col.Valid </span><span class="cov8" title="1">{
-                                v := col.Int64
-                                rec[i] = &amp;v
+                                rec[i] = col.Int64
                         }</span> else<span class="cov8" title="1"> {
                                 rec[i] = nil
                         }</span>
                         <span class="cov8" title="1">record.SetKindIfUnknown(meta, i, kind.Int)</span>
                 case *sql.NullString:<span class="cov8" title="1">
                         if col.Valid </span><span class="cov8" title="1">{
-                                v := col.String
-                                rec[i] = &amp;v
+                                rec[i] = col.String
                         }</span> else<span class="cov8" title="1"> {
                                 rec[i] = nil
                         }</span>
@@ -29335,12 +29328,11 @@ func newRecordFromScanRow(meta record.Meta, row []any) (rec record.Record) <span
                         // need to copy.
                         if len(*col) == 0 </span><span class="cov0" title="0">{
                                 if knd == kind.Bytes </span><span class="cov0" title="0">{
-                                        v := []byte{}
-                                        rec[i] = &amp;v
+                                        rec[i] = []byte{}
                                 }</span> else<span class="cov0" title="0"> {
                                         // Else treat it as an empty string
                                         var s string
-                                        rec[i] = &amp;s
+                                        rec[i] = s
                                         record.SetKindIfUnknown(meta, i, kind.Text)
                                 }</span>
 
@@ -29351,25 +29343,23 @@ func newRecordFromScanRow(meta record.Meta, row []any) (rec record.Record) <span
                         copy(dest, *col)
 
                         if knd == kind.Bytes </span><span class="cov0" title="0">{
-                                rec[i] = &amp;dest
+                                rec[i] = dest
                         }</span> else<span class="cov0" title="0"> {
-                                str := string(dest)
-                                rec[i] = &amp;str
+                                s := string(dest)
+                                rec[i] = s
                                 record.SetKindIfUnknown(meta, i, kind.Text)
                         }</span>
 
                 case *sql.NullFloat64:<span class="cov8" title="1">
                         if col.Valid </span><span class="cov8" title="1">{
-                                v := col.Float64
-                                rec[i] = &amp;v
+                                rec[i] = col.Float64
                         }</span> else<span class="cov8" title="1"> {
                                 rec[i] = nil
                         }</span>
                         <span class="cov8" title="1">record.SetKindIfUnknown(meta, i, kind.Float)</span>
                 case *sql.NullBool:<span class="cov8" title="1">
                         if col.Valid </span><span class="cov8" title="1">{
-                                v := col.Bool
-                                rec[i] = &amp;v
+                                rec[i] = col.Bool
                         }</span> else<span class="cov8" title="1"> {
                                 rec[i] = nil
                         }</span>
@@ -29379,119 +29369,97 @@ func newRecordFromScanRow(meta record.Meta, row []any) (rec record.Record) <span
                         // Possibly this code should skip this item, and allow
                         // the sqlserver munge func handle the conversion?
                         if col.Valid </span><span class="cov0" title="0">{
-                                v := col.Bool
-                                rec[i] = &amp;v
+                                rec[i] = col.Bool
                         }</span> else<span class="cov0" title="0"> {
                                 rec[i] = nil
                         }</span>
                         <span class="cov0" title="0">record.SetKindIfUnknown(meta, i, kind.Bool)</span>
                 case *sql.NullTime:<span class="cov8" title="1">
                         if col.Valid </span><span class="cov8" title="1">{
-                                v := col.Time
-                                rec[i] = &amp;v
+                                rec[i] = col.Time
                         }</span> else<span class="cov8" title="1"> {
                                 rec[i] = nil
                         }</span>
                         <span class="cov8" title="1">record.SetKindIfUnknown(meta, i, kind.Datetime)</span>
                 case *time.Time:<span class="cov0" title="0">
-                        v := *col
-                        rec[i] = &amp;v
+                        rec[i] = *col
                         record.SetKindIfUnknown(meta, i, kind.Datetime)</span>
                 case time.Time:<span class="cov0" title="0">
-                        v := col
-                        rec[i] = &amp;v
+                        rec[i] = col
                         record.SetKindIfUnknown(meta, i, kind.Datetime)</span>
 
                 // REVISIT: We probably don't need any of the below cases
                 // for sqlite?
                 case *int:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(*col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case int:<span class="cov0" title="0">
-                        v := int64(col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case *int8:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(*col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case int8:<span class="cov0" title="0">
-                        v := int64(col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case *int16:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(*col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case int16:<span class="cov0" title="0">
-                        v := int64(col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case *int32:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(*col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case int32:<span class="cov0" title="0">
-                        v := int64(col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case *uint:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(*col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case uint:<span class="cov0" title="0">
-                        v := int64(col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case *uint8:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(*col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case uint8:<span class="cov0" title="0">
-                        v := int64(col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case *uint16:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(*col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case uint16:<span class="cov0" title="0">
-                        v := int64(col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case *uint32:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(*col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case uint32:<span class="cov0" title="0">
-                        v := int64(col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case *float32:<span class="cov0" title="0">
-                        v := float64(*col)
-                        rec[i] = &amp;v
+                        rec[i] = float64(*col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
 
                 case float32:<span class="cov0" title="0">
-                        v := int64(col)
-                        rec[i] = &amp;v
+                        rec[i] = int64(col)
                         record.SetKindIfUnknown(meta, i, kind.Int)</span>
                 }
 
@@ -29499,21 +29467,19 @@ func newRecordFromScanRow(meta record.Meta, row []any) (rec record.Record) <span
                         // Drivers use varying types for numeric/money/decimal.
                         // We want to standardize on string.
                         switch col := rec[i].(type) </span>{
-                        case *string:<span class="cov8" title="1"></span>
+                        case *string:<span class="cov0" title="0"></span>
                                 // Do nothing, it's already string
 
                         case *[]byte:<span class="cov0" title="0">
-                                v := string(*col)
-                                rec[i] = &amp;v</span>
+                                rec[i] = string(*col)</span>
 
                         case *float64:<span class="cov0" title="0">
-                                v := stringz.FormatFloat(*col)
-                                rec[i] = &amp;v</span>
+                                rec[i] = stringz.FormatFloat(*col)</span>
 
-                        default:<span class="cov0" title="0">
+                        default:<span class="cov8" title="1">
                                 // Shouldn't happen
                                 v := fmt.Sprintf("%v", col)
-                                rec[i] = &amp;v</span>
+                                rec[i] = v</span>
                         }
                 }
         }
@@ -45706,6 +45672,7 @@ package record
 
 import (
         "bytes"
+        "fmt"
         "time"
 
         "github.com/neilotoole/sq/libsq/core/errz"
@@ -45723,7 +45690,7 @@ import (
 // A Record is typically built from a ScanRow, unwrapping and
 // munging elements such that the Record only contains standard types:
 //
-//        nil, *int64, *float64, *bool, *string, *[]byte, *time.Time
+//        nil, int64, float64, bool, string, []byte, time.Time
 //
 // It is an error for a Record to contain elements of any other type.
 type Record []any
@@ -45735,14 +45702,12 @@ type Record []any
 //
 // These acceptable types, per the stdlib sql pkg, are:
 //
-//        nil, *int64, *float64, *bool, *string, *[]byte, *time.Time
-func Valid(_ Meta, rec Record) (i int, err error) <span class="cov8" title="1">{
-        // FIXME: Valid should check the values of rec to see if they match recMeta's kinds
-
+//        nil, int64, float64, bool, string, []byte, time.Time
+func Valid(rec Record) (i int, err error) <span class="cov8" title="1">{
         var val any
         for i, val = range rec </span><span class="cov8" title="1">{
                 switch val := val.(type) </span>{
-                case nil, *int64, *float64, *bool, *string, *[]byte, *time.Time:<span class="cov8" title="1">
+                case nil, int64, float64, bool, string, []byte, time.Time:<span class="cov8" title="1">
                         continue</span>
                 default:<span class="cov0" title="0">
                         return i, errz.Errorf("field [%d] has unacceptable record value type %T", i, val)</span>
@@ -45752,9 +45717,8 @@ func Valid(_ Meta, rec Record) (i int, err error) <span class="cov8" title="1">{
         <span class="cov8" title="1">return -1, nil</span>
 }
 
-// Equal returns true if rec1 and rec2 contain
-// the same values.
-func Equal(a, b Record) bool <span class="cov8" title="1">{ //nolint:gocognit
+// Equal returns true if each element of a and b are equal values.
+func Equal(a, b Record) bool <span class="cov8" title="1">{
         switch </span>{
         case a == nil &amp;&amp; b == nil:<span class="cov8" title="1">
                 return true</span>
@@ -45764,82 +45728,83 @@ func Equal(a, b Record) bool <span class="cov8" title="1">{ //nolint:gocognit
                 return false</span>
         }
 
-        <span class="cov8" title="1">var i int
-        var va, vb any
-
-        for i, va = range a </span><span class="cov8" title="1">{
-                vb = b[i]
-
-                if va == nil &amp;&amp; vb == nil </span><span class="cov8" title="1">{
-                        continue</span>
-                }
-
-                <span class="cov8" title="1">if va == nil || vb == nil </span><span class="cov0" title="0">{
-                        return false
-                }</span>
-
-                <span class="cov8" title="1">switch va := va.(type) </span>{
-                case *string:<span class="cov8" title="1">
-                        vb, ok := vb.(*string)
-                        if !ok </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">var ok bool
+        for i := range a </span><span class="cov8" title="1">{
+                switch va := a[i].(type) </span>{
+                case nil:<span class="cov8" title="1">
+                        if b[i] != nil </span><span class="cov0" title="0">{
                                 return false
                         }</span>
-
-                        <span class="cov8" title="1">if *va != *vb </span><span class="cov0" title="0">{
+                case []byte:<span class="cov8" title="1">
+                        var vb []byte
+                        if vb, ok = b[i].([]byte); !ok </span><span class="cov0" title="0">{
                                 return false
                         }</span>
-                case *bool:<span class="cov8" title="1">
-                        vb, ok := vb.(*bool)
-                        if !ok </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if !bytes.Equal(va, vb) </span><span class="cov0" title="0">{
                                 return false
                         }</span>
-
-                        <span class="cov8" title="1">if *va != *vb </span><span class="cov0" title="0">{
-                                return false
-                        }</span>
-                case *int64:<span class="cov8" title="1">
-                        vb, ok := vb.(*int64)
-                        if !ok </span><span class="cov0" title="0">{
-                                return false
-                        }</span>
-
-                        <span class="cov8" title="1">if *va != *vb </span><span class="cov8" title="1">{
-                                return false
-                        }</span>
-                case *float64:<span class="cov8" title="1">
-                        vb, ok := vb.(*float64)
-                        if !ok </span><span class="cov0" title="0">{
-                                return false
-                        }</span>
-
-                        <span class="cov8" title="1">if *va != *vb </span><span class="cov0" title="0">{
-                                return false
-                        }</span>
-                case *time.Time:<span class="cov8" title="1">
-                        vb, ok := vb.(*time.Time)
-                        if !ok </span><span class="cov0" title="0">{
-                                return false
-                        }</span>
-
-                        <span class="cov8" title="1">if *va != *vb </span><span class="cov0" title="0">{
-                                return false
-                        }</span>
-                case *[]byte:<span class="cov8" title="1">
-                        vb, ok := vb.(*[]byte)
-                        if !ok </span><span class="cov0" title="0">{
-                                return false
-                        }</span>
-
-                        <span class="cov8" title="1">if !bytes.Equal(*va, *vb) </span><span class="cov0" title="0">{
-                                return false
-                        }</span>
+                case int64, float64, bool, string, time.Time:<span class="cov8" title="1">
+                        switch vb := b[i].(type) </span>{
+                        case int64, float64, bool, string, time.Time:<span class="cov8" title="1">
+                                if vb != va </span><span class="cov8" title="1">{
+                                        return false
+                                }</span>
+                        default:<span class="cov0" title="0">
+                                return false</span>
+                        }
                 default:<span class="cov0" title="0">
-                        // Shouldn't happen
                         return false</span>
                 }
         }
 
         <span class="cov8" title="1">return true</span>
+}
+
+// CloneSlice returns a deep copy of recs.
+func CloneSlice(recs []Record) []Record <span class="cov8" title="1">{
+        if recs == nil </span><span class="cov8" title="1">{
+                return recs
+        }</span>
+
+        <span class="cov8" title="1">if len(recs) == 0 </span><span class="cov8" title="1">{
+                return []Record{}
+        }</span>
+
+        <span class="cov8" title="1">r2 := make([]Record, len(recs))
+        for i := range recs </span><span class="cov8" title="1">{
+                r2[i] = Clone(recs[i])
+        }</span>
+        <span class="cov8" title="1">return r2</span>
+}
+
+// Clone returns a deep copy of rec.
+func Clone(rec Record) Record <span class="cov8" title="1">{
+        if rec == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">if len(rec) == 0 </span><span class="cov0" title="0">{
+                return Record{}
+        }</span>
+
+        <span class="cov8" title="1">r2 := make(Record, len(rec))
+        for i := range rec </span><span class="cov8" title="1">{
+                val := rec[i]
+                switch val := val.(type) </span>{
+                case nil:<span class="cov8" title="1">
+                        continue</span>
+                case int64, bool, float64, string, time.Time:<span class="cov8" title="1">
+                        r2[i] = val</span>
+                case []byte:<span class="cov8" title="1">
+                        b := make([]byte, len(val))
+                        copy(b, val)
+                        r2[i] = b</span>
+                default:<span class="cov0" title="0">
+                        panic(fmt.Sprintf("field [%d] has unacceptable record value type %T", i, val))</span>
+                }
+        }
+
+        <span class="cov8" title="1">return r2</span>
 }
 </pre>
 		
@@ -48271,25 +48236,21 @@ func NewRecordFromScanRow(meta record.Meta, row []any, skip []int) (rec record.R
                 case nil:<span class="cov0" title="0">
                         rec[i] = nil</span>
                 case *int64:<span class="cov0" title="0">
-                        v := *col
-                        rec[i] = &amp;v</span>
+                        rec[i] = *col</span>
                 case int64:<span class="cov0" title="0">
-                        rec[i] = &amp;col</span>
+                        rec[i] = col</span>
                 case *float64:<span class="cov0" title="0">
-                        v := *col
-                        rec[i] = &amp;v</span>
+                        rec[i] = *col</span>
                 case float64:<span class="cov0" title="0">
-                        rec[i] = &amp;col</span>
+                        rec[i] = col</span>
                 case *bool:<span class="cov0" title="0">
-                        v := *col
-                        rec[i] = &amp;v</span>
+                        rec[i] = *col</span>
                 case bool:<span class="cov0" title="0">
-                        rec[i] = &amp;col</span>
+                        rec[i] = col</span>
                 case *string:<span class="cov0" title="0">
-                        v := *col
-                        rec[i] = &amp;v</span>
+                        rec[i] = *col</span>
                 case string:<span class="cov0" title="0">
-                        rec[i] = &amp;col</span>
+                        rec[i] = col</span>
                 case *[]byte:<span class="cov0" title="0">
                         if col == nil || *col == nil </span><span class="cov0" title="0">{
                                 rec[i] = nil
@@ -48300,31 +48261,28 @@ func NewRecordFromScanRow(meta record.Meta, row []any, skip []int) (rec record.R
                                 // We only want to use []byte for KindByte. Otherwise
                                 // switch to a string.
                                 s := string(*col)
-                                rec[i] = &amp;s
+                                rec[i] = s
                                 continue</span>
                         }
 
                         <span class="cov0" title="0">if len(*col) == 0 </span><span class="cov0" title="0">{
-                                v := []byte{}
-                                rec[i] = &amp;v
+                                rec[i] = []byte{}
                         }</span> else<span class="cov0" title="0"> {
                                 dest := make([]byte, len(*col))
                                 copy(dest, *col)
-                                rec[i] = &amp;dest
+                                rec[i] = dest
                         }</span>
 
                 case *sql.NullInt64:<span class="cov0" title="0">
                         if col.Valid </span><span class="cov0" title="0">{
-                                v := col.Int64
-                                rec[i] = &amp;v
+                                rec[i] = col.Int64
                         }</span> else<span class="cov0" title="0"> {
                                 rec[i] = nil
                         }</span>
 
                 case *sql.NullString:<span class="cov0" title="0">
                         if col.Valid </span><span class="cov0" title="0">{
-                                v := col.String
-                                rec[i] = &amp;v
+                                rec[i] = col.String
                         }</span> else<span class="cov0" title="0"> {
                                 rec[i] = nil
                         }</span>
@@ -48342,12 +48300,10 @@ func NewRecordFromScanRow(meta record.Meta, row []any, skip []int) (rec record.R
                         // need to copy.
                         if len(*col) == 0 </span><span class="cov0" title="0">{
                                 if knd == kind.Bytes </span><span class="cov0" title="0">{
-                                        v := []byte{}
-                                        rec[i] = &amp;v
+                                        rec[i] = []byte{}
                                 }</span> else<span class="cov0" title="0"> {
                                         // Else treat it as an empty string
-                                        var s string
-                                        rec[i] = &amp;s
+                                        rec[i] = ""
                                 }</span>
 
                                 <span class="cov0" title="0">continue</span>
@@ -48357,24 +48313,21 @@ func NewRecordFromScanRow(meta record.Meta, row []any, skip []int) (rec record.R
                         copy(dest, *col)
 
                         if knd == kind.Bytes </span><span class="cov0" title="0">{
-                                rec[i] = &amp;dest
+                                rec[i] = dest
                         }</span> else<span class="cov0" title="0"> {
-                                str := string(dest)
-                                rec[i] = &amp;str
+                                rec[i] = string(dest)
                         }</span>
 
                 case *sql.NullFloat64:<span class="cov0" title="0">
                         if col.Valid </span><span class="cov0" title="0">{
-                                v := col.Float64
-                                rec[i] = &amp;v
+                                rec[i] = col.Float64
                         }</span> else<span class="cov0" title="0"> {
                                 rec[i] = nil
                         }</span>
 
                 case *sql.NullBool:<span class="cov0" title="0">
                         if col.Valid </span><span class="cov0" title="0">{
-                                v := col.Bool
-                                rec[i] = &amp;v
+                                rec[i] = col.Bool
                         }</span> else<span class="cov0" title="0"> {
                                 rec[i] = nil
                         }</span>
@@ -48384,51 +48337,39 @@ func NewRecordFromScanRow(meta record.Meta, row []any, skip []int) (rec record.R
                         // Possibly this code should skip this item, and allow
                         // the sqlserver munge func handle the conversion?
                         if col.Valid </span><span class="cov0" title="0">{
-                                v := col.Bool
-                                rec[i] = &amp;v
+                                rec[i] = col.Bool
                         }</span> else<span class="cov0" title="0"> {
                                 rec[i] = nil
                         }</span>
 
                 case *sql.NullTime:<span class="cov0" title="0">
                         if col.Valid </span><span class="cov0" title="0">{
-                                v := col.Time
-                                rec[i] = &amp;v
+                                rec[i] = col.Time
                         }</span> else<span class="cov0" title="0"> {
                                 rec[i] = nil
                         }</span>
 
                 case *time.Time:<span class="cov0" title="0">
-                        v := *col
-                        rec[i] = &amp;v</span>
+                        rec[i] = *col</span>
 
                 case *int:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v</span>
+                        rec[i] = int64(*col)</span>
                 case *int8:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v</span>
+                        rec[i] = int64(*col)</span>
                 case *int16:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v</span>
+                        rec[i] = int64(*col)</span>
                 case *int32:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v</span>
+                        rec[i] = int64(*col)</span>
                 case *uint:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v</span>
+                        rec[i] = int64(*col)</span>
                 case *uint8:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v</span>
+                        rec[i] = int64(*col)</span>
                 case *uint16:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v</span>
+                        rec[i] = int64(*col)</span>
                 case *uint32:<span class="cov0" title="0">
-                        v := int64(*col)
-                        rec[i] = &amp;v</span>
+                        rec[i] = int64(*col)</span>
                 case *float32:<span class="cov0" title="0">
-                        v := float64(*col)
-                        rec[i] = &amp;v</span>
+                        rec[i] = float64(*col)</span>
                 }
 
                 <span class="cov0" title="0">if rec[i] != nil &amp;&amp; meta[i].Kind() == kind.Decimal </span><span class="cov0" title="0">{
@@ -48439,17 +48380,14 @@ func NewRecordFromScanRow(meta record.Meta, row []any, skip []int) (rec record.R
                                 // Do nothing, it's already string
 
                         case *[]byte:<span class="cov0" title="0">
-                                v := string(*col)
-                                rec[i] = &amp;v</span>
+                                rec[i] = string(*col)</span>
 
                         case *float64:<span class="cov0" title="0">
-                                v := stringz.FormatFloat(*col)
-                                rec[i] = &amp;v</span>
+                                rec[i] = stringz.FormatFloat(*col)</span>
 
                         default:<span class="cov0" title="0">
                                 // Shouldn't happen
-                                v := fmt.Sprintf("%v", col)
-                                rec[i] = &amp;v</span>
+                                rec[i] = fmt.Sprintf("%v", col)</span>
                         }
                 }
         }
@@ -49505,7 +49443,7 @@ func QuerySQL(ctx context.Context, dbase driver.Database, recw RecordWriter, que
                 // Note: ultimately we should be able to ditch this
                 //  check when we have more confidence in the codebase.
                 <span class="cov8" title="1">var i int
-                i, err = record.Valid(recMeta, rec)
+                i, err = record.Valid(rec)
                 if err != nil </span><span class="cov0" title="0">{
                         cancelFn()
                         return errz.Wrapf(err, "column [%d] (%s): unacceptable munged type %T", i, recMeta[i].Name(), rec[i])
@@ -52853,7 +52791,7 @@ func RecordsFromTbl(tb testing.TB, handle, tbl string) (recMeta record.Meta, rec
         // the type is effectively immutable
         copy(recMeta, sink.RecMeta)
 
-        recs = CopyRecords(sink.Recs)
+        recs = record.CloneSlice(sink.Recs)
         return recMeta, recs</span>
 }
 
@@ -52875,66 +52813,6 @@ func NewRecordMeta(colNames []string, colKinds []kind.Kind) record.Meta <span cl
         }</span>
 
         <span class="cov8" title="1">return recMeta</span>
-}
-
-// CopyRecords returns a deep copy of recs.
-func CopyRecords(recs []record.Record) []record.Record <span class="cov8" title="1">{
-        if recs == nil </span><span class="cov8" title="1">{
-                return recs
-        }</span>
-
-        <span class="cov8" title="1">if len(recs) == 0 </span><span class="cov8" title="1">{
-                return []record.Record{}
-        }</span>
-
-        <span class="cov8" title="1">r2 := make([]record.Record, len(recs))
-        for i := range recs </span><span class="cov8" title="1">{
-                r2[i] = CopyRecord(recs[i])
-        }</span>
-        <span class="cov8" title="1">return r2</span>
-}
-
-// CopyRecord returns a deep copy of rec.
-func CopyRecord(rec record.Record) record.Record <span class="cov8" title="1">{
-        if rec == nil </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-
-        <span class="cov8" title="1">if len(rec) == 0 </span><span class="cov0" title="0">{
-                return record.Record{}
-        }</span>
-
-        <span class="cov8" title="1">r2 := make(record.Record, len(rec))
-        for i := range rec </span><span class="cov8" title="1">{
-                val := rec[i]
-                switch val := val.(type) </span>{
-                case nil:<span class="cov8" title="1">
-                        continue</span>
-                case *int64:<span class="cov8" title="1">
-                        v := *val
-                        r2[i] = &amp;v</span>
-                case *bool:<span class="cov8" title="1">
-                        v := *val
-                        r2[i] = &amp;v</span>
-                case *float64:<span class="cov8" title="1">
-                        v := *val
-                        r2[i] = &amp;v</span>
-                case *string:<span class="cov8" title="1">
-                        v := *val
-                        r2[i] = &amp;v</span>
-                case *[]byte:<span class="cov8" title="1">
-                        b := make([]byte, len(*val))
-                        copy(b, *val)
-                        r2[i] = &amp;b</span>
-                case *time.Time:<span class="cov8" title="1">
-                        v := *val
-                        r2[i] = &amp;v</span>
-                default:<span class="cov0" title="0">
-                        panic(fmt.Sprintf("field [%d] has unacceptable record value type %T", i, val))</span>
-                }
-        }
-
-        <span class="cov8" title="1">return r2</span>
 }
 
 // KindScanType returns the default scan type for kind. The returned
