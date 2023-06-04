@@ -107,11 +107,11 @@
 				
 				<option value="file25">github.com/neilotoole/sq/cli/cmd_version.go (77.8%)</option>
 				
-				<option value="file26">github.com/neilotoole/sq/cli/cobraz/cobraz.go (71.4%)</option>
+				<option value="file26">github.com/neilotoole/sq/cli/cobraz/cobraz.go (68.6%)</option>
 				
 				<option value="file27">github.com/neilotoole/sq/cli/complete.go (1.3%)</option>
 				
-				<option value="file28">github.com/neilotoole/sq/cli/complete_location.go (81.4%)</option>
+				<option value="file28">github.com/neilotoole/sq/cli/complete_location.go (81.6%)</option>
 				
 				<option value="file29">github.com/neilotoole/sq/cli/config/config.go (63.6%)</option>
 				
@@ -4922,7 +4922,7 @@ func ParseDirectivesLine(directivesLine string) []cobra.ShellCompDirective <span
         directives := make([]cobra.ShellCompDirective, 0, len(parts))
         for _, part := range parts </span><span class="cov8" title="1">{
                 switch part </span>{
-                case ShellCompDirectiveErrorText:<span class="cov8" title="1">
+                case ShellCompDirectiveErrorText:<span class="cov0" title="0">
                         directives = append(directives, cobra.ShellCompDirectiveError)</span>
                 case ShellCompDirectiveNoSpaceText:<span class="cov8" title="1">
                         directives = append(directives, cobra.ShellCompDirectiveNoSpace)</span>
@@ -5610,7 +5610,9 @@ import (
 )
 
 // completeAddLocation provides completion for the "sq add LOCATION" arg.
-func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ([]string, cobra.ShellCompDirective) <span class="cov8" title="1">{
+func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ( //nolint:funlen
+        []string, cobra.ShellCompDirective,
+) <span class="cov8" title="1">{
         var (
                 ctx = cmd.Context()
                 log = lg.FromContext(ctx)
@@ -5749,18 +5751,18 @@ func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ([]s
                 return a, d</span>
 
         case plocHost:<span class="cov8" title="1">
-                // Special handling for SQLServer. The string should be of the form:
+                // Special handling for SQLServer. The input is typically of the form:
                 //  sqlserver://alice@server?database=db
-                // If instead it's of the form:
-                //  sqlserver://alice@server/
-                // Then that's an error.
-                // // FIXME: allow this because sqlserver://alice@server/instance is valid.
+                // But it can also be of the form:
+                //  sqlserver://alice@server/instance?database=db
                 if ploc.typ == sqlserver.Type </span><span class="cov8" title="1">{
-                        if strings.HasPrefix(ploc.du.Path, "/") </span><span class="cov8" title="1">{
-
-                                log.Error("sqlserver URL path has illegal /", lga.URL, ploc.du.URL.String())
-                                return nil, cobra.ShellCompDirectiveError
+                        if ploc.du.Path == "/" </span><span class="cov8" title="1">{
+                                a = []string{toComplete + "instance?database="}
+                                return a, d
                         }</span>
+
+                        <span class="cov8" title="1">a = []string{toComplete + "?database="}
+                        return a, d</span>
                 }
 
                 <span class="cov8" title="1">if ploc.name == "" </span><span class="cov8" title="1">{
@@ -5841,10 +5843,6 @@ func completeConnParams(lch *locCompleteHelper, toComplete string) ([]string, co
         }
 
         <span class="cov8" title="1">candidateVals := drvrParams[before]
-        //if len(candidateVals) == 0 {
-        //        return nil, d
-        //}
-
         for i := range candidateVals </span><span class="cov8" title="1">{
                 s := stump + before + "=" + candidateVals[i]
                 a = append(a, s)
