@@ -295,7 +295,7 @@
 				
 				<option value="file119">github.com/neilotoole/sq/drivers/mysql/metadata.go (6.5%)</option>
 				
-				<option value="file120">github.com/neilotoole/sq/drivers/mysql/mysql.go (9.9%)</option>
+				<option value="file120">github.com/neilotoole/sq/drivers/mysql/mysql.go (10.5%)</option>
 				
 				<option value="file121">github.com/neilotoole/sq/drivers/mysql/render.go (0.0%)</option>
 				
@@ -26678,9 +26678,31 @@ type driveri struct {
 }
 
 // ConnParams implements driver.SQLDriver.
-func (d *driveri) ConnParams() map[string][]string <span class="cov0" title="0">{
-        // TODO: implement ConnParams for MySQl
-        return map[string][]string{}
+// See: https://github.com/go-sql-driver/mysql#dsn-data-source-name.
+func (d *driveri) ConnParams() map[string][]string <span class="cov8" title="1">{
+        return map[string][]string{
+                "allowAllFiles":            {"false", "true"},
+                "allowCleartextPasswords":  {"false", "true"},
+                "allowFallbackToPlaintext": {"false", "true"},
+                "allowNativePasswords":     {"false", "true"},
+                "allowOldPasswords":        {"false", "true"},
+                "charset":                  nil,
+                "checkConnLiveness":        {"true", "false"},
+                "clientFoundRows":          {"false", "true"},
+                "collation":                collations,
+                "columnsWithAlias":         {"false", "true"},
+                "connectionAttributes":     nil,
+                "interpolateParams":        {"false", "true"},
+                "loc":                      {"UTC"},
+                "maxAllowedPackage":        {"0", "67108864"},
+                "multiStatements":          {"false", "true"},
+                "parseTime":                {"false", "true"},
+                "readTimeout":              {"0"},
+                "rejectReadOnly":           {"false", "true"},
+                "timeout":                  nil,
+                "tls":                      {"false", "true", "skip-verify", "preferred"},
+                "writeTimeout":             {"0"},
+        }
 }</span>
 
 // ErrWrapFunc implements driver.SQLDriver.
