@@ -107,11 +107,11 @@
 				
 				<option value="file25">github.com/neilotoole/sq/cli/cmd_version.go (77.8%)</option>
 				
-				<option value="file26">github.com/neilotoole/sq/cli/cobraz/cobraz.go (68.6%)</option>
+				<option value="file26">github.com/neilotoole/sq/cli/cobraz/cobraz.go (71.4%)</option>
 				
 				<option value="file27">github.com/neilotoole/sq/cli/complete.go (1.3%)</option>
 				
-				<option value="file28">github.com/neilotoole/sq/cli/complete_location.go (81.6%)</option>
+				<option value="file28">github.com/neilotoole/sq/cli/complete_location.go (86.1%)</option>
 				
 				<option value="file29">github.com/neilotoole/sq/cli/config/config.go (63.6%)</option>
 				
@@ -315,7 +315,7 @@
 				
 				<option value="file129">github.com/neilotoole/sq/drivers/sqlite3/render.go (61.3%)</option>
 				
-				<option value="file130">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (64.5%)</option>
+				<option value="file130">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (64.7%)</option>
 				
 				<option value="file131">github.com/neilotoole/sq/drivers/sqlserver/errors.go (60.0%)</option>
 				
@@ -413,7 +413,7 @@
 				
 				<option value="file178">github.com/neilotoole/sq/libsq/core/errz/stack.go (33.9%)</option>
 				
-				<option value="file179">github.com/neilotoole/sq/libsq/core/ioz/ioz.go (56.0%)</option>
+				<option value="file179">github.com/neilotoole/sq/libsq/core/ioz/ioz.go (60.3%)</option>
 				
 				<option value="file180">github.com/neilotoole/sq/libsq/core/kind/detect.go (89.4%)</option>
 				
@@ -491,7 +491,7 @@
 				
 				<option value="file217">github.com/neilotoole/sq/testh/testh.go (89.2%)</option>
 				
-				<option value="file218">github.com/neilotoole/sq/testh/tutil/tutil.go (71.2%)</option>
+				<option value="file218">github.com/neilotoole/sq/testh/tutil/tutil.go (70.2%)</option>
 				
 				</select>
 			</div>
@@ -947,20 +947,29 @@ Note that sq generated the handle "@actor". But you can explicitly specify
 a handle.
 
   # Add a postgres source with handle "@sakila/pg"
-  $ sq add --handle @sakila/pg 'postgres://user:pass@localhost/sakila'
+  $ sq add --handle @sakila/pg postgres://user:pass@localhost/sakila
 
 This handle format "@sakila/pg" includes a group, "sakila". Using a group
 is entirely optional: it is a way to organize sources. For example:
 
-  $ sq add --handle @dev/pg 'postgres://user:pass@dev.db.example.com/sakila'
-  $ sq add --handle @prod/pg 'postgres://user:pass@prod.db.acme.com/sakila'
+  $ sq add --handle @dev/pg postgres://user:pass@dev.db.acme.com/sakila
+  $ sq add --handle @prod/pg postgres://user:pass@prod.db.acme.com/sakila
 
 The format of LOCATION is driver-specific, but is generally a DB connection
 string, a file path, or a URL.
 
-  DRIVER://USER:PASS@HOST:PORT/DBNAME
+  DRIVER://USER:PASS@HOST:PORT/DBNAME?PARAM=VAL
   /path/to/local/file.ext
   https://sq.io/data/test1.xlsx
+
+If LOCATION contains special shell characters, it's necessary to enclose
+it in single quotes, or to escape the special character. For example,
+note the "\?" in the unquoted location below.
+
+  $ sq add postgres://user:pass@localhost/sakila\?sslmode=disable
+
+A significant advantage of not quoting LOCATION is that sq provides extensive
+shell completion when inputting the location value.
 
 If flag --handle is omitted, sq will generate a handle based
 on LOCATION and the source driver type.
@@ -969,7 +978,7 @@ It's a security hazard to expose the data source password via
 the LOCATION string. If flag --password (-p) is set, sq prompt the
 user for the password:
 
-  $ sq add 'postgres://user@localhost/sakila' -p
+  $ sq add postgres://user@localhost/sakila -p
   Password: ****
 
 However, if there's input on stdin, sq will read the password from
@@ -977,18 +986,18 @@ there instead of prompting the user:
 
   # Add a source, but read password from an environment variable
   $ export PASSWD='open:;"_Ses@me'
-  $ sq add 'postgres://user@localhost/sakila' -p &lt;&lt;&lt; $PASSWD
+  $ sq add postgres://user@localhost/sakila -p &lt;&lt;&lt; $PASSWD
 
   # Same as above, but instead read password from file
   $ echo 'open:;"_Ses@me' &gt; password.txt
-  $ sq add 'postgres://user@localhost/sakila' -p &lt; password.txt
+  $ sq add postgres://user@localhost/sakila -p &lt; password.txt
 
 There are various driver-specific options available. For example:
 
   $ sq add actor.csv --ingest.header=false --driver.csv.delim=colon
 
 If flag --driver is omitted, sq will attempt to determine the
-type from LOCATION via file suffix, content type, etc.. If the result
+type from LOCATION via file suffix, content type, etc. If the result
 is ambiguous, explicitly specify the driver type.
 
   $ sq add --driver=tsv ./mystery.data
@@ -1014,19 +1023,25 @@ use flag --active to make the new source active.
 More examples:
 
   # Add a source, but prompt user for password
-  $ sq add 'postgres://user@localhost/sakila' -p
+  $ sq add postgres://user@localhost/sakila -p
   Password: ****
 
   # Explicitly set flags
-  $ sq add --handle @sakila_pg --driver postgres 'postgres://user:pass@localhost/sakila'
+  $ sq add --handle @sakila_pg --driver postgres postgres://user:pass@localhost/sakila
 
   # Same as above, but with short flags
-  $ sq add -n @sakila_pg -d postgres 'postgres://user:pass@localhost/sakila'
+  $ sq add -n @sakila_pg -d postgres postgres://user:pass@localhost/sakila
+
+  # Specify some params (note escaped chars)
+  $ sq add postgres://user:pass@localhost/sakila\?sslmode=disable\&amp;application_name=sq
+
+# Specify some params, but use quoted string (no shell completion)
+  $ sq add 'postgres://user:pass@localhost/sakila?sslmode=disable&amp;application_name=sq''
 
   # Add a SQL Server source; will have generated handle @sakila
   $ sq add 'sqlserver://user:pass@localhost?database=sakila'
 
-  # Add a sqlite db, and immediately make it the active source
+  # Add a SQLite DB, and immediately make it the active source
   $ sq add ./testdata/sqlite1.db --active
 
   # Add an Excel spreadsheet, with options
@@ -1042,7 +1057,7 @@ More examples:
   $ sq add ./actor.csv --handle @csv/actor
 
   # Add a currently unreachable source
-  $ sq add 'postgres://user:pass@db.offline.com/sakila' --skip-verify`,
+  $ sq add postgres://user:pass@db.offline.com/sakila --skip-verify`,
                 Short: "Add data source",
                 Long:  `Add data source specified by LOCATION, optionally identified by @HANDLE.`,
         }
@@ -4934,7 +4949,7 @@ func ParseDirectivesLine(directivesLine string) []cobra.ShellCompDirective <span
                         directives = append(directives, cobra.ShellCompDirectiveFilterDirs)</span>
                 case ShellCompDirectiveKeepOrderText:<span class="cov8" title="1">
                         directives = append(directives, cobra.ShellCompDirectiveKeepOrder)</span>
-                case ShellCompDirectiveDefaultText:<span class="cov0" title="0">
+                case ShellCompDirectiveDefaultText:<span class="cov8" title="1">
                         directives = append(directives, cobra.ShellCompDirectiveDefault)</span>
                 default:<span class="cov0" title="0">
                         panic(fmt.Sprintf("Unknown cobra.ShellCompDirective {%s} in: %s", part, directivesLine))</span>
@@ -5579,13 +5594,16 @@ func getTableNamesForHandle(ctx context.Context, ru *run.Run, handle string) ([]
 		<pre class="file" id="file28" style="display: none">package cli
 
 import (
+        "context"
         "net/url"
+        "os"
+        "path/filepath"
         "strconv"
         "strings"
 
-        "github.com/neilotoole/sq/libsq/core/errz"
+        "github.com/neilotoole/sq/libsq/core/ioz"
 
-        "golang.org/x/exp/slog"
+        "github.com/neilotoole/sq/libsq/core/errz"
 
         "github.com/neilotoole/sq/cli/run"
         "github.com/neilotoole/sq/libsq/core/lg"
@@ -5609,45 +5627,125 @@ import (
         "github.com/spf13/cobra"
 )
 
+// locCompStdDirective is the standard cobra shell completion directive
+// returned by completeAddLocation.
+const locCompStdDirective = cobra.ShellCompDirectiveNoSpace | cobra.ShellCompDirectiveKeepOrder
+
 // completeAddLocation provides completion for the "sq add LOCATION" arg.
-func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ( //nolint:funlen
+// This is a messy task, as LOCATION can be a database driver URL,
+// and it can also be a filepath. To complicate matters further, sqlite
+// has a format sqlite://FILE/PATH?param=val, which is a driver URL, with
+// embedded file completion.
+//
+// The general strategy is:
+//   - Does toComplete have a driver prefix ("postgres://", "sqlite3://" etc)?
+//     If so, delegate to the appropriate function.
+//   - Is toComplete definitively NOT a driver URL? That is to say, is toComplete
+//     a file path? If so, then we need regular shell file completion.
+//     Return cobra.ShellCompDirectiveDefault, and let the shell handle it.
+//   - There's a messy overlap where toComplete could be either a driver URL
+//     or a filepath. For example, "post" could be leading to "postgres://", or
+//     to a file named "post.db". For this situation, it is necessary to
+//     mimic in code the behavior of the shell's file completion.
+//
+// The code, as currently structured, is ungainly, and downright ugly in
+// spots, and probably won't scale well if more drivers are supported. That
+// is to say, this mechanism would benefit from a through refactor.
+func completeAddLocation(cmd *cobra.Command, args []string, toComplete string) (
         []string, cobra.ShellCompDirective,
 ) <span class="cov8" title="1">{
+        if len(args) &gt; 0 </span><span class="cov0" title="0">{
+                return nil, cobra.ShellCompDirectiveError
+        }</span>
+
+        <span class="cov8" title="1">if strings.HasPrefix(toComplete, "/") || strings.HasPrefix(toComplete, ".") </span><span class="cov0" title="0">{
+                // This has to be a file path.
+                // Go straight to default (file) completion.
+                return nil, cobra.ShellCompDirectiveDefault
+        }</span>
+
+        <span class="cov8" title="1">var a []string
+        if toComplete == "" </span><span class="cov8" title="1">{
+                // No input yet. Offer both the driver URL schemes and file listing.
+                a = append(a, locSchemes...)
+                files := locCompListFiles(cmd.Context(), toComplete)
+                if len(files) &gt; 0 </span><span class="cov8" title="1">{
+                        a = append(a, files...)
+                }</span>
+
+                <span class="cov8" title="1">return a, locCompStdDirective</span>
+        }
+
+        // We've got some input in toComplete...
+        <span class="cov8" title="1">if !stringz.HasAnyPrefix(toComplete, locSchemes...) </span><span class="cov8" title="1">{
+                // But toComplete isn't a full match for any of the driver
+                // URL schemes. However, it could still be a partial match.
+
+                a = stringz.FilterPrefix(toComplete, locSchemes...)
+                if len(a) == 0 </span><span class="cov8" title="1">{
+                        // We're not matching any URL prefix, fall back to default
+                        // shell completion, i.e. list files.
+                        return nil, cobra.ShellCompDirectiveDefault
+                }</span>
+
+                // Partial match, e.g. "post". So, this could match both
+                // a URL such as "postgres://", or a file such as "post.db".
+                <span class="cov8" title="1">files := locCompListFiles(cmd.Context(), toComplete)
+                if len(files) &gt; 0 </span><span class="cov8" title="1">{
+                        a = append(a, files...)
+                }</span>
+
+                <span class="cov8" title="1">return a, locCompStdDirective</span>
+        }
+
+        // If we got this far, we know that toComplete starts with one of the
+        // driver schemes, e.g. "postgres://". There's no possibility that
+        // this could be a file completion.
+
+        <span class="cov8" title="1">if strings.HasPrefix(toComplete, string(sqlite3.Type)) </span><span class="cov8" title="1">{
+                // Special handling for sqlite.
+                return locCompDoSQLite3(cmd, args, toComplete)
+        }</span>
+
+        <span class="cov8" title="1">return locCompDoGenericDriver(cmd, args, toComplete)</span>
+}
+
+// locCompDoGenericDriver provides completion for generic SQL drivers.
+// Specifically, it's tested with postgres, sqlserver, and mysql. Note that
+// sqlserver is slightly different from the others, in that the db name goes
+// in a query param, not in the URL path. It might be cleaner to split sqlserver
+// off into its own function.
+func locCompDoGenericDriver(cmd *cobra.Command, _ []string, toComplete string, //nolint:funlen
+) ([]string, cobra.ShellCompDirective) <span class="cov8" title="1">{
+        // If we get this far, then toComplete is at least a partial URL
+        // starting with "postgres://", "mysql://", etc.
+
         var (
-                ctx = cmd.Context()
-                log = lg.FromContext(ctx)
-                ru  = run.FromContext(ctx)
-                lch = &amp;locCompleteHelper{
-                        ru:  ru,
-                        log: log,
-                }
+                ctx  = cmd.Context()
+                log  = lg.FromContext(ctx)
+                ru   = run.FromContext(ctx)
+                drvr driver.SQLDriver
+                ploc *parsedLoc
+                a    []string // a holds the completion strings to be returned
+                err  error
         )
 
-        if err := FinishRunInit(ctx, ru); err != nil </span><span class="cov0" title="0">{
+        if err = FinishRunInit(ctx, ru); err != nil </span><span class="cov0" title="0">{
                 log.Error("Init run", lga.Err, err)
                 return nil, cobra.ShellCompDirectiveError
         }</span>
 
-        <span class="cov8" title="1">var a []string
-        const d = cobra.ShellCompDirectiveNoSpace | cobra.ShellCompDirectiveKeepOrder
-
-        if toComplete == "" </span><span class="cov8" title="1">{
-                return locSchemes, d
-        }</span>
-
-        <span class="cov8" title="1">if !stringz.HasAnyPrefix(toComplete, locSchemes...) </span><span class="cov8" title="1">{
-                return stringz.FilterPrefix(toComplete, locSchemes...), d
-        }</span>
-
-        <span class="cov8" title="1">ploc, err := lch.parseLoc(toComplete)
-        if err != nil </span><span class="cov0" title="0">{
-                log.Error("parse location", lga.Err, err)
+        <span class="cov8" title="1">if ploc, err = locCompParseLoc(toComplete); err != nil </span><span class="cov0" title="0">{
+                log.Error("Parse location", lga.Err, err)
                 return nil, cobra.ShellCompDirectiveError
         }</span>
-        <span class="cov8" title="1">stageDone := ploc.stageDone
-        log.Debug("ploc stage", lga.Val, stageDone)
 
-        switch stageDone </span>{ //nolint:exhaustive
+        <span class="cov8" title="1">if drvr, err = ru.DriverRegistry.SQLDriverFor(ploc.typ); err != nil </span><span class="cov0" title="0">{
+                log.Error("Load driver", lga.Err, err)
+                return nil, cobra.ShellCompDirectiveError
+        }</span>
+
+        <span class="cov8" title="1">switch ploc.stageDone </span>{ //nolint:exhaustive
         case plocScheme:<span class="cov8" title="1">
                 if ploc.user == "" </span><span class="cov8" title="1">{
                         a = []string{
@@ -5656,7 +5754,7 @@ func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ( //
                                 toComplete + "username:password",
                         }
 
-                        return a, d
+                        return a, locCompStdDirective
                 }</span>
 
                 <span class="cov8" title="1">a = []string{
@@ -5666,7 +5764,7 @@ func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ( //
                         toComplete + ":password@",
                 }
 
-                return a, d</span>
+                return a, locCompStdDirective</span>
         case plocUser:<span class="cov8" title="1">
                 if ploc.pass == "" </span><span class="cov8" title="1">{
                         a = []string{
@@ -5675,17 +5773,17 @@ func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ( //
                                 toComplete + "password@",
                         }
 
-                        return a, d
+                        return a, locCompStdDirective
                 }</span>
 
                 <span class="cov0" title="0">a = []string{
                         toComplete + "@",
                 }
 
-                return a, d</span>
+                return a, locCompStdDirective</span>
         case plocPass:<span class="cov8" title="1">
-                defaultPort := lch.driverPort()
-                afterHost := lch.afterHost()
+                defaultPort := locCompDriverPort(drvr)
+                afterHost := locCompAfterHost(ploc.typ)
 
                 if ploc.hostname == "" </span><span class="cov8" title="1">{
                         if defaultPort == "" </span><span class="cov0" title="0">{
@@ -5699,7 +5797,7 @@ func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ( //
                                 }
                         }</span>
 
-                        <span class="cov8" title="1">return a, d</span>
+                        <span class="cov8" title="1">return a, locCompStdDirective</span>
                 }
 
                 <span class="cov8" title="1">base, _, _ := strings.Cut(toComplete, "@")
@@ -5721,7 +5819,7 @@ func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ( //
                         }</span>
 
                         <span class="cov8" title="1">a = lo.Uniq(stringz.FilterPrefix(toComplete, a...))
-                        return a, d</span>
+                        return a, locCompStdDirective</span>
                 }
 
                 <span class="cov0" title="0">if defaultPort == "" </span><span class="cov0" title="0">{
@@ -5738,17 +5836,17 @@ func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ( //
                 }</span>
 
                 <span class="cov0" title="0">a = stringz.FilterPrefix(toComplete, a...)
-                return a, d</span>
+                return a, locCompStdDirective</span>
         case plocHostname:<span class="cov8" title="1">
-                defaultPort := lch.driverPort()
-                afterHost := lch.afterHost()
+                defaultPort := locCompDriverPort(drvr)
+                afterHost := locCompAfterHost(ploc.typ)
                 if strings.HasSuffix(toComplete, ":") </span><span class="cov8" title="1">{
                         a = []string{toComplete + defaultPort + afterHost}
-                        return a, d
+                        return a, locCompStdDirective
                 }</span>
 
                 <span class="cov8" title="1">a = []string{toComplete + afterHost}
-                return a, d</span>
+                return a, locCompStdDirective</span>
 
         case plocHost:<span class="cov8" title="1">
                 // Special handling for SQLServer. The input is typically of the form:
@@ -5758,40 +5856,88 @@ func completeAddLocation(cmd *cobra.Command, _ []string, toComplete string) ( //
                 if ploc.typ == sqlserver.Type </span><span class="cov8" title="1">{
                         if ploc.du.Path == "/" </span><span class="cov8" title="1">{
                                 a = []string{toComplete + "instance?database="}
-                                return a, d
+                                return a, locCompStdDirective
                         }</span>
 
                         <span class="cov8" title="1">a = []string{toComplete + "?database="}
-                        return a, d</span>
+                        return a, locCompStdDirective</span>
                 }
 
                 <span class="cov8" title="1">if ploc.name == "" </span><span class="cov8" title="1">{
                         a = []string{toComplete + "db"}
-                        return a, d
+                        return a, locCompStdDirective
                 }</span>
 
                 <span class="cov8" title="1">a = []string{toComplete + "?"}
-                return a, d</span>
+                return a, locCompStdDirective</span>
 
         default:<span class="cov8" title="1">
-                // We're at plocName (db name is done), so it's on to conn params
-                return completeConnParams(lch, toComplete)</span>
+                // We're at plocName (db name is done), so it's on to conn params.
+                return locCompDoConnParams(ploc.du, drvr, toComplete)</span>
         }
 }
 
-func completeConnParams(lch *locCompleteHelper, toComplete string) ([]string, cobra.ShellCompDirective) <span class="cov8" title="1">{
+// locCompDoSQLite3 completes a location starting with "sqlite3://".
+// We have special handling for SQLite, because it's not a generic
+// driver URL, but rather sqlite3://FILE/PATH?param=X.
+func locCompDoSQLite3(cmd *cobra.Command, _ []string, toComplete string) ([]string, cobra.ShellCompDirective) <span class="cov8" title="1">{
         var (
-                d     = cobra.ShellCompDirectiveNoSpace | cobra.ShellCompDirectiveKeepOrder
-                a     []string
-                query = lch.ploc.du.RawQuery
+                ctx  = cmd.Context()
+                log  = lg.FromContext(ctx)
+                ru   = run.FromContext(ctx)
+                drvr driver.SQLDriver
+                err  error
         )
 
-        drvrParamKeys, drvrParams := lch.connParams()
+        if err = FinishRunInit(ctx, ru); err != nil </span><span class="cov0" title="0">{
+                log.Error("Init run", lga.Err, err)
+                return nil, cobra.ShellCompDirectiveError
+        }</span>
+
+        <span class="cov8" title="1">if drvr, err = ru.DriverRegistry.SQLDriverFor(sqlite3.Type); err != nil </span><span class="cov0" title="0">{
+                // Shouldn't happen
+                log.Error("Cannot load driver", lga.Err, err)
+                return nil, cobra.ShellCompDirectiveError
+        }</span>
+
+        <span class="cov8" title="1">du, err := dburl.Parse(toComplete)
+        if err == nil </span><span class="cov8" title="1">{
+                // Check if we're done with the filepath part, and on to conn params?
+                if du.URL.RawQuery != "" || strings.HasSuffix(toComplete, "?") </span><span class="cov8" title="1">{
+                        return locCompDoConnParams(du, drvr, toComplete)
+                }</span>
+        }
+
+        // Build a list of files.
+        <span class="cov8" title="1">start := strings.TrimPrefix(toComplete, "sqlite3://")
+        paths := locCompListFiles(ctx, start)
+        for i := range paths </span><span class="cov8" title="1">{
+                if ioz.IsPathToRegularFile(paths[i]) &amp;&amp; paths[i] == start </span><span class="cov8" title="1">{
+                        paths[i] += "?"
+                }</span>
+
+                <span class="cov8" title="1">paths[i] = "sqlite3://" + paths[i]</span>
+        }
+
+        <span class="cov8" title="1">return paths, locCompStdDirective</span>
+}
+
+// locCompDoConnParams completes the query params. For example, given
+// a toComplete value "sqlite3://my.db?", the result would include values
+// such as "sqlite3://my.db?cache=".
+func locCompDoConnParams(du *dburl.URL, drvr driver.SQLDriver, toComplete string) (
+        []string, cobra.ShellCompDirective,
+) <span class="cov8" title="1">{
+        var (
+                a                         []string
+                query                     = du.RawQuery
+                drvrParamKeys, drvrParams = locCompGetConnParams(drvr)
+        )
 
         if query == "" </span><span class="cov8" title="1">{
                 a = stringz.PrefixSlice(drvrParamKeys, toComplete)
                 a = stringz.SuffixSlice(a, "=")
-                return a, d
+                return a, locCompStdDirective
         }</span>
 
         <span class="cov8" title="1">actualKeys, err := stringz.QueryParamKeys(query)
@@ -5804,7 +5950,7 @@ func completeConnParams(lch *locCompleteHelper, toComplete string) ([]string, co
                 return nil, cobra.ShellCompDirectiveError
         }</span>
 
-        <span class="cov8" title="1">elements := strings.Split(lch.ploc.du.RawQuery, "&amp;")
+        <span class="cov8" title="1">elements := strings.Split(query, "&amp;")
 
         // could be "sslmo", "sslmode", "sslmode=", "sslmode=dis"
         lastElement := elements[len(elements)-1]
@@ -5814,7 +5960,6 @@ func completeConnParams(lch *locCompleteHelper, toComplete string) ([]string, co
 
         if !ok </span><span class="cov8" title="1">{
                 candidateKeys := stringz.ElementsHavingPrefix(drvrParamKeys, before)
-
                 candidateKeys = lo.Reject(candidateKeys, func(candidateKey string, index int) bool </span><span class="cov8" title="1">{
                         // We don't want the same candidate to show up twice, so we exclude
                         // it, but only if it already has a value in the query string.
@@ -5839,7 +5984,7 @@ func completeConnParams(lch *locCompleteHelper, toComplete string) ([]string, co
                         a = append(a, s)
                 }</span>
 
-                <span class="cov8" title="1">return a, d</span>
+                <span class="cov8" title="1">return a, locCompStdDirective</span>
         }
 
         <span class="cov8" title="1">candidateVals := drvrParams[before]
@@ -5853,7 +5998,7 @@ func completeConnParams(lch *locCompleteHelper, toComplete string) ([]string, co
                 // If it's an unknown value, append "&amp;" to move
                 // on to a further query param.
                 a = []string{toComplete + "&amp;"}
-                return a, d
+                return a, locCompStdDirective
         }</span>
 
         <span class="cov8" title="1">if len(a) == 1 &amp;&amp; a[0] == toComplete </span><span class="cov8" title="1">{
@@ -5862,25 +6007,17 @@ func completeConnParams(lch *locCompleteHelper, toComplete string) ([]string, co
                 a[0] += "&amp;"
         }</span>
 
-        <span class="cov8" title="1">return a, d</span>
+        <span class="cov8" title="1">return a, locCompStdDirective</span>
 }
 
-// locCompleteHelper is a helper for completing the "sq add location" arg.
-type locCompleteHelper struct {
-        ru   *run.Run
-        log  *slog.Logger
-        ploc *parsedLoc
-        drvr driver.SQLDriver
-}
-
-// connParams returns the driver's connection params. The returned keys
-// are sorted appropriately for the driver, and are query encoded.
-func (h *locCompleteHelper) connParams() (keys []string, params map[string][]string) <span class="cov8" title="1">{
-        ogParams := h.drvr.ConnParams()
+// locCompGetConnParams returns the driver's connection params. The returned
+// keys are sorted appropriately for the driver, and are query encoded.
+func locCompGetConnParams(drvr driver.SQLDriver) (keys []string, params map[string][]string) <span class="cov8" title="1">{
+        ogParams := drvr.ConnParams()
         ogKeys := lo.Keys(ogParams)
         slices.Sort(ogKeys)
 
-        if h.ploc.typ == sqlserver.Type </span><span class="cov8" title="1">{
+        if drvr.DriverMetadata().Type == sqlserver.Type </span><span class="cov8" title="1">{
                 // For SQLServer, the "database" key should come first, because
                 // it's required.
                 ogKeys = lo.Without(ogKeys, "database")
@@ -5889,7 +6026,6 @@ func (h *locCompleteHelper) connParams() (keys []string, params map[string][]str
 
         <span class="cov8" title="1">keys = make([]string, len(ogKeys))
         params = make(map[string][]string, len(ogParams))
-
         for i := range ogKeys </span><span class="cov8" title="1">{
                 k := url.QueryEscape(ogKeys[i])
                 keys[i] = k
@@ -5899,14 +6035,10 @@ func (h *locCompleteHelper) connParams() (keys []string, params map[string][]str
         <span class="cov8" title="1">return keys, params</span>
 }
 
-// driverPort returns the default port for the driver
-// type from h.ploc.typ, or empty string if not applicable.
-func (h *locCompleteHelper) driverPort() string <span class="cov8" title="1">{
-        if h.drvr == nil </span><span class="cov0" title="0">{
-                panic("invoke loadDriver first")</span>
-        }
-
-        <span class="cov8" title="1">p := h.drvr.DriverMetadata().DefaultPort
+// locCompDriverPort returns the default port for the driver, as a string,
+// or empty string if not applicable.
+func locCompDriverPort(drvr driver.SQLDriver) string <span class="cov8" title="1">{
+        p := drvr.DriverMetadata().DefaultPort
         if p &lt;= 0 </span><span class="cov0" title="0">{
                 return ""
         }</span>
@@ -5914,40 +6046,41 @@ func (h *locCompleteHelper) driverPort() string <span class="cov8" title="1">{
         <span class="cov8" title="1">return strconv.Itoa(p)</span>
 }
 
-func (h *locCompleteHelper) afterHost() string <span class="cov8" title="1">{
-        if h.ploc.typ == sqlserver.Type </span><span class="cov8" title="1">{
+// locCompAfterHost returns the next text to show after the host
+// part of the URL is complete.
+func locCompAfterHost(typ source.DriverType) string <span class="cov8" title="1">{
+        if typ == sqlserver.Type </span><span class="cov8" title="1">{
                 return "?database="
         }</span>
 
         <span class="cov8" title="1">return "/"</span>
 }
 
-func (h *locCompleteHelper) parseLoc(loc string) (*parsedLoc, error) <span class="cov8" title="1">{
-        h.ploc = &amp;parsedLoc{loc: loc}
-        p := h.ploc
-
+// locCompParseLoc parses a location string. The string can
+// be in various stages of construction, e.g. "postgres://user" or
+// "postgres://user@locahost/db". The stage is noted in parsedLoc.stageDone.
+func locCompParseLoc(loc string) (*parsedLoc, error) <span class="cov8" title="1">{
+        p := &amp;parsedLoc{loc: loc}
         if !stringz.HasAnyPrefix(loc, locSchemes...) </span><span class="cov8" title="1">{
                 return p, nil
         }</span>
 
-        <span class="cov8" title="1">p.stageDone = plocScheme
+        <span class="cov8" title="1">var (
+                s     string
+                ok    bool
+                err   error
+                creds string
+        )
 
-        var s string
-        var ok bool
+        p.stageDone = plocScheme
         p.scheme, s, ok = strings.Cut(loc, "://")
         p.typ = source.DriverType(p.scheme)
 
-        var err error
-        if h.drvr, err = h.ru.DriverRegistry.SQLDriverFor(p.typ); err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-
-        <span class="cov8" title="1">if s == "" || !ok </span><span class="cov8" title="1">{
+        if s == "" || !ok </span><span class="cov8" title="1">{
                 return p, nil
         }</span>
 
-        <span class="cov8" title="1">var creds string
-        creds, s, ok = strings.Cut(s, "@")
+        <span class="cov8" title="1">creds, s, ok = strings.Cut(s, "@")
         if creds != "" </span><span class="cov8" title="1">{
                 // creds can be:
                 //  user:pass
@@ -5972,15 +6105,11 @@ func (h *locCompleteHelper) parseLoc(loc string) (*parsedLoc, error) <span class
         // Next we're looking for user:pass, e.g.
         //  postgres://alice:huzzah@localhost
 
-        //
-        du, err := dburl.Parse(p.loc)
-        if err != nil </span><span class="cov0" title="0">{
+        if p.du, err = dburl.Parse(p.loc); err != nil </span><span class="cov0" title="0">{
                 return p, errz.Err(err)
         }</span>
-        <span class="cov8" title="1">p.du = du
-
+        <span class="cov8" title="1">du := p.du
         p.scheme = du.OriginalScheme
-        p.dsn = du.DSN
         if du.User != nil </span><span class="cov8" title="1">{
                 p.user = du.User.Username()
                 p.pass, _ = du.User.Password()
@@ -6011,8 +6140,6 @@ func (h *locCompleteHelper) parseLoc(loc string) (*parsedLoc, error) <span class
                         }</span>
                 }
 
-        case sqlite3.Type:<span class="cov0" title="0"></span>
-                // FIXME: implement
         case postgres.Type, mysql.Type:<span class="cov8" title="1">
                 p.name = strings.TrimPrefix(du.Path, "/")</span>
         }
@@ -6032,11 +6159,15 @@ func (h *locCompleteHelper) parseLoc(loc string) (*parsedLoc, error) <span class
         <span class="cov8" title="1">return p, nil</span>
 }
 
-// parsedLoc is a parsed representation of a source location.
+// parsedLoc is a parsed representation of a driver location URL.
+// It can represent partial or fully constructed locations. The stage
+// of construction is noted in parsedLoc.stageDone.
 type parsedLoc struct {
         // loc is the original unparsed location value.
         loc string
 
+        // stageDone indicates what stage of construction the location
+        // string is in.
         stageDone plocStage
 
         // typ is the associated source driver type, which may
@@ -6055,55 +6186,18 @@ type parsedLoc struct {
         // hostname is the hostname, if applicable.
         hostname string
 
-        // port is the port number or 0 if not applicable.
+        // port is the port number, or 0 if not applicable.
         port int
 
-        // name is the "source name", e.g. "sakila". Typically this
-        // is the database name, but for a file location such
-        // as "/path/to/things.xlsx" it would be "things".
+        // name is the database name.
         name string
 
-        // ext is the file extension, if applicable.
-        ext string //nolint:unused
-
-        // dsn is the connection "data source name" that can be used in a
-        // call to sql/Open. Empty for non-SQL locations.
-        dsn string
-
-        // du holds the parsed db url.
+        // du holds the parsed db url. This may be nil.
         du *dburl.URL
 }
 
-// FIXME: do we still parsedLoc.text?
-func (p *parsedLoc) text() string <span class="cov0" title="0">{ //nolint:unused
-        if p == nil </span><span class="cov0" title="0">{
-                return ""
-        }</span>
-
-        <span class="cov0" title="0">if p.du != nil </span><span class="cov0" title="0">{
-                return p.du.String()
-        }</span>
-
-        <span class="cov0" title="0">sb := strings.Builder{}
-        if p.typ == "" </span><span class="cov0" title="0">{
-                return sb.String()
-        }</span>
-
-        <span class="cov0" title="0">sb.WriteString(p.typ.String())
-        sb.WriteString("://")
-
-        if p.hostname == "" </span><span class="cov0" title="0">{
-                return sb.String()
-        }</span>
-
-        <span class="cov0" title="0">sb.WriteString(p.hostname)
-        if p.port &gt;= 0 </span><span class="cov0" title="0">{
-                sb.WriteString(strconv.Itoa(p.port))
-        }</span>
-
-        <span class="cov0" title="0">return sb.String()</span>
-}
-
+// plocStage is an enum indicating what stage of construction
+// a location string is in.
 type plocStage string
 
 const (
@@ -6119,7 +6213,57 @@ const (
 var locSchemes = []string{
         "mysql://",
         "postgres://",
+        "sqlite3://",
         "sqlserver://",
+}
+
+// locCompListFiles completes filenames. This function tries to
+// mimic what a shell would do. Any errors are logged and swallowed.
+func locCompListFiles(ctx context.Context, toComplete string) []string <span class="cov8" title="1">{
+        var (
+                start = toComplete
+                files []string
+                err   error
+        )
+
+        if start == "" </span><span class="cov8" title="1">{
+                start, err = os.Getwd()
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil
+                }</span>
+                <span class="cov8" title="1">files, err = ioz.ReadDir(start, false, true, false)
+                if err != nil </span><span class="cov0" title="0">{
+                        lg.FromContext(ctx).Warn("Read dir", lga.Path, start, lga.Err, err)
+                }</span>
+
+                <span class="cov8" title="1">return files</span>
+        }
+
+        <span class="cov8" title="1">if strings.HasSuffix(start, "/") </span><span class="cov8" title="1">{
+                files, err = ioz.ReadDir(start, true, true, false)
+                if err != nil </span><span class="cov8" title="1">{
+                        lg.FromContext(ctx).Warn("Read dir", lga.Path, start, lga.Err, err)
+                }</span>
+                <span class="cov8" title="1">return files</span>
+        }
+
+        // We could have a situation like this:
+        //  + [working dir]
+        //    - my.db
+        //    - my/my2.db
+
+        <span class="cov8" title="1">dir := filepath.Dir(start)
+        fi, err := os.Stat(dir)
+        if err == nil &amp;&amp; fi.IsDir() </span><span class="cov8" title="1">{
+                files, err = ioz.ReadDir(dir, true, true, false)
+                if err != nil </span><span class="cov0" title="0">{
+                        lg.FromContext(ctx).Warn("Read dir", lga.Path, start, lga.Err, err)
+                }</span>
+        } else<span class="cov0" title="0"> {
+                files = []string{start}
+        }</span>
+
+        <span class="cov8" title="1">return stringz.FilterPrefix(toComplete, files...)</span>
 }
 </pre>
 		
@@ -29743,10 +29887,6 @@ var _ driver.Provider = (*Provider)(nil)
 // Provider is the SQLite3 implementation of driver.Provider.
 type Provider struct {
         Log *slog.Logger
-
-        // NOTE: Unlike other driver.SQLDriver impls, sqlite doesn't
-        // seem to benefit from applying a driver.SQLConfig to
-        // its sql.DB.
 }
 
 // DriverFor implements driver.Provider.
@@ -29766,9 +29906,33 @@ type driveri struct {
 }
 
 // ConnParams implements driver.SQLDriver.
-func (d *driveri) ConnParams() map[string][]string <span class="cov0" title="0">{
-        // TODO: Implement ConnParams for sqlite3
-        return map[string][]string{}
+// See: https://github.com/mattn/go-sqlite3#connection-string.
+func (d *driveri) ConnParams() map[string][]string <span class="cov8" title="1">{
+        return map[string][]string{
+                "_auth":                     nil,
+                "_auth_crypt":               {"SHA1", "SSHA1", "SHA256", "SSHA256", "SHA384", "SSHA384", "SHA512", "SSHA512"},
+                "_auth_pass":                nil,
+                "_auth_salt":                nil,
+                "_auth_user":                nil,
+                "_auto_vacuum":              {"none", "full", "incremental"},
+                "_busy_timeout":             nil,
+                "_cache_size":               {"-2000"},
+                "_case_sensitive_like":      {"true", "false"},
+                "_defer_foreign_keys":       {"true", "false"},
+                "_foreign_keys":             {"true", "false"},
+                "_ignore_check_constraints": {"true", "false"},
+                "_journal_mode":             {"DELETE", "TRUNCATE", "PERSIST", "MEMORY", "WAL", "OFF"},
+                "_loc":                      nil,
+                "_locking_mode":             {"NORMAL", "EXCLUSIVE"},
+                "_mutex":                    {"no", "full"},
+                "_query_only":               {"true", "false"},
+                "_recursive_triggers":       {"true", "false"},
+                "_secure_delete":            {"true", "false", "FAST"},
+                "_synchronous":              {"OFF", "NORMAL", "FULL", "EXTRA"},
+                "_txlock":                   {"immediate", "deferred", "exclusive"},
+                "cache":                     {"true", "false", "FAST"},
+                "mode":                      {"ro", "rw", "rwc", "memory"},
+        }
 }</span>
 
 // ErrWrapFunc implements driver.SQLDriver.
@@ -44401,6 +44565,8 @@ import (
         "context"
         "io"
         "os"
+        "path/filepath"
+        "strings"
 
         "github.com/neilotoole/sq/libsq/core/lg"
 
@@ -44478,6 +44644,95 @@ func MarshalYAML(v any) ([]byte, error) <span class="cov8" title="1">{
 func UnmarshallYAML(data []byte, v any) error <span class="cov8" title="1">{
         return errz.Err(yaml.Unmarshal(data, v))
 }</span>
+
+// ReadDir lists the contents of dir, returning the relative paths
+// of the files. If markDirs is true, directories are listed with
+// a "/" suffix (including symlinked dirs). If includeDirPath is true,
+// the listing is of the form "dir/name". If includeDot is true,
+// files beginning with period (dot files) are included. The function
+// attempts to continue in the present of errors: the returned paths
+// may contain values even in the presence of a returned error (which
+// may be a multierr).
+func ReadDir(dir string, includeDirPath, markDirs, includeDot bool) (paths []string, err error) <span class="cov8" title="1">{
+        fi, err := os.Stat(dir)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errz.Err(err)
+        }</span>
+
+        <span class="cov8" title="1">if !fi.Mode().IsDir() </span><span class="cov0" title="0">{
+                return nil, errz.Errorf("not a dir: %s", dir)
+        }</span>
+
+        <span class="cov8" title="1">var entries []os.DirEntry
+        if entries, err = os.ReadDir(dir); err != nil </span><span class="cov0" title="0">{
+                return nil, errz.Err(err)
+        }</span>
+
+        <span class="cov8" title="1">var name string
+        for _, entry := range entries </span><span class="cov8" title="1">{
+                name = entry.Name()
+                if strings.HasPrefix(name, ".") &amp;&amp; !includeDot </span><span class="cov0" title="0">{
+                        // Skip invisible files
+                        continue</span>
+                }
+
+                <span class="cov8" title="1">mode := entry.Type()
+                if !mode.IsRegular() &amp;&amp; markDirs </span><span class="cov8" title="1">{
+                        if entry.IsDir() </span><span class="cov8" title="1">{
+                                name += "/"
+                        }</span> else<span class="cov0" title="0"> if mode&amp;os.ModeSymlink != 0 </span><span class="cov0" title="0">{
+                                // Follow the symlink to detect if it's a dir
+                                linked, err2 := filepath.EvalSymlinks(filepath.Join(dir, name))
+                                if err2 != nil </span><span class="cov0" title="0">{
+                                        err = errz.Append(err, errz.Err(err2))
+                                        continue</span>
+                                }
+
+                                <span class="cov0" title="0">fi, err2 = os.Stat(linked)
+                                if err2 != nil </span><span class="cov0" title="0">{
+                                        err = errz.Append(err, errz.Err(err2))
+                                        continue</span>
+                                }
+
+                                <span class="cov0" title="0">if fi.IsDir() </span><span class="cov0" title="0">{
+                                        name += "/"
+                                }</span>
+                        }
+                }
+
+                <span class="cov8" title="1">paths = append(paths, name)</span>
+        }
+
+        <span class="cov8" title="1">if includeDirPath </span><span class="cov8" title="1">{
+                for i := range paths </span><span class="cov8" title="1">{
+                        // filepath.Join strips the "/" suffix, so we need to preserve it.
+                        hasSlashSuffix := strings.HasSuffix(paths[i], "/")
+                        paths[i] = filepath.Join(dir, paths[i])
+                        if hasSlashSuffix </span><span class="cov8" title="1">{
+                                paths[i] += "/"
+                        }</span>
+                }
+        }
+
+        <span class="cov8" title="1">return paths, nil</span>
+}
+
+// IsPathToRegularFile return true if path is a regular file or
+// a symlink that resolves to a regular file. False is returned on
+// any error.
+func IsPathToRegularFile(path string) bool <span class="cov8" title="1">{
+        dest, err := filepath.EvalSymlinks(path)
+        if err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">fi, err := os.Stat(dest)
+        if err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">return fi.Mode().IsRegular()</span>
+}
 </pre>
 		
 		<pre class="file" id="file180" style="display: none">package kind
@@ -54823,7 +55078,9 @@ import (
         "fmt"
         "io"
         "os"
+        "path/filepath"
         "reflect"
+        "runtime"
         "strings"
         "testing"
         "unicode"
@@ -55135,6 +55392,44 @@ func (t *tWriter) Write(p []byte) (n int, err error) <span class="cov0" title="0
         <span class="cov0" title="0">t.t.Helper()
         t.t.Log("\n" + string(p))
         return len(p), nil</span>
+}
+
+// Chdir changes the working directory to dir, or if dir is empty,
+// to a temp dir. On test end, the original working dir is restored,
+// and the temp dir deleted (if applicable). The absolute path
+// of the changed working dir is returned.
+func Chdir(t *testing.T, dir string) (absDir string) <span class="cov8" title="1">{
+        origDir, err := os.Getwd()
+        require.NoError(t, err)
+
+        if filepath.IsAbs(dir) </span><span class="cov0" title="0">{
+                absDir = dir
+        }</span> else<span class="cov8" title="1"> {
+                absDir, err = filepath.Abs(dir)
+                require.NoError(t, err)
+        }</span>
+
+        <span class="cov8" title="1">if dir == "" </span><span class="cov0" title="0">{
+                tmpDir := t.TempDir()
+                t.Cleanup(func() </span><span class="cov0" title="0">{
+                        _ = os.Remove(tmpDir)
+                }</span>)
+                <span class="cov0" title="0">dir = tmpDir</span>
+        }
+
+        <span class="cov8" title="1">require.NoError(t, os.Chdir(dir))
+        t.Cleanup(func() </span><span class="cov8" title="1">{
+                _ = os.Chdir(origDir)
+        }</span>)
+
+        <span class="cov8" title="1">return absDir</span>
+}
+
+// SkipWindows skips t if running on Windows.
+func SkipWindows(t *testing.T, format string, args ...any) <span class="cov8" title="1">{
+        if runtime.GOOS == "windows" </span><span class="cov0" title="0">{
+                t.Skipf(format, args...)
+        }</span>
 }
 </pre>
 		
