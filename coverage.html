@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/neilotoole/sq/cli/complete.go (1.3%)</option>
 				
-				<option value="file28">github.com/neilotoole/sq/cli/complete_location.go (84.0%)</option>
+				<option value="file28">github.com/neilotoole/sq/cli/complete_location.go (84.2%)</option>
 				
 				<option value="file29">github.com/neilotoole/sq/cli/config/config.go (63.6%)</option>
 				
@@ -413,7 +413,7 @@
 				
 				<option value="file178">github.com/neilotoole/sq/libsq/core/errz/stack.go (33.9%)</option>
 				
-				<option value="file179">github.com/neilotoole/sq/libsq/core/ioz/ioz.go (60.3%)</option>
+				<option value="file179">github.com/neilotoole/sq/libsq/core/ioz/ioz.go (61.8%)</option>
 				
 				<option value="file180">github.com/neilotoole/sq/libsq/core/kind/detect.go (89.4%)</option>
 				
@@ -5653,6 +5653,8 @@ const locCompStdDirective = cobra.ShellCompDirectiveNoSpace | cobra.ShellCompDir
 //     or a filepath. For example, "post" could be leading to "postgres://", or
 //     to a file named "post.db". For this situation, it is necessary to
 //     mimic in code the behavior of the shell's file completion.
+//   - There's another layer of complexity: previous locations (i.e. "history")
+//     are also suggested.
 //
 // The code, as currently structured, is ungainly, and downright ugly in
 // spots, and probably won't scale well if more drivers are supported. That
@@ -6377,7 +6379,7 @@ func locCompListFiles(ctx context.Context, toComplete string) []string <span cla
                 if err != nil </span><span class="cov0" title="0">{
                         lg.FromContext(ctx).Warn("Read dir", lga.Path, start, lga.Err, err)
                 }</span>
-        } else<span class="cov0" title="0"> {
+        } else<span class="cov8" title="1"> {
                 files = []string{start}
         }</span>
 
@@ -45023,7 +45025,7 @@ func ReadDir(dir string, includeDirPath, markDirs, includeDot bool) (paths []str
 // any error.
 func IsPathToRegularFile(path string) bool <span class="cov8" title="1">{
         dest, err := filepath.EvalSymlinks(path)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return false
         }</span>
 
