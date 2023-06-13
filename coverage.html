@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/neilotoole/sq/cli/complete.go (1.3%)</option>
 				
-				<option value="file28">github.com/neilotoole/sq/cli/complete_location.go (81.4%)</option>
+				<option value="file28">github.com/neilotoole/sq/cli/complete_location.go (84.0%)</option>
 				
 				<option value="file29">github.com/neilotoole/sq/cli/config/config.go (63.6%)</option>
 				
@@ -451,7 +451,7 @@
 				
 				<option value="file197">github.com/neilotoole/sq/libsq/core/timez/timez.go (61.1%)</option>
 				
-				<option value="file198">github.com/neilotoole/sq/libsq/core/urlz/urlz.go (88.2%)</option>
+				<option value="file198">github.com/neilotoole/sq/libsq/core/urlz/urlz.go (91.8%)</option>
 				
 				<option value="file199">github.com/neilotoole/sq/libsq/dbwriter.go (62.8%)</option>
 				
@@ -5721,7 +5721,7 @@ func completeAddLocation(cmd *cobra.Command, args []string, toComplete string) (
 // sqlserver is slightly different from the others, in that the db name goes
 // in a query param, not in the URL path. It might be cleaner to split sqlserver
 // off into its own function.
-func locCompDoGenericDriver(cmd *cobra.Command, _ []string, toComplete string, //nolint:funlen
+func locCompDoGenericDriver(cmd *cobra.Command, _ []string, toComplete string, //nolint:funlen,gocognit
 ) ([]string, cobra.ShellCompDirective) <span class="cov8" title="1">{
         // If we get this far, then toComplete is at least a partial URL
         // starting with "postgres://", "mysql://", etc.
@@ -5765,7 +5765,7 @@ func locCompDoGenericDriver(cmd *cobra.Command, _ []string, toComplete string, /
                         a = stringz.PrefixSlice(unames, toComplete)
                         a = append(a, toComplete+"username")
                         a = lo.Uniq(a)
-
+                        a = lo.Without(a, toComplete)
                         return a, locCompStdDirective
                 }</span>
 
@@ -5783,7 +5783,7 @@ func locCompDoGenericDriver(cmd *cobra.Command, _ []string, toComplete string, /
 
                 <span class="cov8" title="1">a = lo.Uniq(a)
                 a = stringz.FilterPrefix(toComplete, a...)
-
+                a = lo.Without(a, toComplete)
                 return a, locCompStdDirective</span>
         case plocUser:<span class="cov8" title="1">
                 if ploc.pass == "" </span><span class="cov8" title="1">{
@@ -5803,6 +5803,7 @@ func locCompDoGenericDriver(cmd *cobra.Command, _ []string, toComplete string, /
                 return a, locCompStdDirective</span>
         case plocPass:<span class="cov8" title="1">
                 hosts := hist.hosts()
+                hostsWithPath := hist.hostsWithPathAndQuery()
                 defaultPort := locCompDriverPort(drvr)
                 afterHost := locCompAfterHost(ploc.typ)
 
@@ -5818,14 +5819,21 @@ func locCompDoGenericDriver(cmd *cobra.Command, _ []string, toComplete string, /
                                 }
                         }</span>
 
-                        <span class="cov8" title="1">for _, host := range hosts </span><span class="cov8" title="1">{
-                                v := toComplete + host + afterHost
-                                a = append(a, v)
+                        <span class="cov8" title="1">var b []string
+                        for _, h := range hostsWithPath </span><span class="cov8" title="1">{
+                                v := toComplete + h
+                                b = append(b, v)
+                        }</span>
+                        <span class="cov8" title="1">for _, h := range hosts </span><span class="cov8" title="1">{
+                                v := toComplete + h + afterHost
+                                b = append(b, v)
                         }</span>
 
-                        <span class="cov8" title="1">a = lo.Uniq(a)
+                        <span class="cov8" title="1">slices.Sort(b)
+                        a = append(a, b...)
+                        a = lo.Uniq(a)
                         a = stringz.FilterPrefix(toComplete, a...)
-
+                        a = lo.Without(a, toComplete)
                         return a, locCompStdDirective</span>
                 }
 
@@ -5847,13 +5855,21 @@ func locCompDoGenericDriver(cmd *cobra.Command, _ []string, toComplete string, /
                                 }
                         }</span>
 
-                        <span class="cov8" title="1">for _, host := range hosts </span><span class="cov8" title="1">{
-                                v := base + host + afterHost
-                                a = append(a, v)
+                        <span class="cov8" title="1">var b []string
+                        for _, h := range hostsWithPath </span><span class="cov8" title="1">{
+                                v := base + h
+                                b = append(b, v)
+                        }</span>
+                        <span class="cov8" title="1">for _, h := range hosts </span><span class="cov8" title="1">{
+                                v := base + h + afterHost
+                                b = append(b, v)
                         }</span>
 
-                        <span class="cov8" title="1">a = lo.Uniq(a)
+                        <span class="cov8" title="1">slices.Sort(b)
+                        a = append(a, b...)
+                        a = lo.Uniq(a)
                         a = stringz.FilterPrefix(toComplete, a...)
+                        a = lo.Without(a, toComplete)
                         return a, locCompStdDirective</span>
                 }
 
@@ -5870,12 +5886,20 @@ func locCompDoGenericDriver(cmd *cobra.Command, _ []string, toComplete string, /
                         }
                 }</span>
 
-                <span class="cov0" title="0">for _, host := range hosts </span><span class="cov0" title="0">{
-                        v := base + host + afterHost
-                        a = append(a, v)
+                <span class="cov0" title="0">var b []string
+                for _, h := range hostsWithPath </span><span class="cov0" title="0">{
+                        v := base + h
+                        b = append(b, v)
                 }</span>
-                <span class="cov0" title="0">a = lo.Uniq(a)
+                <span class="cov0" title="0">for _, h := range hosts </span><span class="cov0" title="0">{
+                        v := base + h + afterHost
+                        b = append(b, v)
+                }</span>
+                <span class="cov0" title="0">slices.Sort(b)
+                a = append(a, b...)
+                a = lo.Uniq(a)
                 a = stringz.FilterPrefix(toComplete, a...)
+                a = lo.Without(a, toComplete)
                 return a, locCompStdDirective</span>
         case plocHostname:<span class="cov8" title="1">
                 defaultPort := locCompDriverPort(drvr)
@@ -5956,15 +5980,16 @@ func locCompDoSQLite3(cmd *cobra.Command, _ []string, toComplete string) ([]stri
                 return nil, cobra.ShellCompDirectiveError
         }</span>
 
-        <span class="cov8" title="1">du, err := dburl.Parse(toComplete)
+        <span class="cov8" title="1">hist := &amp;locHistory{
+                coll: ru.Config.Collection,
+                typ:  sqlite3.Type,
+                log:  log,
+        }
+
+        du, err := dburl.Parse(toComplete)
         if err == nil </span><span class="cov8" title="1">{
                 // Check if we're done with the filepath part, and on to conn params?
                 if du.URL.RawQuery != "" || strings.HasSuffix(toComplete, "?") </span><span class="cov8" title="1">{
-                        hist := &amp;locHistory{
-                                coll: ru.Config.Collection,
-                                typ:  sqlite3.Type,
-                                log:  log,
-                        }
                         return locCompDoConnParams(du, hist, drvr, toComplete)
                 }</span>
         }
@@ -5980,7 +6005,13 @@ func locCompDoSQLite3(cmd *cobra.Command, _ []string, toComplete string) ([]stri
                 <span class="cov8" title="1">paths[i] = "sqlite3://" + paths[i]</span>
         }
 
-        <span class="cov8" title="1">return paths, locCompStdDirective</span>
+        <span class="cov8" title="1">a := hist.locations()
+        a = append(a, paths...)
+        a = lo.Uniq(a)
+        a = stringz.FilterPrefix(toComplete, a...)
+        a = lo.Without(a, toComplete)
+
+        return a, locCompStdDirective</span>
 }
 
 // locCompDoConnParams completes the query params. For example, given
@@ -6455,33 +6486,53 @@ func (h *locHistory) databases() []string <span class="cov8" title="1">{
         return dbNames</span>
 }
 
-func (h *locHistory) queries() []string <span class="cov0" title="0">{
-        var queries []string
-
-        _ = h.coll.Visit(func(src *source.Source) error </span><span class="cov0" title="0">{
+func (h *locHistory) locations() []string <span class="cov8" title="1">{
+        var locs []string
+        _ = h.coll.Visit(func(src *source.Source) error </span><span class="cov8" title="1">{
                 if src.Type != h.typ </span><span class="cov0" title="0">{
                         return nil
                 }</span>
 
-                <span class="cov0" title="0">du, err := dburl.Parse(src.Location)
+                <span class="cov8" title="1">locs = append(locs, src.Location)
+                return nil</span>
+        })
+
+        <span class="cov8" title="1">locs = lo.Uniq(locs)
+        slices.Sort(locs)
+        return locs</span>
+}
+
+// hostsWithPathAndQuery returns locations, minus the
+// scheme and user info.
+func (h *locHistory) hostsWithPathAndQuery() []string <span class="cov8" title="1">{
+        var values []string
+
+        _ = h.coll.Visit(func(src *source.Source) error </span><span class="cov8" title="1">{
+                if src.Type != h.typ </span><span class="cov0" title="0">{
+                        return nil
+                }</span>
+
+                <span class="cov8" title="1">du, err := dburl.Parse(src.Location)
                 if err != nil </span><span class="cov0" title="0">{
                         // Shouldn't happen
                         h.log.Warn("Parse source location", lga.Err, err)
                         return nil
                 }</span>
 
-                <span class="cov0" title="0">if du.URL.RawQuery != "" </span><span class="cov0" title="0">{
-                        queries = append(queries, du.URL.RawQuery)
+                <span class="cov8" title="1">v := urlz.StripSchemeAndUser(du.URL)
+                if v != "" </span><span class="cov8" title="1">{
+                        values = append(values, v)
                 }</span>
-
-                <span class="cov0" title="0">return nil</span>
+                <span class="cov8" title="1">return nil</span>
         })
 
-        <span class="cov0" title="0">queries = lo.Uniq(queries)
-        slices.Sort(queries)
-        return queries</span>
+        <span class="cov8" title="1">values = lo.Uniq(values)
+        slices.Sort(values)
+        return values</span>
 }
 
+// pathsWithQueries returns the location elements after
+// the host, i.e. the path and query.
 func (h *locHistory) pathsWithQueries() []string <span class="cov8" title="1">{
         var values []string
 
@@ -48621,6 +48672,33 @@ func StripPath(u url.URL, stripQuery bool) string <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">return u.String()</span>
 }
+
+// StripUser strips the URL's user info.
+func StripUser(u url.URL) string <span class="cov8" title="1">{
+        u2 := u
+        u2.User = nil
+        s := u2.String()
+        return s
+}</span>
+
+// StripScheme removes the URL's scheme.
+func StripScheme(u url.URL) string <span class="cov8" title="1">{
+        u2 := u
+        u2.Scheme = ""
+        s := u2.String()
+        s = strings.TrimPrefix(s, "//")
+        return s
+}</span>
+
+// StripSchemeAndUser removes the URL's scheme and user info.
+func StripSchemeAndUser(u url.URL) string <span class="cov8" title="1">{
+        u2 := u
+        u2.User = nil
+        u2.Scheme = ""
+        s := u2.String()
+        s = strings.TrimPrefix(s, "//")
+        return s
+}</span>
 </pre>
 		
 		<pre class="file" id="file199" style="display: none">package libsq
