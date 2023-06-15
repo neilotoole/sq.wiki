@@ -459,7 +459,7 @@
 				
 				<option value="file201">github.com/neilotoole/sq/libsq/driver/driver.go (66.2%)</option>
 				
-				<option value="file202">github.com/neilotoole/sq/libsq/driver/record.go (41.3%)</option>
+				<option value="file202">github.com/neilotoole/sq/libsq/driver/record.go (41.5%)</option>
 				
 				<option value="file203">github.com/neilotoole/sq/libsq/driver/registry.go (78.0%)</option>
 				
@@ -49837,8 +49837,6 @@ func NewRecordFromScanRow(meta record.Meta, row []any, skip []int) (rec record.R
                 case *uint16:<span class="cov0" title="0">
                         rec[i] = int64(*col)</span>
                 case *uint32:<span class="cov0" title="0">
-                        rec[i] = int64(*col)</span>
-                case *uint64:<span class="cov0" title="0">
                         rec[i] = int64(*col)</span>
                 case *float32:<span class="cov0" title="0">
                         rec[i] = float64(*col)</span>
