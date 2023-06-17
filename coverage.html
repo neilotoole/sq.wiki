@@ -167,11 +167,11 @@
 				
 				<option value="file55">github.com/neilotoole/sq/cli/options.go (82.5%)</option>
 				
-				<option value="file56">github.com/neilotoole/sq/cli/output.go (62.9%)</option>
+				<option value="file56">github.com/neilotoole/sq/cli/output.go (65.2%)</option>
 				
 				<option value="file57">github.com/neilotoole/sq/cli/output/adapter.go (72.1%)</option>
 				
-				<option value="file58">github.com/neilotoole/sq/cli/output/csvw/csvw.go (79.5%)</option>
+				<option value="file58">github.com/neilotoole/sq/cli/output/csvw/csvw.go (65.9%)</option>
 				
 				<option value="file59">github.com/neilotoole/sq/cli/output/csvw/pingwriter.go (82.4%)</option>
 				
@@ -345,7 +345,7 @@
 				
 				<option value="file144">github.com/neilotoole/sq/libsq/ast/ast.go (49.2%)</option>
 				
-				<option value="file145">github.com/neilotoole/sq/libsq/ast/expr.go (61.4%)</option>
+				<option value="file145">github.com/neilotoole/sq/libsq/ast/expr.go (62.9%)</option>
 				
 				<option value="file146">github.com/neilotoole/sq/libsq/ast/func.go (55.0%)</option>
 				
@@ -361,7 +361,7 @@
 				
 				<option value="file152">github.com/neilotoole/sq/libsq/ast/internal/slq/slq_lexer.go (100.0%)</option>
 				
-				<option value="file153">github.com/neilotoole/sq/libsq/ast/internal/slq/slq_parser.go (35.6%)</option>
+				<option value="file153">github.com/neilotoole/sq/libsq/ast/internal/slq/slq_parser.go (36.5%)</option>
 				
 				<option value="file154">github.com/neilotoole/sq/libsq/ast/join.go (51.6%)</option>
 				
@@ -381,7 +381,7 @@
 				
 				<option value="file162">github.com/neilotoole/sq/libsq/ast/render/distinct.go (0.0%)</option>
 				
-				<option value="file163">github.com/neilotoole/sq/libsq/ast/render/expr.go (61.1%)</option>
+				<option value="file163">github.com/neilotoole/sq/libsq/ast/render/expr.go (66.7%)</option>
 				
 				<option value="file164">github.com/neilotoole/sq/libsq/ast/render/fromtable.go (80.0%)</option>
 				
@@ -11725,7 +11725,7 @@ func getPrinting(cmd *cobra.Command, opts options.Options, out, errOut io.Writer
         switch </span>{
         case cmdFlagChanged(cmd, flag.Header):<span class="cov8" title="1">
                 pr.ShowHeader, _ = cmd.Flags().GetBool(flag.Header)</span>
-        case cmdFlagChanged(cmd, flag.NoHeader):<span class="cov0" title="0">
+        case cmdFlagChanged(cmd, flag.NoHeader):<span class="cov8" title="1">
                 b, _ := cmd.Flags().GetBool(flag.NoHeader)
                 pr.ShowHeader = !b</span>
         case opts != nil:<span class="cov8" title="1">
@@ -12081,16 +12081,16 @@ func (w *RecordWriter) WriteRecords(recs []record.Record) error <span class="cov
         w.mu.Lock()
         defer w.mu.Unlock()
 
-        if w.needsHeader </span><span class="cov8" title="1">{
+        if w.needsHeader </span><span class="cov0" title="0">{
                 headerRow := w.recMeta.Names()
-                for i := range headerRow </span><span class="cov8" title="1">{
+                for i := range headerRow </span><span class="cov0" title="0">{
                         headerRow[i] = w.pr.Header.Sprint(headerRow[i])
                 }</span>
-                <span class="cov8" title="1">err := w.cw.Write(headerRow)
+                <span class="cov0" title="0">err := w.cw.Write(headerRow)
                 if err != nil </span><span class="cov0" title="0">{
                         return errz.Wrap(err, "failed to write header record")
                 }</span>
-                <span class="cov8" title="1">w.needsHeader = false</span>
+                <span class="cov0" title="0">w.needsHeader = false</span>
         }
 
         <span class="cov8" title="1">for _, rec := range recs </span><span class="cov8" title="1">{
@@ -35295,7 +35295,7 @@ func exprHasParens(ctx *slq.ExprContext) (bool, error) <span class="cov8" title=
         switch </span>{
         case lpar == nil &amp;&amp; rpar == nil:<span class="cov8" title="1">
                 return false, nil</span>
-        case lpar != nil &amp;&amp; rpar != nil:<span class="cov0" title="0">
+        case lpar != nil &amp;&amp; rpar != nil:<span class="cov8" title="1">
                 return true, nil</span>
         default:<span class="cov0" title="0">
                 return false, errorf("unbalanced parenthesis: %s", ctx.GetText())</span>
@@ -41239,16 +41239,16 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
         p.GetErrorHandler().Sync(p)
 
         switch p.GetTokenStream().LA(1) </span>{
-        case SLQParserLPAR:<span class="cov0" title="0">
-                </span><span class="cov0" title="0">{
+        case SLQParserLPAR:<span class="cov8" title="1">
+                </span><span class="cov8" title="1">{
                         p.SetState(235)
                         p.Match(SLQParserLPAR)
                 }</span>
-                <span class="cov0" title="0">{
+                <span class="cov8" title="1">{
                         p.SetState(236)
                         p.expr(0)
                 }</span>
-                <span class="cov0" title="0">{
+                <span class="cov8" title="1">{
                         p.SetState(237)
                         p.Match(SLQParserRPAR)
                 }</span>
@@ -41321,7 +41321,7 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                                         p.expr(9)
                                 }</span>
 
-                        case 2:<span class="cov0" title="0">
+                        case 2:<span class="cov8" title="1">
                                 localctx = NewExprContext(p, _parentctx, _parentState)
                                 p.PushNewRecursionContext(localctx, _startState, SLQParserRULE_expr)
                                 p.SetState(251)
@@ -41329,18 +41329,18 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                                 if !(p.Precpred(p.GetParserRuleContext(), 7)) </span><span class="cov0" title="0">{
                                         panic(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 7)", ""))</span>
                                 }
-                                <span class="cov0" title="0">{
+                                <span class="cov8" title="1">{
                                         p.SetState(252)
                                         _la = p.GetTokenStream().LA(1)
 
                                         if !((int64(_la) &amp; ^0x3f) == 0 &amp;&amp; ((int64(1)&lt;&lt;_la)&amp;12292) != 0) </span><span class="cov0" title="0">{
                                                 p.GetErrorHandler().RecoverInline(p)
-                                        }</span> else<span class="cov0" title="0"> {
+                                        }</span> else<span class="cov8" title="1"> {
                                                 p.GetErrorHandler().ReportMatch(p)
                                                 p.Consume()
                                         }</span>
                                 }
-                                <span class="cov0" title="0">{
+                                <span class="cov8" title="1">{
                                         p.SetState(253)
                                         p.expr(8)
                                 }</span>
@@ -43324,7 +43324,7 @@ func doExpr(rc *Context, expr *ast.ExprNode) (string, error) <span class="cov8" 
         <span class="cov8" title="1">r := rc.Renderer
 
         var sb strings.Builder
-        if expr.HasParens() </span><span class="cov0" title="0">{
+        if expr.HasParens() </span><span class="cov8" title="1">{
                 sb.WriteRune('(')
         }</span>
         <span class="cov8" title="1">for i, child := range expr.Children() </span><span class="cov8" title="1">{
@@ -43375,7 +43375,7 @@ func doExpr(rc *Context, expr *ast.ExprNode) (string, error) <span class="cov8" 
                 }
         }
 
-        <span class="cov8" title="1">if expr.HasParens() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if expr.HasParens() </span><span class="cov8" title="1">{
                 sb.WriteRune(')')
         }</span>
 
