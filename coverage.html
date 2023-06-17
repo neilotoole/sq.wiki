@@ -403,7 +403,7 @@
 				
 				<option value="file173">github.com/neilotoole/sq/libsq/ast/unique.go (0.0%)</option>
 				
-				<option value="file174">github.com/neilotoole/sq/libsq/ast/walker.go (65.7%)</option>
+				<option value="file174">github.com/neilotoole/sq/libsq/ast/walker.go (75.9%)</option>
 				
 				<option value="file175">github.com/neilotoole/sq/libsq/ast/where.go (70.0%)</option>
 				
@@ -34932,7 +34932,6 @@ func buildAST(log *slog.Logger, query slq.IQueryContext) (*AST, error) <span cla
                 {typeSelectorNode, narrowColSel},
                 {typeJoinNode, determineJoinTables},
                 {typeRowRangeNode, visitCheckRowRange},
-                //{typeExprNode, findWhereClause},
         }
 
         for _, visitor := range visitors </span><span class="cov8" title="1">{
@@ -35193,7 +35192,7 @@ func (v *parseTreeVisitor) VisitExpr(ctx *slq.ExprContext) any <span class="cov8
 
         <span class="cov8" title="1">if e := v.using(node, func() any </span><span class="cov8" title="1">{
                 return v.VisitChildren(ctx)
-        }</span>); err != nil <span class="cov0" title="0">{
+        }</span>); e != nil <span class="cov0" title="0">{
                 return e
         }</span>
 
@@ -42363,7 +42362,7 @@ func isOperator(text string) bool <span class="cov8" title="1">{
 var (
         typeAST                = reflect.TypeOf((*AST)(nil))
         typeColSelectorNode    = reflect.TypeOf((*ColSelectorNode)(nil))
-        typeExprNode           = reflect.TypeOf((*ExprNode)(nil))
+        _                      = reflect.TypeOf((*ExprNode)(nil))
         typeFuncNode           = reflect.TypeOf((*FuncNode)(nil))
         typeGroupByNode        = reflect.TypeOf((*GroupByNode)(nil))
         typeHandleNode         = reflect.TypeOf((*HandleNode)(nil))
@@ -44559,52 +44558,6 @@ func narrowColSel(w *Walker, node Node) error <span class="cov8" title="1">{
         }
 
         <span class="cov0" title="0">return nil</span>
-}
-
-// findWhereClause locates any expressions that represent the WHERE clause
-// of the SQL SELECT stmt, and inserts a WhereNode
-// into the AST for that expression.
-//
-// In practice, a WHERE clause is an *ExprNode that
-// is the only child of a segment. For example:
-//
-//        @sakila | .actor | .actor_id &gt; 4 | .first_name, .last_name
-//
-// In this case, ".actor_id &gt; 4" is the WHERE clause.
-//
-// Deprecated: We now have an explicit WhereNode type.
-func findWhereClause(_ *Walker, node Node) error <span class="cov0" title="0">{
-        // node is guaranteed to be *ExprNode
-        expr, ok := node.(*ExprNode)
-        if !ok </span><span class="cov0" title="0">{
-                return errorf("expected %T but got %T", expr, node)
-        }</span>
-
-        <span class="cov0" title="0">seg, ok := expr.Parent().(*SegmentNode)
-        if !ok </span><span class="cov0" title="0">{
-                // The expr is not the direct child of a segment, so we're not interested in it.
-                return nil
-        }</span>
-
-        <span class="cov0" title="0">if len(seg.Children()) != 1 </span><span class="cov0" title="0">{
-                return errorf("%T with expression - representing a WHERE clause - must only have one child", seg)
-        }</span>
-
-        // The expr is the direct and only child of a segment.
-        // We insert a WhereNode between the segment and the expr.
-        <span class="cov0" title="0">where := &amp;WhereNode{}
-        where.ctx = expr.ctx
-        err := where.AddChild(expr)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">err = expr.SetParent(where)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        <span class="cov0" title="0">seg.bn.children[0] = where
-        return nil</span>
 }
 
 // determineJoinTables attempts to determine the tables that a JOIN refers to.
