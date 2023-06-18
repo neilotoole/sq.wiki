@@ -381,7 +381,7 @@
 				
 				<option value="file162">github.com/neilotoole/sq/libsq/ast/render/distinct.go (0.0%)</option>
 				
-				<option value="file163">github.com/neilotoole/sq/libsq/ast/render/expr.go (66.7%)</option>
+				<option value="file163">github.com/neilotoole/sq/libsq/ast/render/expr.go (64.7%)</option>
 				
 				<option value="file164">github.com/neilotoole/sq/libsq/ast/render/fromtable.go (80.0%)</option>
 				
@@ -393,7 +393,7 @@
 				
 				<option value="file168">github.com/neilotoole/sq/libsq/ast/render/literal.go (25.0%)</option>
 				
-				<option value="file169">github.com/neilotoole/sq/libsq/ast/render/operator.go (66.7%)</option>
+				<option value="file169">github.com/neilotoole/sq/libsq/ast/render/operator.go (76.5%)</option>
 				
 				<option value="file170">github.com/neilotoole/sq/libsq/ast/render/orderby.go (0.0%)</option>
 				
@@ -43333,12 +43333,9 @@ func doExpr(rc *Context, expr *ast.ExprNode) (string, error) <span class="cov8" 
         if expr.HasParens() </span><span class="cov8" title="1">{
                 sb.WriteRune('(')
         }</span>
-        <span class="cov8" title="1">for i, child := range expr.Children() </span><span class="cov8" title="1">{
-                if i &gt; 0 </span><span class="cov8" title="1">{
-                        sb.WriteRune(sp)
-                }</span>
 
-                <span class="cov8" title="1">switch child := child.(type) </span>{
+        <span class="cov8" title="1">for _, child := range expr.Children() </span><span class="cov8" title="1">{
+                switch child := child.(type) </span>{
                 case *ast.TblColSelectorNode, *ast.ColSelectorNode:<span class="cov8" title="1">
                         val, err := renderSelectorNode(rc.Dialect, child)
                         if err != nil </span><span class="cov0" title="0">{
@@ -43683,7 +43680,19 @@ func doOperator(rc *Context, op *ast.OperatorNode) (string, error) <span class="
         }
 
         // By default, just return the operator unchanged.
+        <span class="cov8" title="1">if operatorHasSpace(val) </span><span class="cov8" title="1">{
+                val = " " + val + " "
+        }</span>
+
         <span class="cov8" title="1">return val, nil</span>
+}
+
+func operatorHasSpace(op string) bool <span class="cov8" title="1">{
+        switch op </span>{
+        case "-", "+", "*", "/":<span class="cov8" title="1">
+                return false</span>
+        }
+        <span class="cov8" title="1">return true</span>
 }
 </pre>
 		
@@ -51646,8 +51655,7 @@ func (ng *engine) prepare(ctx context.Context, qm *queryModel) error <span class
                 return errz.Errorf("unknown ast.Tabler %T: %s", node, node)</span>
         }
 
-        <span class="cov8" title="1">rndr := ng.targetDB.SQLDriver().Renderer()
-        // rndr := ng.rc.Renderer
+        <span class="cov8" title="1">rndr := ng.rc.Renderer
 
         if frags.Columns, err = rndr.SelectCols(ng.rc, qm.Cols); err != nil </span><span class="cov0" title="0">{
                 return err
