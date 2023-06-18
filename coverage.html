@@ -315,7 +315,7 @@
 				
 				<option value="file129">github.com/neilotoole/sq/drivers/sqlite3/render.go (61.3%)</option>
 				
-				<option value="file130">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (65.3%)</option>
+				<option value="file130">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (64.8%)</option>
 				
 				<option value="file131">github.com/neilotoole/sq/drivers/sqlserver/errors.go (60.0%)</option>
 				
@@ -489,7 +489,7 @@
 				
 				<option value="file216">github.com/neilotoole/sq/libsq/source/fetcher/fetcher.go (61.1%)</option>
 				
-				<option value="file217">github.com/neilotoole/sq/libsq/source/files.go (77.8%)</option>
+				<option value="file217">github.com/neilotoole/sq/libsq/source/files.go (76.8%)</option>
 				
 				<option value="file218">github.com/neilotoole/sq/libsq/source/handle.go (92.6%)</option>
 				
@@ -31003,36 +31003,30 @@ func (d *database) Close() error <span class="cov8" title="1">{
 
 // NewScratchSource returns a new scratch src. Effectively this
 // function creates a new sqlite db file in the temp dir, and
-// src points at this file. The returned clnup func closes that
-// db file and deletes it.
+// src points at this file. The returned clnup func will delete
+// the file.
 func NewScratchSource(ctx context.Context, name string) (src *source.Source, clnup func() error, err error) <span class="cov8" title="1">{
         log := lg.FromContext(ctx)
         name = stringz.SanitizeAlphaNumeric(name, '_')
-        _, f, cleanFn, err := source.TempDirFile(name + ".sqlite")
+        dir, file, err := source.TempDirFile(name + ".sqlite")
         if err != nil </span><span class="cov0" title="0">{
-                return nil, cleanFn, err
+                return nil, nil, err
         }</span>
 
-        // REVISIT: This mechanism is janky: should we be keeping the file open?
-        // Probably not.
-        <span class="cov8" title="1">lg.WarnIfCloseError(log, "Close scratch file", f)
-
-        log.Debug("Created sqlite3 scratchdb data file", lga.Path, f.Name())
+        <span class="cov8" title="1">log.Debug("Created sqlite3 scratchdb data file", lga.Path, file)
 
         src = &amp;source.Source{
                 Type:     Type,
                 Handle:   source.ScratchHandle,
-                Location: Prefix + f.Name(),
+                Location: Prefix + file,
         }
 
         fn := func() error </span><span class="cov8" title="1">{
-                log.Debug("Deleting sqlite3 scratchdb data file", lga.Src, src, lga.Path, f.Name())
-                if cleanFn != nil </span><span class="cov8" title="1">{
-                        cleanErr := cleanFn()
-                        if cleanErr != nil </span><span class="cov8" title="1">{
-                                log.Warn("Error cleaning scratch source", lga.Err, cleanErr)
-                        }</span>
-                }
+                log.Debug("Deleting sqlite3 scratchdb file", lga.Src, src, lga.Path, file)
+                rmErr := errz.Err(os.RemoveAll(dir))
+                if rmErr != nil </span><span class="cov0" title="0">{
+                        log.Warn("Delete sqlite3 scratchdb file", lga.Err, rmErr)
+                }</span>
                 <span class="cov8" title="1">return nil</span>
         }
 
@@ -53569,33 +53563,32 @@ func httpURL(s string) (u *url.URL, ok bool) <span class="cov8" title="1">{
 }
 
 // TempDirFile creates a new temporary file in a new temp dir,
-// opens the file for reading and writing, and returns the resulting *os.File,
-// as well as the parent dir.
-// It is the caller's responsibility to close the file and remove the temp
-// dir, which the returned cleanFn encapsulates.
-func TempDirFile(filename string) (dir string, f *os.File, cleanFn func() error, err error) <span class="cov8" title="1">{
+// opens the file for reading and writing, and then closes it.
+// It's probably unnecessary to go through the ceremony of
+// opening and closing the file, but maybe it's better to fail early.
+// It is the caller's responsibility to remove the file and/or dir
+// if desired.
+func TempDirFile(filename string) (dir, file string, err error) <span class="cov8" title="1">{
         dir, err = os.MkdirTemp("", "sq_")
         if err != nil </span><span class="cov0" title="0">{
-                return "", nil, nil, errz.Err(err)
+                return "", "", errz.Err(err)
         }</span>
 
-        <span class="cov8" title="1">name := filepath.Join(dir, filename)
-        f, err = os.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o600)
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">file = filepath.Join(dir, filename)
+        var f *os.File
+        if f, err = os.OpenFile(file, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o600); err != nil </span><span class="cov0" title="0">{
                 // Silently delete the temp dir
                 _ = os.RemoveAll(dir)
-
-                return "", nil, nil, errz.Err(err)
+                return "", "", errz.Err(err)
         }</span>
 
-        <span class="cov8" title="1">cleanFn = func() error </span><span class="cov8" title="1">{
-                closeErr := f.Close()
-                removeErr := os.RemoveAll(dir)
-
-                return errz.Append(closeErr, removeErr)
+        <span class="cov8" title="1">if err = f.Close(); err != nil </span><span class="cov0" title="0">{
+                // Silently delete the temp dir
+                _ = os.RemoveAll(dir)
+                return "", "", errz.Wrap(err, "close temp file")
         }</span>
 
-        <span class="cov8" title="1">return dir, f, cleanFn, nil</span>
+        <span class="cov8" title="1">return dir, file, nil</span>
 }
 </pre>
 		
