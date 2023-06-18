@@ -345,9 +345,9 @@
 				
 				<option value="file144">github.com/neilotoole/sq/libsq/ast/ast.go (49.2%)</option>
 				
-				<option value="file145">github.com/neilotoole/sq/libsq/ast/expr.go (68.6%)</option>
+				<option value="file145">github.com/neilotoole/sq/libsq/ast/expr.go (70.3%)</option>
 				
-				<option value="file146">github.com/neilotoole/sq/libsq/ast/func.go (55.0%)</option>
+				<option value="file146">github.com/neilotoole/sq/libsq/ast/func.go (55.9%)</option>
 				
 				<option value="file147">github.com/neilotoole/sq/libsq/ast/groupby.go (0.0%)</option>
 				
@@ -35122,7 +35122,13 @@ func errorf(format string, v ...any) error <span class="cov8" title="1">{
 		
 		<pre class="file" id="file145" style="display: none">package ast
 
-import "github.com/neilotoole/sq/libsq/ast/internal/slq"
+import (
+        "strings"
+
+        "github.com/neilotoole/sq/libsq/core/stringz"
+
+        "github.com/neilotoole/sq/libsq/ast/internal/slq"
+)
 
 var (
         _ Node         = (*ExprElementNode)(nil)
@@ -35225,6 +35231,13 @@ func (v *parseTreeVisitor) VisitExprElement(ctx *slq.ExprElementContext) interfa
                         return e
                 }</span>
         }
+
+        <span class="cov8" title="1">if node.alias == "" </span><span class="cov8" title="1">{
+                node.alias = ctx.GetText()
+                node.alias = stringz.StripDoubleQuote(node.alias)
+                node.alias = strings.TrimPrefix(node.alias, "_")
+        }</span>
+
         <span class="cov8" title="1">return v.cur.AddChild(node)</span>
 }
 
@@ -35310,6 +35323,8 @@ func exprHasParens(ctx *slq.ExprContext) (bool, error) <span class="cov8" title=
 		<pre class="file" id="file146" style="display: none">package ast
 
 import (
+        "strings"
+
         "github.com/neilotoole/sq/libsq/ast/internal/slq"
 )
 
@@ -35441,10 +35456,8 @@ func (v *parseTreeVisitor) VisitFunc(ctx *slq.FuncContext) any <span class="cov8
 
         <span class="cov8" title="1">if node.alias == "" </span><span class="cov8" title="1">{
                 node.alias = ctx.GetText()
-                if node.alias[0] == '_' </span><span class="cov0" title="0">{
-                        node.alias = node.alias[1:]
-                }</span>
-        }
+                node.alias = strings.TrimPrefix(node.alias, "_")
+        }</span>
 
         <span class="cov8" title="1">return v.cur.AddChild(node)</span>
 }
