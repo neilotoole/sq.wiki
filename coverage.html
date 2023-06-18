@@ -315,7 +315,7 @@
 				
 				<option value="file129">github.com/neilotoole/sq/drivers/sqlite3/render.go (61.3%)</option>
 				
-				<option value="file130">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (64.7%)</option>
+				<option value="file130">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (65.3%)</option>
 				
 				<option value="file131">github.com/neilotoole/sq/drivers/sqlserver/errors.go (60.0%)</option>
 				
@@ -489,7 +489,7 @@
 				
 				<option value="file216">github.com/neilotoole/sq/libsq/source/fetcher/fetcher.go (61.1%)</option>
 				
-				<option value="file217">github.com/neilotoole/sq/libsq/source/files.go (77.6%)</option>
+				<option value="file217">github.com/neilotoole/sq/libsq/source/files.go (77.8%)</option>
 				
 				<option value="file218">github.com/neilotoole/sq/libsq/source/handle.go (92.6%)</option>
 				
@@ -31013,7 +31013,11 @@ func NewScratchSource(ctx context.Context, name string) (src *source.Source, cln
                 return nil, cleanFn, err
         }</span>
 
-        <span class="cov8" title="1">log.Debug("Created sqlite3 scratchdb data file", lga.Path, f.Name())
+        // REVISIT: This mechanism is janky: should we be keeping the file open?
+        // Probably not.
+        <span class="cov8" title="1">lg.WarnIfCloseError(log, "Close scratch file", f)
+
+        log.Debug("Created sqlite3 scratchdb data file", lga.Path, f.Name())
 
         src = &amp;source.Source{
                 Type:     Type,
@@ -31024,9 +31028,12 @@ func NewScratchSource(ctx context.Context, name string) (src *source.Source, cln
         fn := func() error </span><span class="cov8" title="1">{
                 log.Debug("Deleting sqlite3 scratchdb data file", lga.Src, src, lga.Path, f.Name())
                 if cleanFn != nil </span><span class="cov8" title="1">{
-                        return cleanFn()
-                }</span>
-                <span class="cov0" title="0">return nil</span>
+                        cleanErr := cleanFn()
+                        if cleanErr != nil </span><span class="cov8" title="1">{
+                                log.Warn("Error cleaning scratch source", lga.Err, cleanErr)
+                        }</span>
+                }
+                <span class="cov8" title="1">return nil</span>
         }
 
         <span class="cov8" title="1">return src, fn, nil</span>
@@ -53582,7 +53589,10 @@ func TempDirFile(filename string) (dir string, f *os.File, cleanFn func() error,
         }</span>
 
         <span class="cov8" title="1">cleanFn = func() error </span><span class="cov8" title="1">{
-                return errz.Append(f.Close(), os.RemoveAll(dir))
+                closeErr := f.Close()
+                removeErr := os.RemoveAll(dir)
+
+                return errz.Append(closeErr, removeErr)
         }</span>
 
         <span class="cov8" title="1">return dir, f, cleanFn, nil</span>
