@@ -351,7 +351,7 @@
 				
 				<option value="file147">github.com/neilotoole/sq/libsq/ast/groupby.go (0.0%)</option>
 				
-				<option value="file148">github.com/neilotoole/sq/libsq/ast/handle.go (80.0%)</option>
+				<option value="file148">github.com/neilotoole/sq/libsq/ast/handle.go (81.2%)</option>
 				
 				<option value="file149">github.com/neilotoole/sq/libsq/ast/inspector.go (82.5%)</option>
 				
@@ -375,9 +375,9 @@
 				
 				<option value="file159">github.com/neilotoole/sq/libsq/ast/parser.go (66.4%)</option>
 				
-				<option value="file160">github.com/neilotoole/sq/libsq/ast/process.go (70.3%)</option>
+				<option value="file160">github.com/neilotoole/sq/libsq/ast/process.go (69.9%)</option>
 				
-				<option value="file161">github.com/neilotoole/sq/libsq/ast/range.go (82.1%)</option>
+				<option value="file161">github.com/neilotoole/sq/libsq/ast/range.go (80.4%)</option>
 				
 				<option value="file162">github.com/neilotoole/sq/libsq/ast/render/distinct.go (0.0%)</option>
 				
@@ -407,7 +407,7 @@
 				
 				<option value="file175">github.com/neilotoole/sq/libsq/ast/segment.go (64.3%)</option>
 				
-				<option value="file176">github.com/neilotoole/sq/libsq/ast/selector.go (52.9%)</option>
+				<option value="file176">github.com/neilotoole/sq/libsq/ast/selector.go (53.5%)</option>
 				
 				<option value="file177">github.com/neilotoole/sq/libsq/ast/unique.go (0.0%)</option>
 				
@@ -34854,7 +34854,7 @@ func (v *parseTreeVisitor) VisitAlias(ctx *slq.AliasContext) any <span class="co
                         return nil
                 }</span>
 
-                // HACK: The grammar has a dodgy hack to deal with no-arg funcs
+                // NOTE: The grammar has a dodgy hack to deal with no-arg funcs
                 // with an alias that is a reserved word.
                 //
                 // For example, let's start with this snippet. Note that "count" is
@@ -34987,7 +34987,7 @@ func buildAST(log *slog.Logger, query slq.IQueryContext) (*AST, error) <span cla
                 {typeSelectorNode, narrowTblColSel},
                 {typeSelectorNode, narrowColSel},
                 {typeJoinNode, determineJoinTables},
-                {typeRowRangeNode, visitCheckRowRange},
+                {typeRowRangeNode, verifyRowRange},
         }
 
         for _, visitor := range visitors </span><span class="cov8" title="1">{
@@ -35482,7 +35482,12 @@ import (
         "github.com/neilotoole/sq/libsq/ast/internal/slq"
 )
 
-var groupByAllowedChildren = []reflect.Type{typeSelectorNode, typeColSelectorNode, typeTblColSelectorNode, typeFuncNode}
+var groupByAllowedChildren = []reflect.Type{
+        typeSelectorNode,
+        typeColSelectorNode,
+        typeTblColSelectorNode,
+        typeFuncNode,
+}
 
 // GroupByNode models GROUP BY. The children of GroupBy node can be
 // of type selector or FuncNode.
@@ -35541,7 +35546,7 @@ func (v *parseTreeVisitor) VisitGroupByTerm(ctx *slq.GroupByTermContext) interfa
 
 import "github.com/neilotoole/sq/libsq/ast/internal/slq"
 
-// HandleNode models a source handle such as "@sakila_sl3".
+// HandleNode models a source handle such as "@sakila".
 type HandleNode struct {
         baseNode
 }
@@ -35570,6 +35575,7 @@ func (v *parseTreeVisitor) VisitHandleTable(ctx *slq.HandleTableContext) any <sp
         node := &amp;TblSelectorNode{}
         node.parent = v.cur
         node.ctx = ctx
+        node.text = ctx.GetText()
 
         node.handle = ctx.HANDLE().GetText()
 
@@ -41872,7 +41878,7 @@ func (v *parseTreeVisitor) VisitJoinConstraint(ctx *slq.JoinConstraintContext) a
                 return err
         }</span>
 
-        <span class="cov8" title="1">cmpr := newCmpr(joinCondition, ctx.Cmpr())
+        <span class="cov8" title="1">cmpr := newCmprNode(joinCondition, ctx.Cmpr())
         if err = joinCondition.AddChild(cmpr); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -42474,7 +42480,7 @@ func NodeUnwrap[T Node](node Node) (T, bool) <span class="cov8" title="1">{
         }
 }
 
-// Cached results from reflect.TypeOf for node types.
+// Results from reflect.TypeOf for node types.
 var (
         typeAST                = reflect.TypeOf((*AST)(nil))
         typeColSelectorNode    = reflect.TypeOf((*ColSelectorNode)(nil))
@@ -42999,8 +43005,10 @@ func narrowTblSel(_ *Walker, node Node) error <span class="cov8" title="1">{
                 return nil
         }</span>
 
-        <span class="cov8" title="1">var tblSel *TblSelectorNode
-        var err error
+        <span class="cov8" title="1">var (
+                tblSel *TblSelectorNode
+                err    error
+        )
 
         if seg.SegIndex() == 0 </span><span class="cov0" title="0">{
                 // If this is the first segment, then the selector MUST refer
@@ -43023,7 +43031,6 @@ func narrowTblSel(_ *Walker, node Node) error <span class="cov8" title="1">{
 
         <span class="cov8" title="1">if prevType == typeHandleNode </span><span class="cov8" title="1">{
                 var handleNode *HandleNode
-
                 if handleNode, ok = seg.Prev().Children()[0].(*HandleNode); !ok </span><span class="cov0" title="0">{
                         return errorf("syntax error: expected %T, but got %T", handleNode, seg.Prev().Children()[0])
                 }</span>
@@ -43062,14 +43069,14 @@ func narrowTblColSel(w *Walker, node Node) error <span class="cov8" title="1">{
                 <span class="cov8" title="1">return nodeReplace(sel, tblColSelNode)</span>
         case *SegmentNode:<span class="cov8" title="1">
                 // if the parent is a segment, this is a "top-level" selector.
-                // Only top-level selectors after the final selectable seg are
+                // Only top-level selectors after the final tabler seg are
                 // convert to TblColSelectorNode.
-                selectableSeg, err := NewInspector(w.root.(*AST)).FindFinalTablerSegment()
+                tablerSeg, err := NewInspector(w.root.(*AST)).FindFinalTablerSegment()
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
 
-                <span class="cov8" title="1">if parent.SegIndex() &lt;= selectableSeg.SegIndex() </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if parent.SegIndex() &lt;= tablerSeg.SegIndex() </span><span class="cov0" title="0">{
                         // Skipping this selector because it's not after the final selectable segment
                         return nil
                 }</span>
@@ -43111,14 +43118,14 @@ func narrowColSel(w *Walker, node Node) error <span class="cov8" title="1">{
                 <span class="cov8" title="1">return nodeReplace(sel, colSel)</span>
         case *SegmentNode:<span class="cov8" title="1">
                 // if the parent is a segment, this is a "top-level" selector.
-                // Only top-level selectors after the final selectable seg are
+                // Only top-level selectors after the final tabler seg are
                 // convert to colSels.
-                selectableSeg, err := NewInspector(w.root.(*AST)).FindFinalTablerSegment()
+                tablerSeg, err := NewInspector(w.root.(*AST)).FindFinalTablerSegment()
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
 
-                <span class="cov8" title="1">if parent.SegIndex() &lt;= selectableSeg.SegIndex() </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if parent.SegIndex() &lt;= tablerSeg.SegIndex() </span><span class="cov0" title="0">{
                         // Skipping this selector because it's not after the final selectable segment
                         return nil
                 }</span>
@@ -43169,23 +43176,6 @@ func determineJoinTables(_ *Walker, node Node) error <span class="cov8" title="1
                         prevSeg.Children()[1].Text())
         }</span>
         <span class="cov8" title="1">return nil</span>
-}
-
-// visitCheckRowRange validates the RowRangeNode element.
-func visitCheckRowRange(w *Walker, node Node) error <span class="cov8" title="1">{
-        // node is guaranteed to be FnJoin
-        rr, ok := node.(*RowRangeNode)
-        if !ok </span><span class="cov0" title="0">{
-                return errorf("expected %s but got %T", typeRowRangeNode, node)
-        }</span>
-
-        <span class="cov8" title="1">if w.state != nil </span><span class="cov0" title="0">{
-                return errorf("only one row range element permitted")
-        }</span>
-
-        <span class="cov8" title="1">w.state = rr
-        // TODO: check that the row range is after a selectable
-        return nil</span>
 }
 </pre>
 		
@@ -43292,6 +43282,22 @@ func (v *parseTreeVisitor) VisitRowRange(ctx *slq.RowRangeContext) any <span cla
 
         <span class="cov8" title="1">rr := newRowRangeNode(ctx, offset, limit)
         return v.cur.AddChild(rr)</span>
+}
+
+// verifyRowRange validates the RowRangeNode element.
+func verifyRowRange(w *Walker, node Node) error <span class="cov8" title="1">{
+        rr, ok := node.(*RowRangeNode)
+        if !ok </span><span class="cov0" title="0">{
+                return errorf("expected %s but got %T", typeRowRangeNode, node)
+        }</span>
+
+        <span class="cov8" title="1">if w.state != nil </span><span class="cov0" title="0">{
+                return errorf("only one row range element permitted")
+        }</span>
+
+        <span class="cov8" title="1">w.state = rr
+        // TODO: check that the row range is after a selectable
+        return nil</span>
 }
 </pre>
 		
@@ -44184,6 +44190,7 @@ func (s *SegmentNode) SegIndex() int <span class="cov8" title="1">{
         <span class="cov0" title="0">return -1</span>
 }
 
+// String returns a log/debug-friendly representation.
 func (s *SegmentNode) String() string <span class="cov0" title="0">{
         if len(s.Children()) == 1 </span><span class="cov0" title="0">{
                 return fmt.Sprintf("segment[%d]: [1 element]", s.SegIndex())
@@ -44192,6 +44199,7 @@ func (s *SegmentNode) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">return fmt.Sprintf("segment[%d]: [%d elements]", s.SegIndex(), len(s.Children()))</span>
 }
 
+// Text implements ast.Node.
 func (s *SegmentNode) Text() string <span class="cov8" title="1">{
         return s.bn.Context().GetText()
 }</span>
@@ -44531,21 +44539,23 @@ func (n *ColSelectorNode) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">return str</span>
 }
 
-var _ Node = (*Cmpr)(nil)
+var _ Node = (*CmprNode)(nil)
 
-// Cmpr models a comparison, such as ".age == 42".
-type Cmpr struct {
+// CmprNode models a comparison, such as ".age == 42".
+type CmprNode struct {
         baseNode
 }
 
-func (c *Cmpr) String() string <span class="cov0" title="0">{
+// String returns a log/debug-friendly representation.
+func (c *CmprNode) String() string <span class="cov0" title="0">{
         return nodeString(c)
 }</span>
 
-func newCmpr(parent Node, ctx slq.ICmprContext) *Cmpr <span class="cov8" title="1">{
+func newCmprNode(parent Node, ctx slq.ICmprContext) *CmprNode <span class="cov8" title="1">{
         leaf, _ := ctx.GetChild(0).(*antlr.TerminalNodeImpl) // FIXME: return an error
-        cmpr := &amp;Cmpr{}
+        cmpr := &amp;CmprNode{}
         cmpr.ctx = leaf
+        cmpr.text = leaf.GetText()
         cmpr.parent = parent
         return cmpr
 }</span>
