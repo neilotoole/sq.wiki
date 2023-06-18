@@ -23205,6 +23205,10 @@ func New(ctx context.Context, t testing.TB, from *TestRun) *TestRun <span class=
                 ctx = context.Background()
         }</span>
 
+        <span class="cov8" title="1">if !lg.InContext(ctx) </span><span class="cov8" title="1">{
+                ctx = lg.NewContext(ctx, slogt.New(t))
+        }</span>
+
         <span class="cov8" title="1">tr := &amp;TestRun{T: t, Context: ctx}
 
         var cfgStore config.Store
@@ -23223,11 +23227,7 @@ func New(ctx context.Context, t testing.TB, from *TestRun) *TestRun <span class=
 //
 // If cfgStore is nil, a new one is created in a temp dir.
 func newRun(ctx context.Context, t testing.TB, cfgStore config.Store) (ru *run.Run, out, errOut *bytes.Buffer) <span class="cov8" title="1">{
-        if !lg.InContext(ctx) </span><span class="cov8" title="1">{
-                ctx = lg.NewContext(ctx, slogt.New(t))
-        }</span>
-
-        <span class="cov8" title="1">out = &amp;bytes.Buffer{}
+        out = &amp;bytes.Buffer{}
         errOut = &amp;bytes.Buffer{}
 
         optsReg := &amp;options.Registry{}
