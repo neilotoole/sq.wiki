@@ -339,13 +339,13 @@
 				
 				<option value="file141">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (63.2%)</option>
 				
-				<option value="file142">github.com/neilotoole/sq/libsq/ast/alias.go (0.0%)</option>
+				<option value="file142">github.com/neilotoole/sq/libsq/ast/alias.go (52.9%)</option>
 				
 				<option value="file143">github.com/neilotoole/sq/libsq/ast/arg.go (0.0%)</option>
 				
 				<option value="file144">github.com/neilotoole/sq/libsq/ast/ast.go (49.2%)</option>
 				
-				<option value="file145">github.com/neilotoole/sq/libsq/ast/expr.go (62.9%)</option>
+				<option value="file145">github.com/neilotoole/sq/libsq/ast/expr.go (68.6%)</option>
 				
 				<option value="file146">github.com/neilotoole/sq/libsq/ast/func.go (55.0%)</option>
 				
@@ -361,7 +361,7 @@
 				
 				<option value="file152">github.com/neilotoole/sq/libsq/ast/internal/slq/slq_lexer.go (100.0%)</option>
 				
-				<option value="file153">github.com/neilotoole/sq/libsq/ast/internal/slq/slq_parser.go (36.5%)</option>
+				<option value="file153">github.com/neilotoole/sq/libsq/ast/internal/slq/slq_parser.go (36.8%)</option>
 				
 				<option value="file154">github.com/neilotoole/sq/libsq/ast/join.go (51.6%)</option>
 				
@@ -401,7 +401,7 @@
 				
 				<option value="file172">github.com/neilotoole/sq/libsq/ast/render/render.go (55.8%)</option>
 				
-				<option value="file173">github.com/neilotoole/sq/libsq/ast/render/selectcols.go (61.9%)</option>
+				<option value="file173">github.com/neilotoole/sq/libsq/ast/render/selectcols.go (66.7%)</option>
 				
 				<option value="file174">github.com/neilotoole/sq/libsq/ast/render/where.go (71.4%)</option>
 				
@@ -34835,22 +34835,22 @@ import (
 )
 
 // VisitAlias implements slq.SLQVisitor.
-func (v *parseTreeVisitor) VisitAlias(ctx *slq.AliasContext) any <span class="cov0" title="0">{
+func (v *parseTreeVisitor) VisitAlias(ctx *slq.AliasContext) any <span class="cov8" title="1">{
         if ctx == nil || ctx.ID() == nil &amp;&amp; ctx.GetText() == "" </span><span class="cov0" title="0">{
                 return nil
         }</span>
 
-        <span class="cov0" title="0">var alias string
-        if ctx.ID() != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">var alias string
+        if ctx.ID() != nil </span><span class="cov8" title="1">{
                 alias = ctx.ID().GetText()
-        }</span> else<span class="cov0" title="0"> if ctx.STRING() != nil </span><span class="cov0" title="0">{
-                alias = stringz.DoubleQuote(ctx.STRING().GetText())
+        }</span> else<span class="cov8" title="1"> if ctx.STRING() != nil </span><span class="cov8" title="1">{
+                alias = stringz.StripDoubleQuote(ctx.STRING().GetText())
         }</span>
 
-        <span class="cov0" title="0">switch node := v.cur.(type) </span>{
+        <span class="cov8" title="1">switch node := v.cur.(type) </span>{
         case *SelectorNode:<span class="cov0" title="0">
                 node.alias = alias</span>
-        case *ExprElementNode:<span class="cov0" title="0">
+        case *ExprElementNode:<span class="cov8" title="1">
                 node.alias = alias</span>
         case *FuncNode:<span class="cov0" title="0">
                 if alias != "" </span><span class="cov0" title="0">{
@@ -34883,7 +34883,7 @@ func (v *parseTreeVisitor) VisitAlias(ctx *slq.AliasContext) any <span class="co
                 return errorf("alias not allowed for type %T: %v", node, ctx.GetText())</span>
         }
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 </pre>
 		
@@ -35214,12 +35214,12 @@ func (v *parseTreeVisitor) VisitExprElement(ctx *slq.ExprElementContext) interfa
                 return errorf("parser: invalid expression: %s", ctx.GetText())
         }</span>
 
-        <span class="cov8" title="1">if ctx.Alias() != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if ctx.Alias() != nil </span><span class="cov8" title="1">{
                 aliasCtx, ok := ctx.Alias().(*slq.AliasContext)
                 if !ok </span><span class="cov0" title="0">{
                         return errorf("expected second child to be %T but was %T: %v", aliasCtx, ctx.Alias(), ctx.GetText())
                 }</span>
-                <span class="cov0" title="0">if e := v.using(node, func() any </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if e := v.using(node, func() any </span><span class="cov8" title="1">{
                         return v.VisitAlias(aliasCtx)
                 }</span>); e != nil <span class="cov0" title="0">{
                         return e
@@ -40879,7 +40879,7 @@ func (s *ExprElementContext) Expr() IExprContext <span class="cov8" title="1">{
 func (s *ExprElementContext) Alias() IAliasContext <span class="cov8" title="1">{
         var t antlr.RuleContext
         for _, ctx := range s.GetChildren() </span><span class="cov8" title="1">{
-                if _, ok := ctx.(IAliasContext); ok </span><span class="cov0" title="0">{
+                if _, ok := ctx.(IAliasContext); ok </span><span class="cov8" title="1">{
                         t = ctx.(antlr.RuleContext)
                         break</span>
                 }
@@ -40889,7 +40889,7 @@ func (s *ExprElementContext) Alias() IAliasContext <span class="cov8" title="1">
                 return nil
         }</span>
 
-        <span class="cov0" title="0">return t.(IAliasContext)</span>
+        <span class="cov8" title="1">return t.(IAliasContext)</span>
 }
 
 func (s *ExprElementContext) GetRuleContext() antlr.RuleContext <span class="cov0" title="0">{
@@ -40955,8 +40955,8 @@ func (p *SLQParser) ExprElement() (localctx IExprElementContext) <span class="co
         p.GetErrorHandler().Sync(p)
         _la = p.GetTokenStream().LA(1)
 
-        if _la == SLQParserALIAS_RESERVED || _la == SLQParserCOLON </span><span class="cov0" title="0">{
-                </span><span class="cov0" title="0">{
+        if _la == SLQParserALIAS_RESERVED || _la == SLQParserCOLON </span><span class="cov8" title="1">{
+                </span><span class="cov8" title="1">{
                         p.SetState(231)
                         p.Alias()
                 }</span>
@@ -44022,7 +44022,7 @@ func doSelectCols(rc *Context, cols []ast.ResultColumn) (string, error) <span cl
                 // For example: "@sakila | .actor | .first_name:given_name" becomes
                 // "SELECT first_name AS given_name FROM actor".
                 var aliasFrag string
-                if col.Alias() != "" </span><span class="cov0" title="0">{
+                if col.Alias() != "" </span><span class="cov8" title="1">{
                         aliasFrag = " AS " + rc.Dialect.Enquote(col.Alias())
                 }</span>
 
