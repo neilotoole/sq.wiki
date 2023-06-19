@@ -18388,7 +18388,7 @@ func (w *stdWriter) writeRecord(rec record.Record) error <span class="cov8" titl
         w.b = w.b[:0]
 
         if w.outBuf.Len() &gt; w.pr.FlushThreshold </span><span class="cov0" title="0">{
-                return w.Flush()
+                return w.doFlush()
         }</span>
 
         <span class="cov8" title="1">return nil</span>
@@ -18398,11 +18398,14 @@ func (w *stdWriter) writeRecord(rec record.Record) error <span class="cov8" titl
 func (w *stdWriter) Flush() error <span class="cov8" title="1">{
         w.mu.Lock()
         defer w.mu.Unlock()
+        return w.doFlush()
+}</span>
+
+func (w *stdWriter) doFlush() error <span class="cov8" title="1">{
         if w.err != nil </span><span class="cov0" title="0">{
                 return w.err
         }</span>
-        <span class="cov8" title="1">_, err := w.outBuf.WriteTo(w.out)
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if _, err := w.outBuf.WriteTo(w.out); err != nil </span><span class="cov0" title="0">{
                 return errz.Err(err)
         }</span>
         <span class="cov8" title="1">return nil</span>
