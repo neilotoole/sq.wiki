@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/neilotoole/sq/cli/buildinfo/buildinfo.go (31.8%)</option>
 				
-				<option value="file1">github.com/neilotoole/sq/cli/cli.go (87.5%)</option>
+				<option value="file1">github.com/neilotoole/sq/cli/cli.go (87.4%)</option>
 				
 				<option value="file2">github.com/neilotoole/sq/cli/cmd_add.go (48.5%)</option>
 				
@@ -668,8 +668,6 @@ import (
         "strings"
         "sync"
 
-        "github.com/neilotoole/sq/cli/hostinfo"
-
         "github.com/neilotoole/sq/cli/run"
 
         "github.com/neilotoole/sq/cli/flag"
@@ -723,7 +721,6 @@ func ExecuteWith(ctx context.Context, ru *run.Run, args []string) error <span cl
         log := lg.FromContext(ctx)
         log.Debug("EXECUTE", "args", strings.Join(args, " "))
         log.Debug("Build info", "build", buildinfo.Get())
-        log.Debug("Host info", "host", hostinfo.Get())
         log.Debug("Config",
                 "config.version", ru.Config.Version,
                 lga.Path, ru.ConfigStore.Location(),
@@ -10763,7 +10760,7 @@ import (
 
         "golang.org/x/exp/slog"
 
-        "github.com/neilotoole/osquery"
+        "github.com/ecnepsnai/osquery"
 )
 
 // Info encapsulates OS info.
