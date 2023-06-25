@@ -387,7 +387,7 @@
 				
 				<option value="file165">github.com/neilotoole/sq/libsq/ast/render/expr.go (64.7%)</option>
 				
-				<option value="file166">github.com/neilotoole/sq/libsq/ast/render/fromtable.go (80.0%)</option>
+				<option value="file166">github.com/neilotoole/sq/libsq/ast/render/fromtable.go (75.0%)</option>
 				
 				<option value="file167">github.com/neilotoole/sq/libsq/ast/render/function.go (0.0%)</option>
 				
@@ -411,7 +411,7 @@
 				
 				<option value="file177">github.com/neilotoole/sq/libsq/ast/segment.go (64.3%)</option>
 				
-				<option value="file178">github.com/neilotoole/sq/libsq/ast/selector.go (53.9%)</option>
+				<option value="file178">github.com/neilotoole/sq/libsq/ast/selector.go (53.3%)</option>
 				
 				<option value="file179">github.com/neilotoole/sq/libsq/ast/unique.go (0.0%)</option>
 				
@@ -35536,6 +35536,10 @@ type ExprElementNode struct {
         exprNode *ExprNode
 }
 
+// resultColumn implements ast.ResultColumn.
+func (ex *ExprElementNode) resultColumn() {<span class="cov0" title="0">
+}</span>
+
 // String returns a log/debug-friendly representation.
 func (ex *ExprElementNode) String() string <span class="cov0" title="0">{
         str := nodeString(ex)
@@ -35727,6 +35731,12 @@ type FuncNode struct {
         alias       string
         proprietary bool
 }
+
+// resultColumn implements ast.ResultColumn.
+//
+// REVISIT: should ast.FuncNode implement ast.ResultColumn?
+func (fn *FuncNode) resultColumn() {<span class="cov0" title="0">
+}</span>
 
 // FuncName returns the function name.
 func (fn *FuncNode) FuncName() string <span class="cov0" title="0">{
@@ -42631,6 +42641,8 @@ type ResultColumn interface {
 
         // Text returns the raw text of the node, e.g. ".actor" or "1*2".
         Text() string
+
+        resultColumn()
 }
 
 // baseNode is a base implementation of Node.
@@ -43802,14 +43814,23 @@ import (
         "github.com/neilotoole/sq/libsq/core/errz"
 )
 
+// doFromTable renders a table selector to SQL.
+//
+//        .actor    --&gt;  FROM "actor"
+//        .actor:a  --&gt;  FROM "actor" "a"
 func doFromTable(rc *Context, tblSel *ast.TblSelectorNode) (string, error) <span class="cov8" title="1">{
-        tblName, _ := tblSel.SelValue()
+        tblName := tblSel.TblName()
         if tblName == "" </span><span class="cov0" title="0">{
                 return "", errz.Errorf("selector has empty table name: {%s}", tblSel.Text())
         }</span>
 
-        <span class="cov8" title="1">clause := "FROM " + rc.Dialect.Enquote(tblSel.TblName())
-        return clause, nil</span>
+        <span class="cov8" title="1">clause := "FROM " + rc.Dialect.Enquote(tblName)
+        alias := tblSel.Alias()
+        if alias != "" </span><span class="cov0" title="0">{
+                clause += " " + rc.Dialect.Enquote(alias)
+        }</span>
+
+        <span class="cov8" title="1">return clause, nil</span>
 }
 </pre>
 		
@@ -44818,34 +44839,39 @@ func newTblSelector(selNode *SelectorNode) (*TblSelectorNode, error) <span class
 }</span>
 
 // TblName returns the table name. This is the raw value without punctuation.
-func (s *TblSelectorNode) TblName() string <span class="cov8" title="1">{
-        return s.tblName
+func (n *TblSelectorNode) TblName() string <span class="cov8" title="1">{
+        return n.tblName
+}</span>
+
+// Alias returns the node's alias, or empty string.
+func (n *TblSelectorNode) Alias() string <span class="cov8" title="1">{
+        return n.alias
 }</span>
 
 // Handle returns the handle, which may be empty.
-func (s *TblSelectorNode) Handle() string <span class="cov8" title="1">{
-        return s.handle
+func (n *TblSelectorNode) Handle() string <span class="cov8" title="1">{
+        return n.handle
 }</span>
 
 // Tabler implements the Tabler marker interface.
-func (s *TblSelectorNode) tabler() {<span class="cov0" title="0">
+func (n *TblSelectorNode) tabler() {<span class="cov0" title="0">
         // no-op
 }</span>
 
 // SelValue returns the table name.
 // TODO: Can we get rid of this method SelValue?
-func (s *TblSelectorNode) SelValue() (string, error) <span class="cov8" title="1">{
-        return s.TblName(), nil
+func (n *TblSelectorNode) SelValue() (string, error) <span class="cov0" title="0">{
+        return n.TblName(), nil
 }</span>
 
 // String returns a log/debug-friendly representation.
-func (s *TblSelectorNode) String() string <span class="cov0" title="0">{
-        text := nodeString(s)
-        selVal, err := s.SelValue()
+func (n *TblSelectorNode) String() string <span class="cov0" title="0">{
+        text := nodeString(n)
+        selVal, err := n.SelValue()
         if err != nil </span><span class="cov0" title="0">{
                 selVal = "error: " + err.Error()
         }</span>
-        <span class="cov0" title="0">text += fmt.Sprintf(" | table: {%s} | datasource: {%s}", selVal, s.Handle())
+        <span class="cov0" title="0">text += fmt.Sprintf(" | table: {%s} | datasource: {%s}", selVal, n.Handle())
         return text</span>
 }
 
@@ -44861,6 +44887,10 @@ type TblColSelectorNode struct {
         tblName string
         colName string
 }
+
+// resultColumn implements ast.ResultColumn.
+func (n *TblColSelectorNode) resultColumn() {<span class="cov0" title="0">
+}</span>
 
 // IsColumn implements ResultColumn.
 func (n *TblColSelectorNode) IsColumn() bool <span class="cov0" title="0">{
@@ -44924,6 +44954,10 @@ type ColSelectorNode struct {
 
         colName string
 }
+
+// resultColumn implements ast.ResultColumn.
+func (n *ColSelectorNode) resultColumn() {<span class="cov0" title="0">
+}</span>
 
 // newColSelectorNode returns a ColSelectorNode constructed from ctx.
 func newColSelectorNode(selNode *SelectorNode) (*ColSelectorNode, error) <span class="cov8" title="1">{ //nolint:unparam
@@ -51557,10 +51591,10 @@ func (ng *engine) prepareNoTabler(ctx context.Context, qm *queryModel) error <sp
         return nil</span>
 }
 
-// buildTableFromClause builds the "FROM table" fragment.
+// prepareFromTable builds the "FROM table" fragment.
 //
 // When this function returns, ng.rc will be set.
-func (ng *engine) buildTableFromClause(ctx context.Context, tblSel *ast.TblSelectorNode) (fromClause string,
+func (ng *engine) prepareFromTable(ctx context.Context, tblSel *ast.TblSelectorNode) (fromClause string,
         fromConn driver.Database, err error,
 ) <span class="cov8" title="1">{
         handle := tblSel.Handle()
@@ -51596,10 +51630,10 @@ func (ng *engine) buildTableFromClause(ctx context.Context, tblSel *ast.TblSelec
         <span class="cov8" title="1">return fromClause, fromConn, nil</span>
 }
 
-// buildJoinFromClause builds the "JOIN" clause.
+// prepareFromJoin builds the "JOIN" clause.
 //
 // When this function returns, ng.rc will be set.
-func (ng *engine) buildJoinFromClause(ctx context.Context, fnJoin *ast.JoinNode) (fromClause string,
+func (ng *engine) prepareFromJoin(ctx context.Context, fnJoin *ast.JoinNode) (fromClause string,
         fromConn driver.Database, err error,
 ) <span class="cov8" title="1">{
         if fnJoin.LeftTbl() == nil || fnJoin.LeftTbl().TblName() == "" </span><span class="cov0" title="0">{
@@ -51611,16 +51645,16 @@ func (ng *engine) buildJoinFromClause(ctx context.Context, fnJoin *ast.JoinNode)
         }</span>
 
         <span class="cov8" title="1">if fnJoin.LeftTbl().Handle() != fnJoin.RightTbl().Handle() </span><span class="cov0" title="0">{
-                return ng.crossSourceJoin(ctx, fnJoin)
+                return ng.joinCrossSource(ctx, fnJoin)
         }</span>
 
-        <span class="cov8" title="1">return ng.singleSourceJoin(ctx, fnJoin)</span>
+        <span class="cov8" title="1">return ng.joinSingleSource(ctx, fnJoin)</span>
 }
 
-// singleSourceJoin sets up a join against a single source.
+// joinSingleSource sets up a join against a single source.
 //
 // On return, ng.rc will be set.
-func (ng *engine) singleSourceJoin(ctx context.Context, fnJoin *ast.JoinNode) (fromClause string,
+func (ng *engine) joinSingleSource(ctx context.Context, fnJoin *ast.JoinNode) (fromClause string,
         fromDB driver.Database, err error,
 ) <span class="cov8" title="1">{
         src, err := ng.qc.Collection.Get(fnJoin.LeftTbl().Handle())
@@ -51648,11 +51682,11 @@ func (ng *engine) singleSourceJoin(ctx context.Context, fnJoin *ast.JoinNode) (f
         <span class="cov8" title="1">return fromClause, fromDB, nil</span>
 }
 
-// crossSourceJoin returns a FROM clause that forms part of
+// joinCrossSource returns a FROM clause that forms part of
 // the SQL SELECT statement against fromDB.
 //
 // On return, ng.rc will be set.
-func (ng *engine) crossSourceJoin(ctx context.Context, fnJoin *ast.JoinNode) (fromClause string, fromDB driver.Database,
+func (ng *engine) joinCrossSource(ctx context.Context, fnJoin *ast.JoinNode) (fromClause string, fromDB driver.Database,
         err error,
 ) <span class="cov0" title="0">{
         leftTblName, rightTblName := fnJoin.LeftTbl().TblName(), fnJoin.RightTbl().TblName()
@@ -52072,13 +52106,12 @@ func (ng *engine) prepare(ctx context.Context, qm *queryModel) error <span class
                 if err = ng.prepareNoTabler(ctx, qm); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
-
         case *ast.TblSelectorNode:<span class="cov8" title="1">
-                if frags.From, ng.targetDB, err = ng.buildTableFromClause(ctx, node); err != nil </span><span class="cov0" title="0">{
+                if frags.From, ng.targetDB, err = ng.prepareFromTable(ctx, node); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         case *ast.JoinNode:<span class="cov8" title="1">
-                if frags.From, ng.targetDB, err = ng.buildJoinFromClause(ctx, node); err != nil </span><span class="cov0" title="0">{
+                if frags.From, ng.targetDB, err = ng.prepareFromJoin(ctx, node); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
         default:<span class="cov0" title="0">
