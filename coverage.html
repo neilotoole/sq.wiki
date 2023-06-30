@@ -411,7 +411,7 @@
 				
 				<option value="file177">github.com/neilotoole/sq/libsq/ast/segment.go (64.3%)</option>
 				
-				<option value="file178">github.com/neilotoole/sq/libsq/ast/selector.go (52.3%)</option>
+				<option value="file178">github.com/neilotoole/sq/libsq/ast/selector.go (50.5%)</option>
 				
 				<option value="file179">github.com/neilotoole/sq/libsq/ast/unique.go (0.0%)</option>
 				
@@ -483,7 +483,7 @@
 				
 				<option value="file213">github.com/neilotoole/sq/libsq/driver/registry.go (78.0%)</option>
 				
-				<option value="file214">github.com/neilotoole/sq/libsq/engine.go (44.0%)</option>
+				<option value="file214">github.com/neilotoole/sq/libsq/engine.go (34.2%)</option>
 				
 				<option value="file215">github.com/neilotoole/sq/libsq/libsq.go (64.1%)</option>
 				
@@ -44847,6 +44847,15 @@ func (n *TblSelectorNode) TblName() string <span class="cov8" title="1">{
         return n.tblName
 }</span>
 
+// SyncTblNameAlias sets the table name to the alias value,
+// if the alias is non-empty, and then sets the alias to empty.
+func (n *TblSelectorNode) SyncTblNameAlias() <span class="cov0" title="0">{
+        if n.alias != "" </span><span class="cov0" title="0">{
+                n.tblName = n.alias
+                n.alias = ""
+        }</span>
+}
+
 // TblAliasOrName returns the table alias if set; if not, it
 // returns the table name.
 func (n *TblSelectorNode) TblAliasOrName() string <span class="cov8" title="1">{
@@ -50783,7 +50792,7 @@ func (d *Databases) OpenJoin(ctx context.Context, srcs ...*source.Source) (Datab
                 names = append(names, src.Handle[1:])
         }</span>
 
-        <span class="cov0" title="0">d.log.Debug("OpenJoin: [%s]", strings.Join(names, ","))
+        <span class="cov0" title="0">d.log.Debug("OpenJoin", "sources", strings.Join(names, ","))
         return d.OpenScratch(ctx, "joindb__"+strings.Join(names, "_"))</span>
 }
 
@@ -51545,6 +51554,9 @@ func (r *Registry) Drivers() []Driver <span class="cov8" title="1">{
 
 import (
         "context"
+        "fmt"
+
+        "github.com/samber/lo"
 
         "github.com/neilotoole/sq/libsq/source"
 
@@ -51774,13 +51786,18 @@ func (jc *joinClause) tables() []*ast.TblSelectorNode <span class="cov0" title="
         <span class="cov0" title="0">return tbls</span>
 }
 
+// handles returns the set of (non-empty) handles from the tables,
+// without any duplicates.
 func (jc *joinClause) handles() []string <span class="cov0" title="0">{
         handles := make([]string, len(jc.joins)+1)
         handles[0] = jc.leftTbl.Handle()
         for i := 0; i &lt; len(jc.joins); i++ </span><span class="cov0" title="0">{
                 handles[i+1] = jc.joins[i].RightTbl().Handle()
         }</span>
-        <span class="cov0" title="0">return handles</span>
+
+        <span class="cov0" title="0">handles = lo.Uniq(handles)
+        handles = lo.Without(handles, "")
+        return handles</span>
 }
 
 //func (jc *joinClause) sources(coll *source.Collection) ([]*source.Source, error) {
@@ -51869,10 +51886,10 @@ func (ng *engine) joinSingleSource(ctx context.Context, jc *joinClause) (fromCla
 // the SQL SELECT statement against fromDB.
 //
 // On return, ng.rc will be set.
-func (ng *engine) joinCrossSource(ctx context.Context, jc *joinClause) (fromClause string, fromDB driver.Database,
-        err error,
+func (ng *engine) joinCrossSource(ctx context.Context, jc *joinClause) (fromClause string,
+        fromDB driver.Database, err error,
 ) <span class="cov0" title="0">{
-        return "", nil, errz.New("not implemented")
+        //return "", nil, errz.New("not implemented")
         //
         //leftTblName, rightTblName := fnJoin.LeftTbl().TblName(), fnJoin.RightTbl().TblName()
         //if leftTblName == rightTblName {
@@ -51889,52 +51906,68 @@ func (ng *engine) joinCrossSource(ctx context.Context, jc *joinClause) (fromClau
         //if err != nil {
         //        return "", nil, err
         //}
-        //
-        //// Open the join db
-        //joinDB, err := ng.qc.JoinDBOpener.OpenJoin(ctx, leftSrc, rightSrc)
-        //if err != nil {
-        //        return "", nil, err
-        //}
-        //
-        //rndr := joinDB.SQLDriver().Renderer()
-        //ng.rc = &amp;render.Context{
-        //        Renderer: rndr,
-        //        Args:     ng.qc.Args,
-        //        Dialect:  joinDB.SQLDriver().Dialect(),
-        //}
-        //
-        //leftDB, err := ng.qc.DBOpener.Open(ctx, leftSrc)
-        //if err != nil {
-        //        return "", nil, err
-        //}
-        //leftCopyTask := &amp;joinCopyTask{
-        //        fromDB:      leftDB,
-        //        fromTblName: leftTblName,
-        //        toDB:        joinDB,
-        //        toTblName:   leftTblName,
-        //}
-        //
-        //rightDB, err := ng.qc.DBOpener.Open(ctx, rightSrc)
-        //if err != nil {
-        //        return "", nil, err
-        //}
-        //rightCopyTask := &amp;joinCopyTask{
-        //        fromDB:      rightDB,
-        //        fromTblName: rightTblName,
-        //        toDB:        joinDB,
-        //        toTblName:   rightTblName,
-        //}
-        //
-        //ng.tasks = append(ng.tasks, leftCopyTask)
-        //ng.tasks = append(ng.tasks, rightCopyTask)
-        //
-        //fromClause, err = rndr.Join(ng.rc, jc.leftTbl, jc.joins)
-        //if err != nil {
-        //        return "", nil, err
-        //}
-        //
-        //return fromClause, joinDB, nil
-}</span>
+
+        handles := jc.handles()
+        srcs := make([]*source.Source, 0, len(handles))
+        for _, handle := range handles </span><span class="cov0" title="0">{
+                var src *source.Source
+                if src, err = ng.qc.Collection.Get(handle); err != nil </span><span class="cov0" title="0">{
+                        return "", nil, err
+                }</span>
+                <span class="cov0" title="0">srcs = append(srcs, src)</span>
+        }
+
+        // Open the join db
+        <span class="cov0" title="0">joinDB, err := ng.qc.JoinDBOpener.OpenJoin(ctx, srcs...)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", nil, err
+        }</span>
+
+        <span class="cov0" title="0">rndr := joinDB.SQLDriver().Renderer()
+        ng.rc = &amp;render.Context{
+                Renderer: rndr,
+                Args:     ng.qc.Args,
+                Dialect:  joinDB.SQLDriver().Dialect(),
+        }
+
+        leftHandle := jc.leftTbl.Handle()
+        // TODO: verify not empty
+
+        tbls := jc.tables()
+        for _, tbl := range tbls </span><span class="cov0" title="0">{
+                tbl := tbl
+                handle := tbl.Handle()
+                if handle == "" </span><span class="cov0" title="0">{
+                        handle = leftHandle
+                }</span>
+                <span class="cov0" title="0">var src *source.Source
+                if src, err = ng.qc.Collection.Get(handle); err != nil </span><span class="cov0" title="0">{
+                        return "", nil, err
+                }</span>
+                <span class="cov0" title="0">var db driver.Database
+                if db, err = ng.qc.DBOpener.Open(ctx, src); err != nil </span><span class="cov0" title="0">{
+                        return "", nil, err
+                }</span>
+
+                <span class="cov0" title="0">task := &amp;joinCopyTask{
+                        fromDB:      db,
+                        fromTblName: tbl.TblName(),
+                        toDB:        joinDB,
+                        toTblName:   tbl.TblAliasOrName(),
+                }
+
+                tbl.SyncTblNameAlias()
+
+                ng.tasks = append(ng.tasks, task)</span>
+        }
+
+        <span class="cov0" title="0">fromClause, err = rndr.Join(ng.rc, jc.leftTbl, jc.joins)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", nil, err
+        }</span>
+
+        <span class="cov0" title="0">return fromClause, joinDB, nil</span>
+}
 
 // tasker is the interface for executing a DB task.
 type tasker interface {
@@ -51995,7 +52028,9 @@ func execCopyTable(ctx context.Context, fromDB driver.Database, fromTblName stri
         if err != nil </span><span class="cov0" title="0">{
                 return errz.Wrapf(err, "insert %s.%s failed", destDB.Source().Handle, destTblName)
         }</span>
-        <span class="cov0" title="0">log.Debug("Copied %d rows to %s.%s", affected, destDB.Source().Handle, destTblName)
+        <span class="cov0" title="0">log.Debug("Copied rows to dest", lga.Count, affected,
+                lga.From, fmt.Sprintf("%s.%s", fromDB.Source().Handle, fromTblName),
+                lga.To, fmt.Sprintf("%s.%s", destDB.Source().Handle, destTblName))
         return nil</span>
 }
 </pre>
