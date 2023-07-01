@@ -297,9 +297,9 @@
 				
 				<option value="file120">github.com/neilotoole/sq/drivers/mysql/errors.go (54.5%)</option>
 				
-				<option value="file121">github.com/neilotoole/sq/drivers/mysql/metadata.go (6.4%)</option>
+				<option value="file121">github.com/neilotoole/sq/drivers/mysql/metadata.go (6.2%)</option>
 				
-				<option value="file122">github.com/neilotoole/sq/drivers/mysql/mysql.go (10.5%)</option>
+				<option value="file122">github.com/neilotoole/sq/drivers/mysql/mysql.go (10.4%)</option>
 				
 				<option value="file123">github.com/neilotoole/sq/drivers/mysql/render.go (0.0%)</option>
 				
@@ -307,13 +307,13 @@
 				
 				<option value="file125">github.com/neilotoole/sq/drivers/postgres/metadata.go (0.0%)</option>
 				
-				<option value="file126">github.com/neilotoole/sq/drivers/postgres/postgres.go (9.6%)</option>
+				<option value="file126">github.com/neilotoole/sq/drivers/postgres/postgres.go (9.2%)</option>
 				
 				<option value="file127">github.com/neilotoole/sq/drivers/postgres/render.go (30.0%)</option>
 				
 				<option value="file128">github.com/neilotoole/sq/drivers/sqlite3/errors.go (75.0%)</option>
 				
-				<option value="file129">github.com/neilotoole/sq/drivers/sqlite3/metadata.go (84.7%)</option>
+				<option value="file129">github.com/neilotoole/sq/drivers/sqlite3/metadata.go (84.9%)</option>
 				
 				<option value="file130">github.com/neilotoole/sq/drivers/sqlite3/pragma.go (79.0%)</option>
 				
@@ -329,7 +329,7 @@
 				
 				<option value="file136">github.com/neilotoole/sq/drivers/sqlserver/render.go (0.0%)</option>
 				
-				<option value="file137">github.com/neilotoole/sq/drivers/sqlserver/sqlserver.go (9.3%)</option>
+				<option value="file137">github.com/neilotoole/sq/drivers/sqlserver/sqlserver.go (8.9%)</option>
 				
 				<option value="file138">github.com/neilotoole/sq/drivers/userdriver/def.go (88.0%)</option>
 				
@@ -411,7 +411,7 @@
 				
 				<option value="file177">github.com/neilotoole/sq/libsq/ast/segment.go (64.3%)</option>
 				
-				<option value="file178">github.com/neilotoole/sq/libsq/ast/selector.go (50.5%)</option>
+				<option value="file178">github.com/neilotoole/sq/libsq/ast/selector.go (51.1%)</option>
 				
 				<option value="file179">github.com/neilotoole/sq/libsq/ast/unique.go (0.0%)</option>
 				
@@ -447,7 +447,7 @@
 				
 				<option value="file195">github.com/neilotoole/sq/libsq/core/loz/loz.go (90.9%)</option>
 				
-				<option value="file196">github.com/neilotoole/sq/libsq/core/options/opt.go (75.2%)</option>
+				<option value="file196">github.com/neilotoole/sq/libsq/core/options/opt.go (70.5%)</option>
 				
 				<option value="file197">github.com/neilotoole/sq/libsq/core/options/options.go (85.1%)</option>
 				
@@ -465,7 +465,7 @@
 				
 				<option value="file204">github.com/neilotoole/sq/libsq/core/sqlz/sqlz.go (75.0%)</option>
 				
-				<option value="file205">github.com/neilotoole/sq/libsq/core/stringz/stringz.go (89.9%)</option>
+				<option value="file205">github.com/neilotoole/sq/libsq/core/stringz/stringz.go (89.6%)</option>
 				
 				<option value="file206">github.com/neilotoole/sq/libsq/core/timez/timefmt.go (100.0%)</option>
 				
@@ -479,7 +479,7 @@
 				
 				<option value="file211">github.com/neilotoole/sq/libsq/driver/driver.go (68.3%)</option>
 				
-				<option value="file212">github.com/neilotoole/sq/libsq/driver/record.go (41.3%)</option>
+				<option value="file212">github.com/neilotoole/sq/libsq/driver/record.go (45.9%)</option>
 				
 				<option value="file213">github.com/neilotoole/sq/libsq/driver/registry.go (78.0%)</option>
 				
@@ -10897,6 +10897,7 @@ var (
                 "",
                 0,
                 getDefaultLogFilePath(),
+                nil,
                 "Log file path",
                 `Path to log file. Empty value disables logging.`,
         )
@@ -11411,6 +11412,7 @@ func RegisterDefaultOpts(reg *options.Registry) <span class="cov8" title="1">{
                 OptDateFormatAsNumber,
                 OptTimeFormat,
                 OptTimeFormatAsNumber,
+                driver.OptRecordColRename,
                 OptVerbose,
                 OptPrintHeader,
                 OptMonochrome,
@@ -11653,6 +11655,7 @@ Generally, it is not necessary to fiddle this knob.`,
                 "",
                 0,
                 "RFC3339",
+                nil,
                 "Timestamp format: constant such as RFC3339 or a strftime format",
                 `Timestamp format. This can be one of several predefined constants such
 as "RFC3339" or "Unix", or a strftime format such as "%Y-%m-%d %H:%M:%S".
@@ -11685,6 +11688,7 @@ is not an integer.
                 "",
                 0,
                 "DateOnly",
+                nil,
                 "Date format: constant such as DateOnly or a strftime format",
                 `Date format. This can be one of several predefined constants such
 as "DateOnly" or "Unix", or a strftime format such as "%Y-%m-%d".
@@ -11718,6 +11722,7 @@ Note that this option is no-op if the rendered value is not an integer.
                 "",
                 0,
                 "TimeOnly",
+                nil,
                 "Time format: constant such as TimeOnly or a strftime format",
                 `Time format. This can be one of several predefined constants such
 as "TimeOnly" or "Unix", or a strftime format such as "%Y-%m-%d".
@@ -24240,6 +24245,7 @@ var OptDelim = options.NewString(
         "",
         0,
         delimCommaKey,
+        nil,
         "Delimiter for ingest CSV data",
         `Delimiter to use for CSV files. Default is "comma".
 Possible values are: comma, space, pipe, tab, colon, semi, period.`,
@@ -24632,7 +24638,7 @@ func getRecMeta(ctx context.Context, scratchDB driver.Database, tblDef *sqlmodel
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">destMeta, _, err := scratchDB.SQLDriver().RecordMeta(colTypes)
+        <span class="cov8" title="1">destMeta, _, err := scratchDB.SQLDriver().RecordMeta(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -24706,7 +24712,7 @@ func getRecMeta(ctx context.Context, scratchDB driver.Database, tblDef *sqlmodel
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">destMeta, _, err := scratchDB.SQLDriver().RecordMeta(colTypes)
+        <span class="cov0" title="0">destMeta, _, err := scratchDB.SQLDriver().RecordMeta(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -26711,8 +26717,6 @@ import (
 
         "github.com/neilotoole/sq/libsq/core/lg"
 
-        "golang.org/x/exp/slog"
-
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/kind"
         "github.com/neilotoole/sq/libsq/core/sqlz"
@@ -26723,7 +26727,7 @@ import (
 
 // kindFromDBTypeName determines the Kind from the database
 // type name. For example, "VARCHAR(64)" -&gt; kind.Text.
-func kindFromDBTypeName(log *slog.Logger, colName, dbTypeName string) kind.Kind <span class="cov8" title="1">{
+func kindFromDBTypeName(ctx context.Context, colName, dbTypeName string) kind.Kind <span class="cov8" title="1">{
         var knd kind.Kind
         dbTypeName = strings.ToUpper(dbTypeName)
 
@@ -26736,7 +26740,7 @@ func kindFromDBTypeName(log *slog.Logger, colName, dbTypeName string) kind.Kind 
 
         <span class="cov8" title="1">switch dbTypeName </span>{
         default:<span class="cov0" title="0">
-                log.Warn(
+                lg.FromContext(ctx).Warn(
                         "Unknown MySQL column type: using alt type",
                         lga.DBType, dbTypeName,
                         lga.Col, colName,
@@ -26776,16 +26780,28 @@ func kindFromDBTypeName(log *slog.Logger, colName, dbTypeName string) kind.Kind 
         <span class="cov8" title="1">return knd</span>
 }
 
-func recordMetaFromColumnTypes(log *slog.Logger, colTypes []*sql.ColumnType) record.Meta <span class="cov0" title="0">{
-        recMeta := make(record.Meta, len(colTypes))
-
+func recordMetaFromColumnTypes(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta, error) <span class="cov0" title="0">{
+        sColTypeData := make([]*record.ColumnTypeData, len(colTypes))
+        ogColNames := make([]string, len(colTypes))
         for i, colType := range colTypes </span><span class="cov0" title="0">{
-                knd := kindFromDBTypeName(log, colType.Name(), colType.DatabaseTypeName())
+                knd := kindFromDBTypeName(ctx, colType.Name(), colType.DatabaseTypeName())
                 colTypeData := record.NewColumnTypeData(colType, knd)
-                recMeta[i] = record.NewFieldMeta(colTypeData)
+                sColTypeData[i] = colTypeData
+                ogColNames[i] = colTypeData.Name
         }</span>
 
-        <span class="cov0" title="0">return recMeta</span>
+        <span class="cov0" title="0">mungedColNames, err := driver.MungeColNames(ctx, ogColNames)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">recMeta := make(record.Meta, len(colTypes))
+        for i := range sColTypeData </span><span class="cov0" title="0">{
+                sColTypeData[i].Name = mungedColNames[i]
+                recMeta[i] = record.NewFieldMeta(sColTypeData[i])
+        }</span>
+
+        <span class="cov0" title="0">return recMeta, nil</span>
 }
 
 // getNewRecordFunc returns a NewRecordFunc that, after interacting
@@ -26911,7 +26927,7 @@ ORDER BY cols.ordinal_position ASC`
                 }</span>
 
                 <span class="cov0" title="0">col.DefaultValue = defVal.String
-                col.Kind = kindFromDBTypeName(log, col.Name, col.BaseType)
+                col.Kind = kindFromDBTypeName(ctx, col.Name, col.BaseType)
 
                 cols = append(cols, col)</span>
         }
@@ -27153,7 +27169,7 @@ ORDER BY c.TABLE_NAME ASC, c.ORDINAL_POSITION ASC`
                         return nil, err
                 }</span>
 
-                <span class="cov0" title="0">col.Kind = kindFromDBTypeName(log, col.Name, col.BaseType)
+                <span class="cov0" title="0">col.Kind = kindFromDBTypeName(ctx, col.Name, col.BaseType)
                 if strings.Contains(colKey.String, "PRI") </span><span class="cov0" title="0">{
                         col.PrimaryKey = true
                 }</span>
@@ -27554,11 +27570,16 @@ func (d *driveri) Renderer() *render.Renderer <span class="cov0" title="0">{
 }</span>
 
 // RecordMeta implements driver.SQLDriver.
-func (d *driveri) RecordMeta(colTypes []*sql.ColumnType) (record.Meta, driver.NewRecordFunc, error) <span class="cov0" title="0">{
-        recMeta := recordMetaFromColumnTypes(d.log, colTypes)
-        mungeFn := getNewRecordFunc(recMeta)
-        return recMeta, mungeFn, nil
-}</span>
+func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta,
+        driver.NewRecordFunc, error,
+) <span class="cov0" title="0">{
+        recMeta, err := recordMetaFromColumnTypes(ctx, colTypes)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, err
+        }</span>
+        <span class="cov0" title="0">mungeFn := getNewRecordFunc(recMeta)
+        return recMeta, mungeFn, nil</span>
+}
 
 // CreateTable implements driver.SQLDriver.
 func (d *driveri) CreateTable(ctx context.Context, db sqlz.DB, tblDef *sqlmodel.TableDef) error <span class="cov0" title="0">{
@@ -27749,7 +27770,7 @@ func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName st
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">destCols, _, err := d.RecordMeta(colTypes)
+        <span class="cov0" title="0">destCols, _, err := d.RecordMeta(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -29400,7 +29421,7 @@ func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName st
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">destCols, _, err := d.RecordMeta(colTypes)
+        <span class="cov0" title="0">destCols, _, err := d.RecordMeta(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -29449,19 +29470,34 @@ func getTableColumnNames(ctx context.Context, db sqlz.DB, tblName string) ([]str
 }
 
 // RecordMeta implements driver.SQLDriver.
-func (d *driveri) RecordMeta(colTypes []*sql.ColumnType) (record.Meta, driver.NewRecordFunc, error) <span class="cov0" title="0">{
+func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta,
+        driver.NewRecordFunc, error,
+) <span class="cov0" title="0">{
         // The jackc/pgx driver doesn't report nullability (sql.ColumnType)
         // Apparently this is due to what postgres sends over the wire.
         // See https://github.com/jackc/pgx/issues/276#issuecomment-526831493
         // So, we'll set the scan type for each column to the nullable
         // version below.
 
-        recMeta := make(record.Meta, len(colTypes))
+        sColTypeData := make([]*record.ColumnTypeData, len(colTypes))
+        ogColNames := make([]string, len(colTypes))
         for i, colType := range colTypes </span><span class="cov0" title="0">{
                 knd := kindFromDBTypeName(d.log, colType.Name(), colType.DatabaseTypeName())
                 colTypeData := record.NewColumnTypeData(colType, knd)
                 setScanType(d.log, colTypeData, knd)
-                recMeta[i] = record.NewFieldMeta(colTypeData)
+                sColTypeData[i] = colTypeData
+                ogColNames[i] = colTypeData.Name
+        }</span>
+
+        <span class="cov0" title="0">mungedColNames, err := driver.MungeColNames(ctx, ogColNames)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, err
+        }</span>
+
+        <span class="cov0" title="0">recMeta := make(record.Meta, len(colTypes))
+        for i := range sColTypeData </span><span class="cov0" title="0">{
+                sColTypeData[i].Name = mungedColNames[i]
+                recMeta[i] = record.NewFieldMeta(sColTypeData[i])
         }</span>
 
         <span class="cov0" title="0">mungeFn := func(vals []any) (record.Record, error) </span><span class="cov0" title="0">{
@@ -29710,6 +29746,8 @@ import (
         "reflect"
         "strings"
 
+        "github.com/neilotoole/sq/libsq/driver"
+
         "github.com/neilotoole/sq/libsq/core/record"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
@@ -29718,16 +29756,15 @@ import (
 
         "github.com/neilotoole/sq/libsq/core/lg"
 
-        "golang.org/x/exp/slog"
-
         "github.com/neilotoole/sq/libsq/core/kind"
         "github.com/neilotoole/sq/libsq/core/sqlz"
         "github.com/neilotoole/sq/libsq/source"
 )
 
 // recordMetaFromColumnTypes returns recordMetaFromColumnTypes for rows.
-func recordMetaFromColumnTypes(log *slog.Logger, colTypes []*sql.ColumnType) (record.Meta, error) <span class="cov8" title="1">{
-        recMeta := make([]*record.FieldMeta, len(colTypes))
+func recordMetaFromColumnTypes(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta, error) <span class="cov8" title="1">{
+        sColTypeData := make([]*record.ColumnTypeData, len(colTypes))
+        ogColNames := make([]string, len(colTypes))
         for i, colType := range colTypes </span><span class="cov8" title="1">{
                 // sqlite is very forgiving at times, e.g. execute
                 // a query with a non-existent column name.
@@ -29735,13 +29772,26 @@ func recordMetaFromColumnTypes(log *slog.Logger, colTypes []*sql.ColumnType) (re
                 // happens for functions such as COUNT(*).
                 dbTypeName := colType.DatabaseTypeName()
 
-                kind := kindFromDBTypeName(log, colType.Name(), dbTypeName, colType.ScanType())
+                kind := kindFromDBTypeName(ctx, colType.Name(), dbTypeName, colType.ScanType())
                 colTypeData := record.NewColumnTypeData(colType, kind)
 
                 // It's necessary to explicitly set the scan type because
                 // the backing driver doesn't set it for whatever reason.
-                setScanType(log, colTypeData) // FIXME: legacy?
-                recMeta[i] = record.NewFieldMeta(colTypeData)
+                setScanType(ctx, colTypeData) // REVISIT: Legacy? Do we still need this?
+
+                sColTypeData[i] = colTypeData
+                ogColNames[i] = colTypeData.Name
+        }</span>
+
+        <span class="cov8" title="1">mungedColNames, err := driver.MungeColNames(ctx, ogColNames)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">recMeta := make(record.Meta, len(colTypes))
+        for i := range sColTypeData </span><span class="cov8" title="1">{
+                sColTypeData[i].Name = mungedColNames[i]
+                recMeta[i] = record.NewFieldMeta(sColTypeData[i])
         }</span>
 
         <span class="cov8" title="1">return recMeta, nil</span>
@@ -29754,7 +29804,7 @@ func recordMetaFromColumnTypes(log *slog.Logger, colTypes []*sql.ColumnType) (re
 //
 // If the scan type is NOT a sql.NullTYPE, the corresponding sql.NullTYPE will
 // be set.
-func setScanType(log *slog.Logger, colType *record.ColumnTypeData) <span class="cov8" title="1">{
+func setScanType(ctx context.Context, colType *record.ColumnTypeData) <span class="cov8" title="1">{
         scanType, knd := colType.ScanType, colType.Kind
 
         if scanType != nil </span><span class="cov8" title="1">{
@@ -29781,7 +29831,7 @@ func setScanType(log *slog.Logger, colType *record.ColumnTypeData) <span class="
         <span class="cov8" title="1">switch knd </span>{
         default:<span class="cov8" title="1">
                 // Shouldn't happen?
-                log.Warn("Unknown kind for col",
+                lg.FromContext(ctx).Warn("Unknown kind for col",
                         lga.Col, colType.Name,
                         lga.DBType, colType.DatabaseTypeName,
                 )
@@ -29821,7 +29871,8 @@ func setScanType(log *slog.Logger, colType *record.ColumnTypeData) <span class="
 // The scanType arg may be nil (it may not be available to the caller): when
 // non-nil it may be used to determine ambiguous cases. For example,
 // dbTypeName is empty string for "COUNT(*)"
-func kindFromDBTypeName(log *slog.Logger, colName, dbTypeName string, scanType reflect.Type) kind.Kind <span class="cov8" title="1">{
+func kindFromDBTypeName(ctx context.Context, colName, dbTypeName string, scanType reflect.Type) kind.Kind <span class="cov8" title="1">{
+        log := lg.FromContext(ctx)
         if dbTypeName == "" </span><span class="cov8" title="1">{
                 // dbTypeName can be empty for functions such as COUNT() etc.
                 // But we can infer the type from scanType (if non-nil).
@@ -30003,7 +30054,7 @@ func getTableMetadata(ctx context.Context, db sqlz.DB, tblName string) (*source.
                 col.ColumnType = col.BaseType
                 col.Nullable = notnull == 0
                 col.DefaultValue = defaultValue.String
-                col.Kind = kindFromDBTypeName(log, col.Name, col.BaseType, nil)
+                col.Kind = kindFromDBTypeName(ctx, col.Name, col.BaseType, nil)
 
                 tblMeta.Columns = append(tblMeta.Columns, col)</span>
         }
@@ -30100,7 +30151,7 @@ ORDER BY m.name, p.cid
                 col.ColumnType = col.BaseType
                 col.Nullable = notnull == 0
                 col.DefaultValue = colDefault.String
-                col.Kind = kindFromDBTypeName(log, col.Name, col.BaseType, nil)
+                col.Kind = kindFromDBTypeName(ctx, col.Name, col.BaseType, nil)
 
                 curTblMeta.Columns = append(curTblMeta.Columns, col)</span>
         }
@@ -30775,8 +30826,10 @@ func (d *driveri) CopyTable(ctx context.Context, db sqlz.DB, fromTable, toTable 
 }
 
 // RecordMeta implements driver.SQLDriver.
-func (d *driveri) RecordMeta(colTypes []*sql.ColumnType) (record.Meta, driver.NewRecordFunc, error) <span class="cov8" title="1">{
-        recMeta, err := recordMetaFromColumnTypes(d.log, colTypes)
+func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta,
+        driver.NewRecordFunc, error,
+) <span class="cov8" title="1">{
+        recMeta, err := recordMetaFromColumnTypes(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, nil, errw(err)
         }</span>
@@ -31263,7 +31316,7 @@ func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName st
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">destCols, _, err := d.RecordMeta(colTypes)
+        <span class="cov8" title="1">destCols, _, err := d.RecordMeta(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -32668,13 +32721,28 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
 }
 
 // RecordMeta implements driver.SQLDriver.
-func (d *driveri) RecordMeta(colTypes []*sql.ColumnType) (record.Meta, driver.NewRecordFunc, error) <span class="cov0" title="0">{
-        recMeta := make([]*record.FieldMeta, len(colTypes))
+func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta,
+        driver.NewRecordFunc, error,
+) <span class="cov0" title="0">{
+        sColTypeData := make([]*record.ColumnTypeData, len(colTypes))
+        ogColNames := make([]string, len(colTypes))
         for i, colType := range colTypes </span><span class="cov0" title="0">{
                 kind := kindFromDBTypeName(d.log, colType.Name(), colType.DatabaseTypeName())
                 colTypeData := record.NewColumnTypeData(colType, kind)
                 setScanType(colTypeData, kind)
-                recMeta[i] = record.NewFieldMeta(colTypeData)
+                sColTypeData[i] = colTypeData
+                ogColNames[i] = colTypeData.Name
+        }</span>
+
+        <span class="cov0" title="0">mungedColNames, err := driver.MungeColNames(ctx, ogColNames)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, err
+        }</span>
+
+        <span class="cov0" title="0">recMeta := make(record.Meta, len(colTypes))
+        for i := range sColTypeData </span><span class="cov0" title="0">{
+                sColTypeData[i].Name = mungedColNames[i]
+                recMeta[i] = record.NewFieldMeta(sColTypeData[i])
         }</span>
 
         <span class="cov0" title="0">mungeFn := func(vals []any) (record.Record, error) </span><span class="cov0" title="0">{
@@ -32860,7 +32928,7 @@ func (d *driveri) getTableColsMeta(ctx context.Context, db sqlz.DB,
                 return nil, errw(rows.Err())
         }</span>
 
-        <span class="cov0" title="0">destCols, _, err := d.RecordMeta(colTypes)
+        <span class="cov0" title="0">destCols, _, err := d.RecordMeta(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
                 lg.WarnIfFuncError(d.log, lgm.CloseDBRows, rows.Close)
                 return nil, errw(err)
@@ -42306,76 +42374,6 @@ func (v *parseTreeVisitor) VisitJoinTable(ctx *slq.JoinTableContext) any <span c
 
         <span class="cov8" title="1">joinNode.rightTbl = tblSelNode
         return nil</span>
-
-        //v.VisitAlias()
-        //
-        //ctx.HANDLE()
-        //
-        //// the constraint could be empty
-        //children := ctx.GetChildren()
-        //if len(children) == 0 {
-        //        return nil
-        //}
-        //
-        //// the constraint could be a single SEL (in which case, there's no comparison operator)
-        //if ctx.Cmpr() == nil {
-        //        // there should be exactly one SEL
-        //        sels := ctx.AllSelector()
-        //        if len(sels) != 1 {
-        //                return errorf("JOIN constraint without a comparison operator must have exactly one selector")
-        //        }
-        //
-        //        joinExprNode := &amp;JoinConstraint{join: joinNode, ctx: ctx}
-        //
-        //        colSelNode, err := newSelectorNode(joinExprNode, sels[0])
-        //        if err != nil {
-        //                return err
-        //        }
-        //
-        //        if err := joinExprNode.AddChild(colSelNode); err != nil {
-        //                return err
-        //        }
-        //
-        //        return joinNode.AddChild(joinExprNode)
-        //}
-        //
-        //// We've got a comparison operator
-        //sels := ctx.AllSelector()
-        //if len(sels) != 2 {
-        //        // REVISIT: probably unnecessary, should be caught by the parser
-        //        return errorf("JOIN constraint must have 2 operands (left &amp; right), but got %d", len(sels))
-        //}
-        //
-        //join, ok := v.cur.(*JoinNode)
-        //if !ok {
-        //        return errorf("JoinConstraint must have JoinNode parent, but got %T", v.cur)
-        //}
-        //joinCondition := &amp;JoinConstraint{join: join, ctx: ctx}
-        //
-        //leftSel, err := newSelectorNode(joinCondition, sels[0])
-        //if err != nil {
-        //        return err
-        //}
-        //
-        //if err = joinCondition.AddChild(leftSel); err != nil {
-        //        return err
-        //}
-        //
-        //cmpr := newCmprNode(joinCondition, ctx.Cmpr())
-        //if err = joinCondition.AddChild(cmpr); err != nil {
-        //        return err
-        //}
-        //
-        //rightSel, err := newSelectorNode(joinCondition, sels[1])
-        //if err != nil {
-        //        return err
-        //}
-        //
-        //if err = joinCondition.AddChild(rightSel); err != nil {
-        //        return err
-        //}
-        //
-        //return join.AddChild(joinCondition)
 }
 
 var _ Node = (*JoinNode)(nil)
@@ -43560,37 +43558,6 @@ func narrowColSel(w *Walker, node Node) error <span class="cov8" title="1">{
 
         <span class="cov0" title="0">return nil</span>
 }
-
-//
-//// determineJoinTables attempts to determine the tables that a JOIN refers to.
-//func determineJoinTables(_ *Walker, node Node) error {
-//        // node is guaranteed to be FnJoin
-//        joinNode, ok := node.(*JoinNode)
-//        if !ok {
-//                return errorf("expected *FnJoin but got %T", node)
-//        }
-//
-//        seg, ok := joinNode.Parent().(*SegmentNode)
-//        if !ok {
-//                return errorf("JOIN() must have a *SegmentNode parent, but got %T", joinNode.Parent())
-//        }
-//
-//        prevSeg := seg.Prev()
-//        if prevSeg == nil {
-//                return errorf("JOIN() must not be in the first segment")
-//        }
-//
-//        if len(prevSeg.Children()) != 1 || len(nodesWithType(prevSeg.Children(), typeTblSelectorNode)) != 1 {
-//                return errorf("JOIN() must have a table selector in the preceding segment")
-//        }
-//
-//        joinNode.leftTbl, ok = prevSeg.Children()[0].(*TblSelectorNode)
-//        if !ok {
-//                return errorf("JOIN() expected table selector in previous segment, but was %T(%s)", prevSeg.Children()[0],
-//                        prevSeg.Children()[0].Text())
-//        }
-//        return nil
-//}
 </pre>
 		
 		<pre class="file" id="file163" style="display: none">package ast
@@ -45026,36 +44993,15 @@ func (n *ColSelectorNode) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">return str</span>
 }
 
-var _ Node = (*CmprNode)(nil)
-
-// CmprNode models a comparison, such as ".age == 42".
-type CmprNode struct {
-        baseNode
-}
-
-// String returns a log/debug-friendly representation.
-func (c *CmprNode) String() string <span class="cov0" title="0">{
-        return nodeString(c)
-}</span>
-
-//func newCmprNode(parent Node, ctx slq.ICmprContext) *CmprNode {
-//        leaf, _ := ctx.GetChild(0).(*antlr.TerminalNodeImpl) // FIXME: return an error
-//        cmpr := &amp;CmprNode{}
-//        cmpr.ctx = leaf
-//        cmpr.text = leaf.GetText()
-//        cmpr.parent = parent
-//        return cmpr
-//}
-
 // extractSelVal extracts the value of the selector. The function takes
 // a selector node type as input, e.g. ast.SelectorNode.
 // Example inputs:
 //
-//   - .actor --&gt; actor
-//   - .first_name --&gt; first_name
-//   - ."first name" --&gt; first name
+//        .actor                                         --&gt;                actor
+//        .first_name                 --&gt;         first_name
+//        ."first name"         --&gt;         first name
 //
-// The function will remove the leading period, and quotes around the name.
+// The function will remove the leading period, and any quotes around the name.
 func extractSelVal(ctx antlr.ParseTree) (string, error) <span class="cov8" title="1">{
         if ctx == nil </span><span class="cov0" title="0">{
                 return "", errorf("invalid selector: is nil")
@@ -47420,18 +47366,22 @@ func (op BaseOpt) Tags() []string <span class="cov8" title="1">{
 }</span>
 
 // Process implements options.Opt.
-func (op BaseOpt) Process(o Options) (Options, error) <span class="cov8" title="1">{
+func (op BaseOpt) Process(o Options) (Options, error) <span class="cov0" title="0">{
         return o, nil
 }</span>
 
 var _ Opt = String{}
 
 // NewString returns an options.String instance. If flag is empty, the
-// value of key is used.
-func NewString(key, flag string, short rune, defaultVal, usage, help string, tags ...string) String <span class="cov8" title="1">{
+// value of key is used. If valid Fn is non-nil, it is called from
+// the process function.
+func NewString(key, flag string, short rune, defaultVal string,
+        validFn func(string) error, usage, help string, tags ...string,
+) String <span class="cov8" title="1">{
         return String{
                 BaseOpt:    NewBaseOpt(key, flag, short, usage, help, tags...),
                 defaultVal: defaultVal,
+                validFn:    validFn,
         }
 }</span>
 
@@ -47439,6 +47389,7 @@ func NewString(key, flag string, short rune, defaultVal, usage, help string, tag
 type String struct {
         BaseOpt
         defaultVal string
+        validFn    func(string) error
 }
 
 // GetAny implements options.Opt.
@@ -47475,6 +47426,31 @@ func (op String) Get(o Options) string <span class="cov8" title="1">{
         }</span>
 
         <span class="cov0" title="0">return s</span>
+}
+
+// Process implements options.Opt. If the String was constructed
+// with validator function, it is invoked on the value of the Opt,
+// if it is set. Otherwise the method is no-op.
+func (op String) Process(o Options) (Options, error) <span class="cov8" title="1">{
+        if op.validFn == nil </span><span class="cov8" title="1">{
+                return o, nil
+        }</span>
+
+        <span class="cov0" title="0">v, ok := o[op.key]
+        if !ok || v == nil </span><span class="cov0" title="0">{
+                return o, nil
+        }</span>
+
+        <span class="cov0" title="0">var s string
+        if s, ok = v.(string); !ok </span><span class="cov0" title="0">{
+                return nil, errz.Errorf("expected string value for {%s} but got %T: %v", op.key, v, v)
+        }</span>
+
+        <span class="cov0" title="0">if err := op.validFn(s); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return o, nil</span>
 }
 
 var _ Opt = Int{}
@@ -48985,8 +48961,11 @@ import (
         "regexp"
         "strconv"
         "strings"
+        "text/template"
         "time"
         "unicode"
+
+        "github.com/Masterminds/sprig/v3"
 
         "github.com/samber/lo"
 
@@ -49603,6 +49582,16 @@ func ElementsHavingPrefix(a []string, prefix string) []string <span class="cov8"
         return lo.Filter(a, func(item string, index int) bool </span><span class="cov8" title="1">{
                 return strings.HasPrefix(item, prefix)
         }</span>)
+}
+
+// NewTemplate returns a new text template, with the sprig
+// functions already loaded.
+func NewTemplate(name, tpl string) (*template.Template, error) <span class="cov8" title="1">{
+        t, err := template.New(name).Funcs(sprig.FuncMap()).Parse(tpl)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, errz.Err(err)
+        }</span>
+        <span class="cov8" title="1">return t, nil</span>
 }
 </pre>
 		
@@ -50547,7 +50536,11 @@ type SQLDriver interface {
         //
         // RecordMeta also returns a NewRecordFunc which can be
         // applied to the scan row from sql.Rows.
-        RecordMeta(colTypes []*sql.ColumnType) (record.Meta, NewRecordFunc, error)
+        //
+        // Implementations of RecordMeta are expected to invoke driver.MungeColNames
+        // on the column names. This mechanism handles the case of duplicate column
+        // names in a record.
+        RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta, NewRecordFunc, error)
 
         // PrepareInsertStmt prepares a statement for inserting
         // values to destColNames in destTbl. numRows specifies
@@ -50839,6 +50832,7 @@ func OpeningPing(ctx context.Context, src *source.Source, db *sql.DB) error <spa
 		<pre class="file" id="file212" style="display: none">package driver
 
 import (
+        "bytes"
         "context"
         "database/sql"
         "fmt"
@@ -50846,6 +50840,8 @@ import (
         "reflect"
         "strings"
         "time"
+
+        "github.com/neilotoole/sq/libsq/core/options"
 
         "github.com/neilotoole/sq/libsq/core/record"
 
@@ -51432,6 +51428,115 @@ func mungeSetZeroValue(i int, rec []any, destMeta record.Meta) <span class="cov0
         z := reflect.Zero(destMeta[i].ScanType()).Interface()
         rec[i] = z
 }</span>
+
+// OptRecordColRename transforms a column name returned from the DB.
+var OptRecordColRename = options.NewString(
+        "record.column.rename",
+        "",
+        0,
+        "{{.Name}}{{with .Recurrence}}_{{.}}{{end}}",
+        nil,
+        "Template to rename result columns",
+        `This Go text template is executed on the column names returned
+from the DB. Its primary purpose is to rename duplicate column names. For
+example, given a query that results in this SQL:
+
+  SELECT * FROM actor JOIN film_actor ON actor.actor_id = film_actor.actor_id
+
+The returned result set will have these column names:
+
+  actor_id, first_name, last_name, last_update, actor_id, film_id, last_update
+  |-              from "actor"               -| |-    from "film_actor"     -|
+
+Note the duplicate "actor_id" and "last_update" column names. When output in a
+format like JSON that doesn't permit duplicate keys, only one of each duplicate
+column could appear.
+
+The fields available in the template are:
+
+  .Name         column name
+  .Index        index of the column in the result set
+  .Recurrence   nth recurrence of the colum name in the result set
+
+For a unique column name, e.g. "first_name" above, ".Recurrence" will be 0.
+For duplicate column names, ".Recurrence" will be 0 for the first instance,
+then 1 for the next instance, and so on.
+
+The default template renames the columns to:
+
+  actor_id, first_name, last_name, last_update, actor_id_1, film_id, last_update_2
+
+For more, see: INSERT_URL`, // FIXME: insert docs url
+)
+
+// colMungeData is the struct passed to the template from OptRecordColRename.
+type colMungeData struct {
+        // Name is the original column name.
+        Name string
+
+        // Index is the column index.
+        Index int
+
+        // Recurrence is the count of times this column name has already
+        // appeared in the list of column names. If the column name is unique,
+        // this value is zero.
+        Recurrence int
+}
+
+// MungeColNames transforms column names, per the template defined
+// in the option driver.OptRecordColRename found on the context.
+// This mechanism is used to deduplicate column names, as can happen in
+// in "SELECT * FROM ... JOIN" situations. For example, if the result had
+// columns [actor_id, first_name, actor_id], the columns be transformed
+// to [actor_id, first_name, actor_id_1].
+//
+// MungeColNames should be invoked by each impl of SQLDriver.RecordMeta
+// before returning the record.Meta.
+func MungeColNames(ctx context.Context, ogColNames []string) (colNames []string, err error) <span class="cov8" title="1">{
+        if len(ogColNames) == 0 </span><span class="cov0" title="0">{
+                return ogColNames, nil
+        }</span>
+
+        <span class="cov8" title="1">o := options.FromContext(ctx)
+        tplText := OptRecordColRename.Get(o)
+        if tplText == "" </span><span class="cov0" title="0">{
+                return ogColNames, nil
+        }</span>
+
+        <span class="cov8" title="1">tpl, err := stringz.NewTemplate(OptRecordColRename.Key(), tplText)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, errz.Wrap(err, "config: ")
+        }</span>
+
+        <span class="cov8" title="1">cols := make([]colMungeData, len(ogColNames))
+        for i := range ogColNames </span><span class="cov8" title="1">{
+                data := colMungeData{
+                        Name:  ogColNames[i],
+                        Index: i,
+                }
+
+                for j := 0; j &lt; i; j++ </span><span class="cov8" title="1">{
+                        if ogColNames[j] == data.Name </span><span class="cov8" title="1">{
+                                data.Recurrence++
+                        }</span>
+                }
+
+                <span class="cov8" title="1">cols[i] = data</span>
+        }
+
+        <span class="cov8" title="1">colNames = make([]string, len(cols))
+        buf := &amp;bytes.Buffer{}
+        for i := range cols </span><span class="cov8" title="1">{
+                if err = tpl.Execute(buf, cols[i]); err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+
+                <span class="cov8" title="1">colNames[i] = buf.String()
+                buf.Reset()</span>
+        }
+
+        <span class="cov8" title="1">return colNames, nil</span>
+}
 </pre>
 		
 		<pre class="file" id="file213" style="display: none">package driver
@@ -51800,12 +51905,6 @@ func (jc *joinClause) handles() []string <span class="cov0" title="0">{
         return handles</span>
 }
 
-//func (jc *joinClause) sources(coll *source.Collection) ([]*source.Source, error) {
-//        activeHandle := coll.Active()
-//        handles := jc.handles()
-//        handles = lo.Uniq(handles)
-//}
-
 // isSingleSource returns true if the joins refer to the same handle.
 func (jc *joinClause) isSingleSource() bool <span class="cov8" title="1">{
         leftHandle := jc.leftTbl.Handle()
@@ -51822,20 +51921,6 @@ func (jc *joinClause) isSingleSource() bool <span class="cov8" title="1">{
         }
 
         <span class="cov8" title="1">return true</span>
-        //
-        //
-        //tbls := jc.tables()
-        //handles := map[string]struct{}{}
-        //for _, tbl := range tbls {
-        //        if tbl.Handle() == "" {
-        //                handles[activeHandle] = struct{}{}
-        //                continue
-        //        }
-        //
-        //        handles[tbl.Handle()] = struct{}{}
-        //}
-        //
-        //return len(handles) &lt;= 1
 }
 
 // prepareFromJoin builds the "JOIN" clause.
@@ -51889,23 +51974,7 @@ func (ng *engine) joinSingleSource(ctx context.Context, jc *joinClause) (fromCla
 func (ng *engine) joinCrossSource(ctx context.Context, jc *joinClause) (fromClause string,
         fromDB driver.Database, err error,
 ) <span class="cov0" title="0">{
-        //return "", nil, errz.New("not implemented")
-        //
-        //leftTblName, rightTblName := fnJoin.LeftTbl().TblName(), fnJoin.RightTbl().TblName()
-        //if leftTblName == rightTblName {
-        //        return "", nil, errz.Errorf("JOIN tables must have distinct names (or use aliases): duplicate tbl name {%s}",
-        //                fnJoin.LeftTbl().TblName())
-        //}
-        //
-        //leftSrc, err := ng.qc.Collection.Get(fnJoin.LeftTbl().Handle())
-        //if err != nil {
-        //        return "", nil, err
-        //}
-        //
-        //rightSrc, err := ng.qc.Collection.Get(fnJoin.RightTbl().Handle())
-        //if err != nil {
-        //        return "", nil, err
-        //}
+        // FIXME: finish tidying up
 
         handles := jc.handles()
         srcs := make([]*source.Source, 0, len(handles))
@@ -52210,7 +52279,7 @@ func QuerySQL(ctx context.Context, dbase driver.Database, recw RecordWriter, que
         }
 
         <span class="cov8" title="1">drvr := dbase.SQLDriver()
-        recMeta, recFromScanRowFn, err := drvr.RecordMeta(colTypes)
+        recMeta, recFromScanRowFn, err := drvr.RecordMeta(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
                 return errw(err)
         }</span>
@@ -52334,21 +52403,7 @@ func (ng *engine) prepare(ctx context.Context, qm *queryModel) error <span class
                 }</span>
         }
 
-        //
-        //switch node := qm.Table.(type) {
-        //case nil:
-        //
-        //case *ast.TblSelectorNode:
-        //
-        //case *ast.JoinNode:
-        //
-        //default:
-        //        // Should never happen
-        //        return errz.Errorf("unknown ast.Tabler %T: %s", node, node)
-        //}
-
         <span class="cov8" title="1">rndr := ng.rc.Renderer
-
         if frags.Columns, err = rndr.SelectCols(ng.rc, qm.Cols); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
