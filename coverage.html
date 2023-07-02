@@ -42377,7 +42377,7 @@ func (v *parseTreeVisitor) VisitJoinTable(ctx *slq.JoinTableContext) any <span c
                 return e
         }</span>
 
-        <span class="cov8" title="1">joinNode.rightTbl = tblSelNode
+        <span class="cov8" title="1">joinNode.targetTbl = tblSelNode
         return nil</span>
 }
 
@@ -42392,8 +42392,7 @@ type JoinNode struct {
         jtVal         string
         predicateExpr *ExprNode
 
-        // FIXME: rename rightTbl to targetTbl
-        rightTbl *TblSelectorNode
+        targetTbl *TblSelectorNode
 }
 
 // Predicate returns the join predicate, which
@@ -42407,9 +42406,9 @@ func (n *JoinNode) JoinType() jointype.Type <span class="cov8" title="1">{
         return n.jt
 }</span>
 
-// RightTbl is the selector for the right table of the join.
-func (n *JoinNode) RightTbl() *TblSelectorNode <span class="cov8" title="1">{
-        return n.rightTbl
+// Table is the selector for join's target table.
+func (n *JoinNode) Table() *TblSelectorNode <span class="cov8" title="1">{
+        return n.targetTbl
 }</span>
 
 // Parent implements ast.Node.
@@ -42490,8 +42489,8 @@ func (n *JoinNode) String() string <span class="cov0" title="0">{
         text := nodeString(n)
 
         rightTblName := ""
-        if n.rightTbl != nil </span><span class="cov0" title="0">{
-                rightTblName, _ = n.rightTbl.SelValue()
+        if n.targetTbl != nil </span><span class="cov0" title="0">{
+                rightTblName, _ = n.targetTbl.SelValue()
         }</span>
 
         <span class="cov0" title="0">text += fmt.Sprintf("|target:%s", rightTblName)
@@ -43967,7 +43966,7 @@ func doJoin(rc *Context, leftTbl *ast.TblSelectorNode, joins []*ast.JoinNode) (s
         allTbls := make([]*ast.TblSelectorNode, len(joins)+1)
         allTbls[0] = leftTbl
         for i := range joins </span><span class="cov8" title="1">{
-                allTbls[i+1] = joins[i].RightTbl()
+                allTbls[i+1] = joins[i].Table()
         }</span>
 
         <span class="cov8" title="1">sql := "FROM "
@@ -43988,7 +43987,7 @@ func doJoin(rc *Context, leftTbl *ast.TblSelectorNode, joins []*ast.JoinNode) (s
                         return "", err
                 }</span>
 
-                <span class="cov8" title="1">tbl := join.RightTbl()
+                <span class="cov8" title="1">tbl := join.Table()
                 s = sqlAppend(s, enquote(tbl.TblName()))
                 if tbl.Alias() != "" </span><span class="cov0" title="0">{
                         s = sqlAppend(s, "AS "+enquote(tbl.Alias()))
@@ -50277,9 +50276,7 @@ type Dialect struct {
         MaxBatchValues int
 
         // Ops is a map of overridden SLQ operator (e.g. "==" or "!=") to
-        // its default SQL rendering.
-        //
-        // Deprecated: Ops doesn't need to exist.
+        // its SQL rendering.
         Ops map[string]string
 
         // Joins is the set of JOIN types (e.g. "RIGHT JOIN") that
@@ -51921,7 +51918,7 @@ func (jc *joinClause) tables() []*ast.TblSelectorNode <span class="cov0" title="
         tbls := make([]*ast.TblSelectorNode, len(jc.joins)+1)
         tbls[0] = jc.leftTbl
         for i := range jc.joins </span><span class="cov0" title="0">{
-                tbls[i+1] = jc.joins[i].RightTbl()
+                tbls[i+1] = jc.joins[i].Table()
         }</span>
 
         <span class="cov0" title="0">return tbls</span>
@@ -51933,7 +51930,7 @@ func (jc *joinClause) handles() []string <span class="cov0" title="0">{
         handles := make([]string, len(jc.joins)+1)
         handles[0] = jc.leftTbl.Handle()
         for i := 0; i &lt; len(jc.joins); i++ </span><span class="cov0" title="0">{
-                handles[i+1] = jc.joins[i].RightTbl().Handle()
+                handles[i+1] = jc.joins[i].Table().Handle()
         }</span>
 
         <span class="cov0" title="0">handles = lo.Uniq(handles)
@@ -51946,7 +51943,7 @@ func (jc *joinClause) isSingleSource() bool <span class="cov8" title="1">{
         leftHandle := jc.leftTbl.Handle()
 
         for _, join := range jc.joins </span><span class="cov8" title="1">{
-                joinHandle := join.RightTbl().Handle()
+                joinHandle := join.Table().Handle()
                 if joinHandle == "" </span><span class="cov0" title="0">{
                         continue</span>
                 }
