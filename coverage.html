@@ -299,7 +299,7 @@
 				
 				<option value="file121">github.com/neilotoole/sq/drivers/mysql/metadata.go (6.2%)</option>
 				
-				<option value="file122">github.com/neilotoole/sq/drivers/mysql/mysql.go (10.4%)</option>
+				<option value="file122">github.com/neilotoole/sq/drivers/mysql/mysql.go (10.5%)</option>
 				
 				<option value="file123">github.com/neilotoole/sq/drivers/mysql/render.go (0.0%)</option>
 				
@@ -319,7 +319,7 @@
 				
 				<option value="file131">github.com/neilotoole/sq/drivers/sqlite3/render.go (61.3%)</option>
 				
-				<option value="file132">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (65.6%)</option>
+				<option value="file132">github.com/neilotoole/sq/drivers/sqlite3/sqlite3.go (65.5%)</option>
 				
 				<option value="file133">github.com/neilotoole/sq/drivers/sqlserver/errors.go (60.0%)</option>
 				
@@ -329,7 +329,7 @@
 				
 				<option value="file136">github.com/neilotoole/sq/drivers/sqlserver/render.go (0.0%)</option>
 				
-				<option value="file137">github.com/neilotoole/sq/drivers/sqlserver/sqlserver.go (8.9%)</option>
+				<option value="file137">github.com/neilotoole/sq/drivers/sqlserver/sqlserver.go (9.0%)</option>
 				
 				<option value="file138">github.com/neilotoole/sq/drivers/userdriver/def.go (88.0%)</option>
 				
@@ -445,7 +445,7 @@
 				
 				<option value="file194">github.com/neilotoole/sq/libsq/core/lg/userlogdir/userlogdir.go (40.0%)</option>
 				
-				<option value="file195">github.com/neilotoole/sq/libsq/core/loz/loz.go (90.9%)</option>
+				<option value="file195">github.com/neilotoole/sq/libsq/core/loz/loz.go (93.3%)</option>
 				
 				<option value="file196">github.com/neilotoole/sq/libsq/core/options/opt.go (75.6%)</option>
 				
@@ -27447,6 +27447,8 @@ import (
         "fmt"
         "strings"
 
+        "github.com/neilotoole/sq/libsq/core/loz"
+
         "github.com/neilotoole/sq/libsq/core/jointype"
         "github.com/samber/lo"
 
@@ -27555,7 +27557,6 @@ func (d *driveri) Dialect() dialect.Dialect <span class="cov8" title="1">{
         return dialect.Dialect{
                 Type:           Type,
                 Placeholders:   placeholders,
-                IdentQuote:     '`',
                 Enquote:        stringz.BacktickQuote,
                 IntBool:        true,
                 MaxBatchValues: 250,
@@ -27734,13 +27735,12 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
 ) ([]*sql.ColumnType, error) <span class="cov0" title="0">{
         const queryTpl = "SELECT %s FROM %s LIMIT 0"
 
-        dialect := d.Dialect()
-        quote := string(dialect.IdentQuote)
-        tblNameQuoted := dialect.Enquote(tblName)
+        enquote := d.Dialect().Enquote
+        tblNameQuoted := enquote(tblName)
 
         colsClause := "*"
         if len(colNames) &gt; 0 </span><span class="cov0" title="0">{
-                colNamesQuoted := stringz.SurroundSlice(colNames, quote) // FIXME: use enquote
+                colNamesQuoted := loz.Apply(colNames, enquote)
                 colsClause = strings.Join(colNamesQuoted, driver.Comma)
         }</span>
 
@@ -29065,7 +29065,6 @@ func (d *driveri) Dialect() dialect.Dialect <span class="cov8" title="1">{
         return dialect.Dialect{
                 Type:           Type,
                 Placeholders:   placeholders,
-                IdentQuote:     '"',
                 Enquote:        stringz.DoubleQuote,
                 MaxBatchValues: 1000,
                 Ops:            dialect.DefaultOps(),
@@ -29371,8 +29370,9 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
         //         (SELECT username FROM person LIMIT 1) AS username,
         //         (SELECT email FROM person LIMIT 1) AS email
         // LIMIT 1;
-        quote := string(d.Dialect().IdentQuote)
-        tblNameQuoted := stringz.Surround(tblName, quote)
+
+        enquote := d.Dialect().Enquote
+        tblNameQuoted := enquote(tblName)
 
         var query string
 
@@ -29389,7 +29389,7 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
         <span class="cov0" title="0">var sb strings.Builder
         sb.WriteString("SELECT\n")
         for i, colName := range colNames </span><span class="cov0" title="0">{
-                colNameQuoted := stringz.Surround(colName, quote)
+                colNameQuoted := enquote(colName)
                 sb.WriteString(fmt.Sprintf("  (SELECT %s FROM %s LIMIT 1) AS %s", colNameQuoted, tblNameQuoted, colNameQuoted))
                 if i &lt; len(colNames)-1 </span><span class="cov0" title="0">{
                         sb.WriteRune(',')
@@ -30577,6 +30577,8 @@ import (
         "sync"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/loz"
+
         "github.com/neilotoole/sq/libsq/core/jointype"
 
         "github.com/neilotoole/sq/libsq/core/record"
@@ -30781,7 +30783,6 @@ func (d *driveri) Dialect() dialect.Dialect <span class="cov8" title="1">{
         return dialect.Dialect{
                 Type:           Type,
                 Placeholders:   placeholders,
-                IdentQuote:     '"',
                 Enquote:        stringz.DoubleQuote,
                 MaxBatchValues: 500,
                 Ops:            dialect.DefaultOps(),
@@ -31271,13 +31272,12 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
         // impls, LIMIT can be 0.
         const queryTpl = "SELECT %s FROM %s LIMIT 1"
 
-        dialect := d.Dialect()
-        quote := string(dialect.IdentQuote)
-        tblNameQuoted := stringz.Surround(tblName, quote)
+        enquote := d.Dialect().Enquote
+        tblNameQuoted := enquote(tblName)
 
         colsClause := "*"
         if len(colNames) &gt; 0 </span><span class="cov8" title="1">{
-                colNamesQuoted := stringz.SurroundSlice(colNames, quote)
+                colNamesQuoted := loz.Apply(colNames, enquote)
                 colsClause = strings.Join(colNamesQuoted, driver.Comma)
         }</span>
 
@@ -32457,6 +32457,8 @@ import (
         "strconv"
         "strings"
 
+        "github.com/neilotoole/sq/libsq/core/loz"
+
         "github.com/neilotoole/sq/libsq/core/jointype"
 
         "github.com/neilotoole/sq/libsq/core/record"
@@ -32559,7 +32561,6 @@ func (d *driveri) Dialect() dialect.Dialect <span class="cov8" title="1">{
         return dialect.Dialect{
                 Type:           Type,
                 Placeholders:   placeholders,
-                IdentQuote:     '"',
                 Enquote:        stringz.DoubleQuote,
                 MaxBatchValues: 1000,
                 Ops:            dialect.DefaultOps(),
@@ -32701,13 +32702,12 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
         // ORDER BY (SELECT 0) OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
         const queryTpl = "SELECT %s FROM %s ORDER BY (SELECT 0) OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY"
 
-        dialect := d.Dialect()
-        quote := string(dialect.IdentQuote)
-        tblNameQuoted := stringz.Surround(tblName, quote)
+        enquote := d.Dialect().Enquote
+        tblNameQuoted := enquote(tblName)
 
         colsClause := "*"
         if len(colNames) &gt; 0 </span><span class="cov0" title="0">{
-                colNamesQuoted := stringz.SurroundSlice(colNames, quote)
+                colNamesQuoted := loz.Apply(colNames, enquote)
                 colsClause = strings.Join(colNamesQuoted, driver.Comma)
         }</span>
 
@@ -32923,10 +32923,9 @@ func (d *driveri) getTableColsMeta(ctx context.Context, db sqlz.DB,
         // ORDER BY (SELECT 0) OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
         const queryTpl = "SELECT %s FROM %s ORDER BY (SELECT 0) OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY"
 
-        dialect := d.Dialect()
-        quote := string(dialect.IdentQuote)
-        tblNameQuoted := stringz.Surround(tblName, quote)
-        colNamesQuoted := stringz.SurroundSlice(colNames, quote)
+        enquote := d.Dialect().Enquote
+        tblNameQuoted := enquote(tblName)
+        colNamesQuoted := loz.Apply(colNames, enquote)
         colsJoined := strings.Join(colNamesQuoted, driver.Comma)
 
         query := fmt.Sprintf(queryTpl, colsJoined, tblNameQuoted)
@@ -47191,6 +47190,16 @@ func All[T any](elems ...T) []T <span class="cov8" title="1">{
         return a
 }</span>
 
+// Apply returns a new slice whose elements are the result of applying fn to
+// each element of collection.
+func Apply[T any](collection []T, fn func(item T) T) []T <span class="cov8" title="1">{
+        a := make([]T, len(collection))
+        for i := range collection </span><span class="cov8" title="1">{
+                a[i] = fn(collection[i])
+        }</span>
+        <span class="cov8" title="1">return a</span>
+}
+
 // ToSliceType returns a new slice of type T, having performed
 // type conversion on each element of in.
 func ToSliceType[S, T any](in ...S) (out []T, ok bool) <span class="cov8" title="1">{
@@ -50256,18 +50265,9 @@ type Dialect struct {
         // For example "(?, ?, ?)" or "($1, $2, $3), ($4, $5, $6)".
         Placeholders func(numCols, numRows int) string
 
-        // IdentQuote is the identifier quote rune. Most often this is
-        // double-quote, e.g. SELECT * FROM "my_table", but can be other
-        // values such as backtick, e.g. SELECT * FROM `my_table`.
-        //
-        // Arguably, this field should be deprecated. There's probably
-        // no reason not to always use Enquote.
-        //
-        // Deprecated: Use Enquote instead.
-        IdentQuote rune `json:"quote"`
-
         // Enquote is a function that quotes and escapes an
-        // identifier (such as a table or column name).
+        // identifier (such as a table or column name). Typically the func
+        // uses the double-quote rune (although MySQL uses backtick).
         Enquote func(string) string
 
         // IntBool is true if BOOLEAN is handled as an INT by the DB driver.
@@ -50872,6 +50872,8 @@ import (
         "strings"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/loz"
+
         "github.com/neilotoole/sq/libsq/core/options"
 
         "github.com/neilotoole/sq/libsq/core/record"
@@ -51197,8 +51199,8 @@ func PrepareInsertStmt(ctx context.Context, drvr SQLDriver, db sqlz.Preparer, de
         }</span>
 
         <span class="cov8" title="1">dialect := drvr.Dialect()
-        quote := string(dialect.IdentQuote)
-        tblNameQuoted, colNamesQuoted := stringz.Surround(destTbl, quote), stringz.SurroundSlice(destCols, quote)
+        tblNameQuoted := dialect.Enquote(destTbl)
+        colNamesQuoted := loz.Apply(destCols, dialect.Enquote)
         colsJoined := strings.Join(colNamesQuoted, Comma)
         placeholders := dialect.Placeholders(len(colNamesQuoted), numRows)
 
