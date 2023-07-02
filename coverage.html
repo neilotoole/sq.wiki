@@ -421,7 +421,7 @@
 				
 				<option value="file182">github.com/neilotoole/sq/libsq/core/cleanup/cleanup.go (69.4%)</option>
 				
-				<option value="file183">github.com/neilotoole/sq/libsq/core/errz/errors.go (52.7%)</option>
+				<option value="file183">github.com/neilotoole/sq/libsq/core/errz/errors.go (60.0%)</option>
 				
 				<option value="file184">github.com/neilotoole/sq/libsq/core/errz/errz.go (86.4%)</option>
 				
@@ -447,7 +447,7 @@
 				
 				<option value="file195">github.com/neilotoole/sq/libsq/core/loz/loz.go (90.9%)</option>
 				
-				<option value="file196">github.com/neilotoole/sq/libsq/core/options/opt.go (70.5%)</option>
+				<option value="file196">github.com/neilotoole/sq/libsq/core/options/opt.go (75.6%)</option>
 				
 				<option value="file197">github.com/neilotoole/sq/libsq/core/options/options.go (85.1%)</option>
 				
@@ -465,7 +465,7 @@
 				
 				<option value="file204">github.com/neilotoole/sq/libsq/core/sqlz/sqlz.go (75.0%)</option>
 				
-				<option value="file205">github.com/neilotoole/sq/libsq/core/stringz/stringz.go (89.6%)</option>
+				<option value="file205">github.com/neilotoole/sq/libsq/core/stringz/stringz.go (90.0%)</option>
 				
 				<option value="file206">github.com/neilotoole/sq/libsq/core/timez/timefmt.go (100.0%)</option>
 				
@@ -479,7 +479,7 @@
 				
 				<option value="file211">github.com/neilotoole/sq/libsq/driver/driver.go (68.3%)</option>
 				
-				<option value="file212">github.com/neilotoole/sq/libsq/driver/record.go (45.9%)</option>
+				<option value="file212">github.com/neilotoole/sq/libsq/driver/record.go (46.2%)</option>
 				
 				<option value="file213">github.com/neilotoole/sq/libsq/driver/registry.go (78.0%)</option>
 				
@@ -1554,13 +1554,17 @@ func execConfigEditOptions(cmd *cobra.Command, _ []string) error <span class="co
                 return nil
         }</span>
 
-        <span class="cov0" title="0">opts := options.Options{}
-        if err = ioz.UnmarshallYAML(after, &amp;opts); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">o := options.Options{}
+        if err = ioz.UnmarshallYAML(after, &amp;o); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">if o, err = ru.OptionsRegistry.Process(o); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
         // TODO: if --verbose, show diff
-        <span class="cov0" title="0">cfg.Options = opts
+        <span class="cov0" title="0">cfg.Options = o
         if err = ru.ConfigStore.Save(ctx, cfg); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -45494,16 +45498,16 @@ func (w *withStack) Cause() error <span class="cov8" title="1">{ return w.error 
 // Unwrap provides compatibility for Go 1.13 error chains.
 func (w *withStack) Unwrap() error <span class="cov8" title="1">{ return w.error }</span>
 
-func (w *withStack) Format(s fmt.State, verb rune) <span class="cov0" title="0">{
+func (w *withStack) Format(s fmt.State, verb rune) <span class="cov8" title="1">{
         switch verb </span>{
-        case 'v':<span class="cov0" title="0">
+        case 'v':<span class="cov8" title="1">
                 if s.Flag('+') </span><span class="cov0" title="0">{
                         _, _ = fmt.Fprintf(s, "%+v", w.Cause())
                         w.stack.Format(s, verb)
                         return
                 }</span>
-                <span class="cov0" title="0">fallthrough</span>
-        case 's':<span class="cov0" title="0">
+                <span class="cov8" title="1">fallthrough</span>
+        case 's':<span class="cov8" title="1">
                 _, _ = io.WriteString(s, w.Error())</span>
         case 'q':<span class="cov0" title="0">
                 _, _ = fmt.Fprintf(s, "{%s}", w.Error())</span>
@@ -47436,21 +47440,21 @@ func (op String) Process(o Options) (Options, error) <span class="cov8" title="1
                 return o, nil
         }</span>
 
-        <span class="cov0" title="0">v, ok := o[op.key]
-        if !ok || v == nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">v, ok := o[op.key]
+        if !ok || v == nil </span><span class="cov8" title="1">{
                 return o, nil
         }</span>
 
-        <span class="cov0" title="0">var s string
+        <span class="cov8" title="1">var s string
         if s, ok = v.(string); !ok </span><span class="cov0" title="0">{
                 return nil, errz.Errorf("expected string value for {%s} but got %T: %v", op.key, v, v)
         }</span>
 
-        <span class="cov0" title="0">if err := op.validFn(s); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err := op.validFn(s); err != nil </span><span class="cov8" title="1">{
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">return o, nil</span>
+        <span class="cov8" title="1">return o, nil</span>
 }
 
 var _ Opt = Int{}
@@ -49588,10 +49592,33 @@ func ElementsHavingPrefix(a []string, prefix string) []string <span class="cov8"
 // functions already loaded.
 func NewTemplate(name, tpl string) (*template.Template, error) <span class="cov8" title="1">{
         t, err := template.New(name).Funcs(sprig.FuncMap()).Parse(tpl)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return nil, errz.Err(err)
         }</span>
         <span class="cov8" title="1">return t, nil</span>
+}
+
+// ValidTemplate is a convenience wrapper around NewTemplate. It
+// returns an error if the tpl is not a valid text template.
+func ValidTemplate(name, tpl string) error <span class="cov8" title="1">{
+        _, err := NewTemplate(name, tpl)
+        return err
+}</span>
+
+// ExecuteTemplate is a convenience function that constructs
+// and executes a text template, returning the string value.
+func ExecuteTemplate(name, tpl string, data any) (string, error) <span class="cov8" title="1">{
+        t, err := NewTemplate(name, tpl)
+        if err != nil </span><span class="cov8" title="1">{
+                return "", err
+        }</span>
+
+        <span class="cov8" title="1">buf := &amp;bytes.Buffer{}
+        if err = t.Execute(buf, data); err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov8" title="1">return buf.String(), nil</span>
 }
 </pre>
 		
@@ -51435,7 +51462,9 @@ var OptRecordColRename = options.NewString(
         "",
         0,
         "{{.Name}}{{with .Recurrence}}_{{.}}{{end}}",
-        nil,
+        func(s string) error <span class="cov8" title="1">{
+                return stringz.ValidTemplate("record.column.rename", s)
+        }</span>,
         "Template to rename result columns",
         `This Go text template is executed on the column names returned
 from the DB. Its primary purpose is to rename duplicate column names. For
