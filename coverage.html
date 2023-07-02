@@ -57,7 +57,7 @@
 				
 				<option value="file0">github.com/neilotoole/sq/cli/buildinfo/buildinfo.go (31.8%)</option>
 				
-				<option value="file1">github.com/neilotoole/sq/cli/cli.go (87.4%)</option>
+				<option value="file1">github.com/neilotoole/sq/cli/cli.go (87.5%)</option>
 				
 				<option value="file2">github.com/neilotoole/sq/cli/cmd_add.go (48.5%)</option>
 				
@@ -71,7 +71,7 @@
 				
 				<option value="file7">github.com/neilotoole/sq/cli/cmd_config_ls.go (32.0%)</option>
 				
-				<option value="file8">github.com/neilotoole/sq/cli/cmd_config_set.go (12.8%)</option>
+				<option value="file8">github.com/neilotoole/sq/cli/cmd_config_set.go (35.4%)</option>
 				
 				<option value="file9">github.com/neilotoole/sq/cli/cmd_diff.go (26.4%)</option>
 				
@@ -225,7 +225,7 @@
 				
 				<option value="file84">github.com/neilotoole/sq/cli/output/raww/raww.go (78.3%)</option>
 				
-				<option value="file85">github.com/neilotoole/sq/cli/output/tablew/configwriter.go (3.3%)</option>
+				<option value="file85">github.com/neilotoole/sq/cli/output/tablew/configwriter.go (5.4%)</option>
 				
 				<option value="file86">github.com/neilotoole/sq/cli/output/tablew/errorwriter.go (100.0%)</option>
 				
@@ -411,7 +411,7 @@
 				
 				<option value="file177">github.com/neilotoole/sq/libsq/ast/segment.go (64.3%)</option>
 				
-				<option value="file178">github.com/neilotoole/sq/libsq/ast/selector.go (51.1%)</option>
+				<option value="file178">github.com/neilotoole/sq/libsq/ast/selector.go (52.2%)</option>
 				
 				<option value="file179">github.com/neilotoole/sq/libsq/ast/unique.go (0.0%)</option>
 				
@@ -447,9 +447,9 @@
 				
 				<option value="file195">github.com/neilotoole/sq/libsq/core/loz/loz.go (93.3%)</option>
 				
-				<option value="file196">github.com/neilotoole/sq/libsq/core/options/opt.go (75.6%)</option>
+				<option value="file196">github.com/neilotoole/sq/libsq/core/options/opt.go (78.2%)</option>
 				
-				<option value="file197">github.com/neilotoole/sq/libsq/core/options/options.go (85.1%)</option>
+				<option value="file197">github.com/neilotoole/sq/libsq/core/options/options.go (90.4%)</option>
 				
 				<option value="file198">github.com/neilotoole/sq/libsq/core/record/meta.go (82.1%)</option>
 				
@@ -489,7 +489,7 @@
 				
 				<option value="file216">github.com/neilotoole/sq/libsq/prepare.go (56.2%)</option>
 				
-				<option value="file217">github.com/neilotoole/sq/libsq/query_model.go (63.9%)</option>
+				<option value="file217">github.com/neilotoole/sq/libsq/query_model.go (66.7%)</option>
 				
 				<option value="file218">github.com/neilotoole/sq/libsq/source/collection.go (68.1%)</option>
 				
@@ -670,6 +670,8 @@ import (
         "strings"
         "sync"
 
+        "github.com/neilotoole/sq/libsq/core/options"
+
         "github.com/neilotoole/sq/cli/run"
 
         "github.com/neilotoole/sq/cli/flag"
@@ -713,6 +715,7 @@ func Execute(ctx context.Context, stdin *os.File, stdout, stderr io.Writer, args
         <span class="cov0" title="0">defer ru.Close() // ok to call ru.Close on nil ru
 
         ctx = lg.NewContext(ctx, log)
+
         return ExecuteWith(ctx, ru, args)</span>
 }
 
@@ -720,6 +723,7 @@ func Execute(ctx context.Context, stdin *os.File, stdout, stderr io.Writer, args
 // resulting in a command being executed. The caller must
 // invoke ru.Close.
 func ExecuteWith(ctx context.Context, ru *run.Run, args []string) error <span class="cov8" title="1">{
+        ctx = options.NewContext(ctx, ru.Config.Options)
         log := lg.FromContext(ctx)
         log.Debug("EXECUTE", "args", strings.Join(args, " "))
         log.Debug("Build info", "build", buildinfo.Get())
@@ -1903,6 +1907,8 @@ import (
         "fmt"
         "strings"
 
+        "github.com/neilotoole/sq/libsq/core/stringz"
+
         "github.com/neilotoole/sq/cli/run"
 
         "github.com/samber/lo"
@@ -1956,7 +1962,7 @@ Use "sq config ls -v" to list available options.`,
         return cmd
 }</span>
 
-func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" title="0">{
+func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov8" title="1">{
         log := logFrom(cmd)
         ru, ctx := run.FromContext(cmd.Context()), cmd.Context()
 
@@ -1966,7 +1972,7 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" t
                 return errz.Errorf("invalid config key: %s", args[0])
         }</span>
 
-        <span class="cov0" title="0">var src *source.Source
+        <span class="cov8" title="1">var src *source.Source
         if cmdFlagChanged(cmd, flag.ConfigSrc) </span><span class="cov0" title="0">{
                 handle, err := cmd.Flags().GetString(flag.ConfigSrc)
                 if err != nil </span><span class="cov0" title="0">{
@@ -1985,7 +1991,7 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" t
                 <span class="cov0" title="0">o = src.Options</span>
         }
 
-        <span class="cov0" title="0">if cmdFlagChanged(cmd, flag.ConfigDelete) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if cmdFlagChanged(cmd, flag.ConfigDelete) </span><span class="cov0" title="0">{
                 if len(args) &gt; 1 </span><span class="cov0" title="0">{
                         return errz.Errorf("accepts 1 arg when used with --%s flag", flag.ConfigDelete)
                 }</span>
@@ -2004,11 +2010,11 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" t
                 <span class="cov0" title="0">return ru.Writers.Config.UnsetOption(opt)</span>
         }
 
-        <span class="cov0" title="0">if len(args) &lt; 2 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if len(args) &lt; 2 </span><span class="cov0" title="0">{
                 return errz.Errorf("accepts 2 args, received %d", len(args))
         }</span>
 
-        <span class="cov0" title="0">o2 := options.Options{}
+        <span class="cov8" title="1">o2 := options.Options{}
         o2[opt.Key()] = args[1]
         var err error
 
@@ -2016,12 +2022,12 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" t
                 return err
         }</span>
 
-        <span class="cov0" title="0">o[opt.Key()] = o2[opt.Key()]
+        <span class="cov8" title="1">o[opt.Key()] = o2[opt.Key()]
         if err = ru.ConfigStore.Save(ctx, ru.Config); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov0" title="0">if src == nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if src == nil </span><span class="cov8" title="1">{
                 log.Info(
                         "Set base config value",
                         lga.Key, opt.Key(),
@@ -2036,7 +2042,7 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov0" t
                 )
         }</span>
 
-        <span class="cov0" title="0">return ru.Writers.Config.SetOption(o, opt)</span>
+        <span class="cov8" title="1">return ru.Writers.Config.SetOption(o, opt)</span>
 }
 
 // completeConfigSet is the completion func for "config set".
@@ -2101,7 +2107,9 @@ See docs for more: https://sq.io/docs/config
 `
 
         w := cmd.OutOrStdout()
-        fmt.Fprintf(w, tpl, key, opt.DefaultAny(), opt.Help())</span>
+
+        defVal := fmt.Sprintf("%v", opt.DefaultAny())
+        fmt.Fprintf(w, tpl, key, stringz.ShellEscape(defVal), opt.Help())</span>
 }
 </pre>
 		
@@ -19831,8 +19839,8 @@ func (w *configWriter) doPrintOptions(reg *options.Registry, o options.Options, 
 }
 
 // SetOption implements output.ConfigWriter.
-func (w *configWriter) SetOption(o options.Options, opt options.Opt) error <span class="cov0" title="0">{
-        if !w.tbl.pr.Verbose </span><span class="cov0" title="0">{
+func (w *configWriter) SetOption(o options.Options, opt options.Opt) error <span class="cov8" title="1">{
+        if !w.tbl.pr.Verbose </span><span class="cov8" title="1">{
                 // No output unless verbose
                 return nil
         }</span>
@@ -23569,6 +23577,7 @@ func New(ctx context.Context, t testing.TB, from *TestRun) *TestRun <span class=
         }</span>
 
         <span class="cov8" title="1">tr.Run, tr.Out, tr.ErrOut = newRun(ctx, t, cfgStore)
+        tr.Context = options.NewContext(ctx, tr.Run.Config.Options)
         return tr</span>
 }
 
@@ -44850,7 +44859,7 @@ func (n *TblSelectorNode) Handle() string <span class="cov8" title="1">{
 }</span>
 
 // SetHandle sets the handle.
-func (n *TblSelectorNode) SetHandle(h string) <span class="cov0" title="0">{
+func (n *TblSelectorNode) SetHandle(h string) <span class="cov8" title="1">{
         n.handle = h
 }</span>
 
@@ -47423,13 +47432,13 @@ func (op String) Get(o Options) string <span class="cov8" title="1">{
                 return op.defaultVal
         }</span>
 
-        <span class="cov0" title="0">var s string
+        <span class="cov8" title="1">var s string
         s, ok = v.(string)
         if !ok </span><span class="cov0" title="0">{
                 return op.defaultVal
         }</span>
 
-        <span class="cov0" title="0">return s</span>
+        <span class="cov8" title="1">return s</span>
 }
 
 // Process implements options.Opt. If the String was constructed
@@ -47880,12 +47889,12 @@ func (r *Registry) Visit(fn func(opt Opt) error) error <span class="cov8" title=
 }
 
 // Get returns the Opt registered in r using key, or nil.
-func (r *Registry) Get(key string) Opt <span class="cov0" title="0">{
+func (r *Registry) Get(key string) Opt <span class="cov8" title="1">{
         r.mu.Lock()
         defer r.mu.Unlock()
 
-        for _, opt := range r.opts </span><span class="cov0" title="0">{
-                if opt.Key() == key </span><span class="cov0" title="0">{
+        for _, opt := range r.opts </span><span class="cov8" title="1">{
+                if opt.Key() == key </span><span class="cov8" title="1">{
                         return opt
                 }</span>
         }
@@ -48969,6 +48978,8 @@ import (
         "time"
         "unicode"
 
+        "github.com/alessio/shellescape"
+
         "github.com/Masterminds/sprig/v3"
 
         "github.com/samber/lo"
@@ -49620,6 +49631,12 @@ func ExecuteTemplate(name, tpl string, data any) (string, error) <span class="co
 
         <span class="cov8" title="1">return buf.String(), nil</span>
 }
+
+// ShellEscape escapes s, making it safe to pass to a shell.
+// Note that empty string will be returned as two single quotes.
+func ShellEscape(s string) string <span class="cov8" title="1">{
+        return shellescape.Quote(s)
+}</span>
 </pre>
 		
 		<pre class="file" id="file206" style="display: none">package timez
@@ -51496,9 +51513,7 @@ then 1 for the next instance, and so on.
 
 The default template renames the columns to:
 
-  actor_id, first_name, last_name, last_update, actor_id_1, film_id, last_update_1
-
-For more, see: INSERT_URL`, // FIXME: insert docs url
+  actor_id, first_name, last_name, last_update, actor_id_1, film_id, last_update_1`,
 )
 
 // MungeColNames transforms column names, per the template defined
@@ -52527,7 +52542,7 @@ func buildQueryModel(qc *QueryContext, a *ast.AST) (*queryModel, error) <span cl
         if qm.Table != nil </span><span class="cov8" title="1">{
                 // If the table selector doesn't specify a handle, set the
                 // table's handle to the active handle.
-                if qm.Table.Handle() == "" </span><span class="cov0" title="0">{
+                if qm.Table.Handle() == "" </span><span class="cov8" title="1">{
                         // It's possible that there's no active source: this
                         // is effectively a no-op in that case.
                         qm.Table.SetHandle(qc.Collection.ActiveHandle())
