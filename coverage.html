@@ -485,7 +485,7 @@
 				
 				<option value="file214">github.com/neilotoole/sq/libsq/libsq.go (63.5%)</option>
 				
-				<option value="file215">github.com/neilotoole/sq/libsq/pipeline.go (34.7%)</option>
+				<option value="file215">github.com/neilotoole/sq/libsq/pipeline.go (34.2%)</option>
 				
 				<option value="file216">github.com/neilotoole/sq/libsq/prepare.go (56.2%)</option>
 				
@@ -52036,8 +52036,7 @@ func (p *pipeline) execute(ctx context.Context, recw RecordWriter) error <span c
                 lga.SQL, p.targetSQL,
         )
 
-        err := p.executeTasks(ctx)
-        if err != nil </span><span class="cov0" title="0">{
+        if err := p.executeTasks(ctx); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
