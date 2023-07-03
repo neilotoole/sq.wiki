@@ -36276,15 +36276,15 @@ func (in *Inspector) FindGroupByNode() (*GroupByNode, error) <span class="cov8" 
         <span class="cov8" title="1">return nil, nil</span> //nolint:nilnil
 }
 
-// FindTablerSegments returns the segments that have at least one child
-// that implements Tabler.
-func (in *Inspector) FindTablerSegments() []*SegmentNode <span class="cov8" title="1">{
+// FindTableSegments returns the segments that have at least one child
+// that is a ast.TblSelectorNode.
+func (in *Inspector) FindTableSegments() []*SegmentNode <span class="cov8" title="1">{
         segs := in.ast.Segments()
         selSegs := make([]*SegmentNode, 0, 2)
 
         for _, seg := range segs </span><span class="cov8" title="1">{
                 for _, child := range seg.Children() </span><span class="cov8" title="1">{
-                        if _, ok := child.(Tabler); ok </span><span class="cov8" title="1">{
+                        if _, ok := child.(*TblSelectorNode); ok </span><span class="cov8" title="1">{
                                 selSegs = append(selSegs, seg)
                                 break</span>
                         }
@@ -36336,10 +36336,10 @@ func (in *Inspector) FindFirstTableSelector() *TblSelectorNode <span class="cov8
         <span class="cov8" title="1">return nil</span>
 }
 
-// FindFinalTablerSegment returns the final segment that
-// has at least one child that implements Tabler.
-func (in *Inspector) FindFinalTablerSegment() (*SegmentNode, error) <span class="cov8" title="1">{
-        selectableSegs := in.FindTablerSegments()
+// FindFinalTableSegment returns the final segment that
+// has at least one child that is an ast.TblSelectorNode.
+func (in *Inspector) FindFinalTableSegment() (*SegmentNode, error) <span class="cov8" title="1">{
+        selectableSegs := in.FindTableSegments()
         if len(selectableSegs) == 0 </span><span class="cov0" title="0">{
                 return nil, errorf("no selectable segments")
         }</span>
@@ -42622,14 +42622,6 @@ type Node interface {
         String() string
 }
 
-// Tabler is a Node marker interface to indicate that the node can be
-// selected from. That is, the node represents a SQL table, view, or
-// join table, and can be used like "SELECT * FROM [tabler]".
-type Tabler interface {
-        Node
-        tabler()
-}
-
 // Selector is a Node marker interface for selector node types. A selector node
 // models a selector such as ".first_name" or ".actor.last_name".
 type Selector interface {
@@ -43496,14 +43488,14 @@ func narrowTblColSel(w *Walker, node Node) error <span class="cov8" title="1">{
                 <span class="cov8" title="1">return nodeReplace(sel, tblColSelNode)</span>
         case *SegmentNode:<span class="cov8" title="1">
                 // if the parent is a segment, this is a "top-level" selector.
-                // Only top-level selectors after the final tabler seg are
-                // convert to TblColSelectorNode.
-                tablerSeg, err := NewInspector(w.root.(*AST)).FindFinalTablerSegment()
+                // Only top-level selectors after the final table seg are
+                // converted to TblColSelectorNode.
+                tblSeg, err := NewInspector(w.root.(*AST)).FindFinalTableSegment()
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
 
-                <span class="cov8" title="1">if parent.SegIndex() &lt;= tablerSeg.SegIndex() </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if parent.SegIndex() &lt;= tblSeg.SegIndex() </span><span class="cov0" title="0">{
                         // Skipping this selector because it's not after the final selectable segment
                         return nil
                 }</span>
@@ -43545,14 +43537,14 @@ func narrowColSel(w *Walker, node Node) error <span class="cov8" title="1">{
                 <span class="cov8" title="1">return nodeReplace(sel, colSel)</span>
         case *SegmentNode:<span class="cov8" title="1">
                 // if the parent is a segment, this is a "top-level" selector.
-                // Only top-level selectors after the final tabler seg are
+                // Only top-level selectors after the final table seg are
                 // convert to colSels.
-                tablerSeg, err := NewInspector(w.root.(*AST)).FindFinalTablerSegment()
+                tblSeg, err := NewInspector(w.root.(*AST)).FindFinalTableSegment()
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
 
-                <span class="cov8" title="1">if parent.SegIndex() &lt;= tablerSeg.SegIndex() </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if parent.SegIndex() &lt;= tblSeg.SegIndex() </span><span class="cov0" title="0">{
                         // Skipping this selector because it's not after the final selectable segment
                         return nil
                 }</span>
@@ -44798,10 +44790,7 @@ func (s *SelectorNode) SelValue() (string, error) <span class="cov0" title="0">{
         return extractSelVal(s.ctx)
 }</span>
 
-var (
-        _ Node   = (*TblSelectorNode)(nil)
-        _ Tabler = (*TblSelectorNode)(nil)
-)
+var _ Node = (*TblSelectorNode)(nil)
 
 // TblSelectorNode is a selector for a table, such as ".my_table"
 // or "@my_src.my_table".
@@ -44859,11 +44848,6 @@ func (n *TblSelectorNode) Handle() string <span class="cov8" title="1">{
 // SetHandle sets the handle.
 func (n *TblSelectorNode) SetHandle(h string) <span class="cov8" title="1">{
         n.handle = h
-}</span>
-
-// Tabler implements the Tabler marker interface.
-func (n *TblSelectorNode) tabler() {<span class="cov0" title="0">
-        // no-op
 }</span>
 
 // SelValue returns the table name.
@@ -52091,7 +52075,7 @@ func (p *pipeline) executeTasks(ctx context.Context) error <span class="cov8" ti
         <span class="cov0" title="0">return g.Wait()</span>
 }
 
-// prepareNoTable is invoked when the queryModel doesn't have a tabler.
+// prepareNoTable is invoked when the queryModel doesn't have a table.
 // That is to say, the query doesn't have a "FROM table" clause. It is
 // this function's responsibility to figure out what source to use, and
 // to set the relevant pipeline fields.
