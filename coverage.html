@@ -339,9 +339,9 @@
 				
 				<option value="file141">github.com/neilotoole/sq/drivers/userdriver/xmlud/xmlimport.go (78.5%)</option>
 				
-				<option value="file142">github.com/neilotoole/sq/drivers/xlsx/import.go (73.9%)</option>
+				<option value="file142">github.com/neilotoole/sq/drivers/xlsx/ingest.go (74.0%)</option>
 				
-				<option value="file143">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (81.7%)</option>
+				<option value="file143">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (82.5%)</option>
 				
 				<option value="file144">github.com/neilotoole/sq/libsq/ast/alias.go (55.6%)</option>
 				
@@ -34584,7 +34584,7 @@ func buildTblDefsForSheets(ctx context.Context, sheets []*xlsx.Sheet, hasHeader 
                         default:<span class="cov8" title="1"></span>
                         }
 
-                        <span class="cov8" title="1">tblDef, err := buildTblDefForSheet(lg.FromContext(gCtx), sheets[i], hasHeader)
+                        <span class="cov8" title="1">tblDef, err := buildTblDefForSheet(gCtx, sheets[i], hasHeader)
                         if err != nil </span><span class="cov0" title="0">{
                                 return err
                         }</span>
@@ -34603,7 +34603,8 @@ func buildTblDefsForSheets(ctx context.Context, sheets []*xlsx.Sheet, hasHeader 
 // buildTblDefForSheet creates a table for the given sheet, and returns
 // a model of the table, or an error. If the sheet is empty, (nil,nil)
 // is returned.
-func buildTblDefForSheet(log *slog.Logger, sheet *xlsx.Sheet, hasHeader bool) (*sqlmodel.TableDef, error) <span class="cov8" title="1">{
+func buildTblDefForSheet(ctx context.Context, sheet *xlsx.Sheet, hasHeader bool) (*sqlmodel.TableDef, error) <span class="cov8" title="1">{
+        log := lg.FromContext(ctx)
         maxCols := getRowsMaxCellCount(sheet)
         if maxCols == 0 </span><span class="cov8" title="1">{
                 log.Warn("sheet is empty: skipping", "sheet", sheet.Name)
@@ -34658,7 +34659,12 @@ func buildTblDefForSheet(log *slog.Logger, sheet *xlsx.Sheet, hasHeader bool) (*
 
         <span class="cov8" title="1">colNames, colKinds = syncColNamesKinds(colNames, colKinds)
 
-        tblDef := &amp;sqlmodel.TableDef{Name: sheet.Name}
+        var err error
+        if colNames, err = driver.MungeIngestColNames(ctx, colNames); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">tblDef := &amp;sqlmodel.TableDef{Name: sheet.Name}
         cols := make([]*sqlmodel.ColDef, len(colNames))
         for i, colName := range colNames </span><span class="cov8" title="1">{
                 cols[i] = &amp;sqlmodel.ColDef{Table: tblDef, Name: colName, Kind: colKinds[i]}
@@ -35177,7 +35183,7 @@ func (d *database) SQLDriver() driver.SQLDriver <span class="cov8" title="1">{
 }</span>
 
 // Source implements driver.Database.
-func (d *database) Source() *source.Source <span class="cov0" title="0">{
+func (d *database) Source() *source.Source <span class="cov8" title="1">{
         return d.src
 }</span>
 
