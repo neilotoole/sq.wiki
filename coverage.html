@@ -343,9 +343,9 @@
 				
 				<option value="file143">github.com/neilotoole/sq/drivers/xlsx/detect_header.go (88.9%)</option>
 				
-				<option value="file144">github.com/neilotoole/sq/drivers/xlsx/ingest.go (74.1%)</option>
+				<option value="file144">github.com/neilotoole/sq/drivers/xlsx/ingest.go (69.7%)</option>
 				
-				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (82.1%)</option>
+				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (73.8%)</option>
 				
 				<option value="file146">github.com/neilotoole/sq/libsq/ast/alias.go (55.6%)</option>
 				
@@ -501,7 +501,7 @@
 				
 				<option value="file222">github.com/neilotoole/sq/libsq/source/fetcher/fetcher.go (61.1%)</option>
 				
-				<option value="file223">github.com/neilotoole/sq/libsq/source/files.go (76.8%)</option>
+				<option value="file223">github.com/neilotoole/sq/libsq/source/files.go (73.0%)</option>
 				
 				<option value="file224">github.com/neilotoole/sq/libsq/source/handle.go (92.6%)</option>
 				
@@ -34460,6 +34460,8 @@ import (
         "strings"
         "time"
 
+        "github.com/neilotoole/sq/libsq/core/options"
+
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
@@ -34488,15 +34490,8 @@ func ingest(ctx context.Context, src *source.Source, xlFile *xlsx.File, scratchD
                 lga.Src, src,
                 lga.Target, scratchDB.Source())
 
-        // srcIngestHeader is nil if driver.OptIngestHeader is not set,
-        // and has the value of the opt if set.
-        var srcIngestHeader *bool
-        if driver.OptIngestHeader.IsSet(src.Options) </span><span class="cov8" title="1">{
-                b := driver.OptIngestHeader.Get(src.Options)
-                srcIngestHeader = &amp;b
-        }</span>
-
-        <span class="cov8" title="1">sheetTbls, err := buildSheetTables(ctx, srcIngestHeader, xlFile.Sheets)
+        srcIngestHeader := getSrcIngestHeader(src.Options)
+        sheetTbls, err := buildSheetTables(ctx, srcIngestHeader, xlFile.Sheets)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -34662,6 +34657,17 @@ func buildSheetTables(ctx context.Context, srcIngestHeader *bool, sheets []*xlsx
         }</span>
 
         <span class="cov8" title="1">return sheetTbls, nil</span>
+}
+
+// getSrcIngestHeader returns nil if driver.OptIngestHeader is not set,
+// and has the value of the opt if set.
+func getSrcIngestHeader(o options.Options) *bool <span class="cov8" title="1">{
+        if driver.OptIngestHeader.IsSet(o) </span><span class="cov8" title="1">{
+                b := driver.OptIngestHeader.Get(o)
+                return &amp;b
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
 }
 
 // buildSheetTable constructs a table definition for the given sheet, and returns
@@ -34979,24 +34985,24 @@ func calcKindsForRows(firstDataRow int, rows []*xlsx.Row) ([]kind.Kind, error) <
 // getColNames returns column names for the sheet. If hasHeader is true and there's
 // at least one row, the column names are the values of the first row. Otherwise
 // an alphabetical sequence (A, B... Z, AA, AB) is generated.
-func getColNames(sheet *xlsx.Sheet, hasHeader bool) []string <span class="cov8" title="1">{
+func getColNames(sheet *xlsx.Sheet, hasHeader bool) []string <span class="cov0" title="0">{
         numCells := getRowsMaxCellCount(sheet)
         colNames := make([]string, numCells)
 
-        if len(sheet.Rows) &gt; 0 &amp;&amp; hasHeader </span><span class="cov8" title="1">{
+        if len(sheet.Rows) &gt; 0 &amp;&amp; hasHeader </span><span class="cov0" title="0">{
                 row := sheet.Rows[0]
-                for i := 0; i &lt; len(row.Cells); i++ </span><span class="cov8" title="1">{
+                for i := 0; i &lt; len(row.Cells); i++ </span><span class="cov0" title="0">{
                         colNames[i] = row.Cells[i].String()
                 }</span>
         }
 
-        <span class="cov8" title="1">for i := range colNames </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for i := range colNames </span><span class="cov0" title="0">{
                 if colNames[i] == "" </span><span class="cov0" title="0">{
                         colNames[i] = stringz.GenerateAlphaColName(i, false)
                 }</span>
         }
 
-        <span class="cov8" title="1">return colNames</span>
+        <span class="cov0" title="0">return colNames</span>
 }
 
 // getCellColumnTypes returns the xlsx cell types for the sheet, determined from
@@ -35037,13 +35043,13 @@ func getCellColumnTypes(sheet *xlsx.Sheet, hasHeader bool) []xlsx.CellType <span
         <span class="cov8" title="1">return ret</span>
 }
 
-func cellTypeToString(typ xlsx.CellType) string <span class="cov8" title="1">{
+func cellTypeToString(typ xlsx.CellType) string <span class="cov0" title="0">{
         switch typ </span>{
-        case xlsx.CellTypeString:<span class="cov8" title="1">
+        case xlsx.CellTypeString:<span class="cov0" title="0">
                 return "string"</span>
         case xlsx.CellTypeStringFormula:<span class="cov0" title="0">
                 return "formula"</span>
-        case xlsx.CellTypeNumeric:<span class="cov8" title="1">
+        case xlsx.CellTypeNumeric:<span class="cov0" title="0">
                 return "numeric"</span>
         case xlsx.CellTypeBool:<span class="cov0" title="0">
                 return "bool"</span>
@@ -35168,6 +35174,7 @@ func (d *Driver) Open(ctx context.Context, src *source.Source) (driver.Database,
         <span class="cov8" title="1">clnup := cleanup.New()
         clnup.AddE(scratchDB.Close)
 
+        // REVISIT: Can we defer ingest?
         err = ingest(ctx, src, xlFile, scratchDB)
         if err != nil </span><span class="cov0" title="0">{
                 lg.WarnIfError(d.log, lgm.CloseDB, clnup.Run())
@@ -35179,9 +35186,11 @@ func (d *Driver) Open(ctx context.Context, src *source.Source) (driver.Database,
 
 // Truncate implements driver.Driver.
 func (d *Driver) Truncate(_ context.Context, src *source.Source, _ string, _ bool) (affected int64, err error) <span class="cov0" title="0">{
-        // TODO: WE could actually implement Truncate for xlsx.
-        //  It would just mean deleting the rows from a sheet, and then
-        //  saving the sheet.
+        // TODO: Ww could actually implement Truncate for xlsx.
+        // It would just mean deleting the rows from a sheet, and then
+        // saving the sheet. But that's probably not a game we want to
+        // get into, as sq doesn't currently make writes to any non-SQL
+        // source types.
         return 0, errz.Errorf("driver type {%s} (%s) doesn't support dropping tables", Type, src.Handle)
 }</span>
 
@@ -35242,117 +35251,40 @@ func (d *database) Source() *source.Source <span class="cov8" title="1">{
 }</span>
 
 // SourceMetadata implements driver.Database.
-//
-// TODO: the implementation of SourceMetadata is out
-// of sync with the way we import data. For example, empty
-// rows are filtered out during import, and empty columns
-// are discarded. Thus SourceMetadata needs an overhaul to
-// bring its reporting into line with import.
-func (d *database) SourceMetadata(_ context.Context, noSchema bool) (*source.Metadata, error) <span class="cov8" title="1">{
-        meta := &amp;source.Metadata{Handle: d.src.Handle}
-
-        var err error
-        meta.Size, err = d.files.Size(d.src)
+func (d *database) SourceMetadata(ctx context.Context, noSchema bool) (*source.Metadata, error) <span class="cov8" title="1">{
+        md, err := d.impl.SourceMetadata(ctx, noSchema)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">meta.Name, err = source.LocationFileName(d.src)
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">md.Handle = d.src.Handle
+        md.Driver = Type
+        md.Location = d.src.Location
+        if md.Name, err = source.LocationFileName(d.src); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">md.FQName = md.Name
+
+        if md.Size, err = d.files.Size(d.src); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">meta.FQName = meta.Name
-        meta.Location = d.src.Location
-        meta.Driver = Type
-
-        b, err := d.files.ReadAll(d.src)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, errz.Err(err)
-        }</span>
-
-        <span class="cov8" title="1">xlFile, err := xlsx.OpenBinary(b)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, errz.Wrapf(err, "unable to open XLSX file: %s", d.src.Location)
-        }</span>
-
-        <span class="cov8" title="1">if noSchema </span><span class="cov8" title="1">{
-                return meta, nil
-        }</span>
-
-        <span class="cov8" title="1">hasHeader := driver.OptIngestHeader.Get(d.src.Options)
-        for _, sheet := range xlFile.Sheets </span><span class="cov8" title="1">{
-                tbl := &amp;source.TableMetadata{Name: sheet.Name, RowCount: int64(len(sheet.Rows))}
-
-                if hasHeader &amp;&amp; tbl.RowCount &gt; 0 </span><span class="cov8" title="1">{
-                        tbl.RowCount--
-                }</span>
-
-                <span class="cov8" title="1">colNames := getColNames(sheet, hasHeader)
-
-                // TODO: Should move over to using kind.Detector
-                colTypes := getCellColumnTypes(sheet, hasHeader)
-
-                for i, colType := range colTypes </span><span class="cov8" title="1">{
-                        col := &amp;source.ColMetadata{}
-                        col.BaseType = cellTypeToString(colType)
-                        col.ColumnType = col.BaseType
-                        col.Position = int64(i)
-                        col.Name = colNames[i]
-                        tbl.Columns = append(tbl.Columns, col)
-                }</span>
-
-                <span class="cov8" title="1">meta.Tables = append(meta.Tables, tbl)</span>
-        }
-
-        <span class="cov8" title="1">meta.TableCount = int64(len(meta.Tables))
-
-        return meta, nil</span>
+        <span class="cov8" title="1">return md, nil</span>
 }
 
 // TableMetadata implements driver.Database.
-func (d *database) TableMetadata(_ context.Context, tblName string) (*source.TableMetadata, error) <span class="cov8" title="1">{
-        b, err := d.files.ReadAll(d.src)
+func (d *database) TableMetadata(ctx context.Context, tblName string) (*source.TableMetadata, error) <span class="cov8" title="1">{
+        srcMeta, err := d.SourceMetadata(ctx, false)
         if err != nil </span><span class="cov0" title="0">{
-                return nil, errz.Err(err)
+                return nil, err
         }</span>
 
-        <span class="cov8" title="1">xlFile, err := xlsx.OpenBinary(b)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, errz.Wrapf(err, "unable to open XLSX file: %s", d.src.Location)
+        <span class="cov8" title="1">tblMeta := srcMeta.Table(tblName)
+        if tblMeta == nil </span><span class="cov0" title="0">{
+                return nil, errz.Errorf("table {%s} not found", tblName)
         }</span>
 
-        <span class="cov8" title="1">hasHeader := driver.OptIngestHeader.Get(d.src.Options)
-
-        for _, sheet := range xlFile.Sheets </span><span class="cov8" title="1">{
-                if sheet.Name != tblName </span><span class="cov8" title="1">{
-                        continue</span>
-                }
-
-                <span class="cov8" title="1">tbl := &amp;source.TableMetadata{Name: sheet.Name, RowCount: int64(len(sheet.Rows))}
-
-                if hasHeader &amp;&amp; tbl.RowCount &gt; 0 </span><span class="cov8" title="1">{
-                        tbl.RowCount--
-                }</span>
-
-                <span class="cov8" title="1">colNames := getColNames(sheet, hasHeader)
-
-                // TODO: Should move over to using kind.Detector
-                colTypes := getCellColumnTypes(sheet, hasHeader)
-
-                for i, colType := range colTypes </span><span class="cov8" title="1">{
-                        col := &amp;source.ColMetadata{}
-                        col.BaseType = cellTypeToString(colType)
-                        col.ColumnType = col.BaseType
-                        col.Position = int64(i)
-                        col.Name = colNames[i]
-                        tbl.Columns = append(tbl.Columns, col)
-                }</span>
-
-                <span class="cov8" title="1">return tbl, nil</span>
-        }
-
-        <span class="cov0" title="0">return nil, errz.Errorf("table {%s} not found", tblName)</span>
+        <span class="cov8" title="1">return tblMeta, nil</span>
 }
 
 // Close implements driver.Database.
@@ -50768,14 +50700,14 @@ type Database interface {
         // If noSchema is true, schema details are not populated
         // on the returned source.Metadata.
         //
-        // TODO: SourceMetadata doesn't really belong on driver.Database. It
-        // should be moved to driver.Driver.
+        // TODO: SourceMetadata doesn't really belong on driver.Database? It
+        // should be moved to driver.Driver?
         SourceMetadata(ctx context.Context, noSchema bool) (*source.Metadata, error)
 
         // TableMetadata returns metadata for the specified table in the data source.
         //
-        // TODO: TableMetadata doesn't really belong on driver.Database. It
-        // should be moved to driver.Driver.
+        // TODO: TableMetadata doesn't really belong on driver.Database? It
+        // should be moved to driver.Driver?
         TableMetadata(ctx context.Context, tblName string) (*source.TableMetadata, error)
 
         // Close is invoked to close and release any underlying resources.
@@ -54185,23 +54117,23 @@ func (fs *Files) OpenFunc(src *Source) func() (io.ReadCloser, error) <span class
 }
 
 // ReadAll is a convenience method to read the bytes of a source.
-func (fs *Files) ReadAll(src *Source) ([]byte, error) <span class="cov8" title="1">{
+func (fs *Files) ReadAll(src *Source) ([]byte, error) <span class="cov0" title="0">{
         r, err := fs.newReader(src.Location)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">var data []byte
+        <span class="cov0" title="0">var data []byte
         data, err = io.ReadAll(r)
         closeErr := r.Close()
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov8" title="1">if closeErr != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if closeErr != nil </span><span class="cov0" title="0">{
                 return nil, closeErr
         }</span>
 
-        <span class="cov8" title="1">return data, nil</span>
+        <span class="cov0" title="0">return data, nil</span>
 }
 
 func (fs *Files) newReader(loc string) (io.ReadCloser, error) <span class="cov8" title="1">{
