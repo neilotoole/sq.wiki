@@ -343,7 +343,7 @@
 				
 				<option value="file143">github.com/neilotoole/sq/drivers/xlsx/detect_header.go (88.9%)</option>
 				
-				<option value="file144">github.com/neilotoole/sq/drivers/xlsx/ingest.go (69.7%)</option>
+				<option value="file144">github.com/neilotoole/sq/drivers/xlsx/ingest.go (68.8%)</option>
 				
 				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (73.8%)</option>
 				
@@ -34483,15 +34483,31 @@ import (
 )
 
 // ingest loads the data in xlFile into scratchDB.
-func ingest(ctx context.Context, src *source.Source, xlFile *xlsx.File, scratchDB driver.Database) error <span class="cov8" title="1">{
+// If includeSheetNames is non-empty, only the named sheets are ingested.
+func ingest(ctx context.Context, src *source.Source, scratchDB driver.Database,
+        xlFile *xlsx.File, includeSheetNames []string,
+) error <span class="cov8" title="1">{
         log := lg.FromContext(ctx)
         start := time.Now()
         log.Debug("Beginning import from XLSX",
                 lga.Src, src,
                 lga.Target, scratchDB.Source())
 
-        srcIngestHeader := getSrcIngestHeader(src.Options)
-        sheetTbls, err := buildSheetTables(ctx, srcIngestHeader, xlFile.Sheets)
+        var sheets []*xlsx.Sheet
+        if len(includeSheetNames) &gt; 0 </span><span class="cov0" title="0">{
+                for _, sheetName := range includeSheetNames </span><span class="cov0" title="0">{
+                        sheet := xlFile.Sheet[sheetName]
+                        if sheet == nil </span><span class="cov0" title="0">{
+                                return errz.Errorf("sheet {%s} not found", sheetName)
+                        }</span>
+                        <span class="cov0" title="0">sheets = append(sheets, sheet)</span>
+                }
+        } else<span class="cov8" title="1"> {
+                sheets = xlFile.Sheets
+        }</span>
+
+        <span class="cov8" title="1">srcIngestHeader := getSrcIngestHeader(src.Options)
+        sheetTbls, err := buildSheetTables(ctx, srcIngestHeader, sheets)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -35175,7 +35191,7 @@ func (d *Driver) Open(ctx context.Context, src *source.Source) (driver.Database,
         clnup.AddE(scratchDB.Close)
 
         // REVISIT: Can we defer ingest?
-        err = ingest(ctx, src, xlFile, scratchDB)
+        err = ingest(ctx, src, scratchDB, xlFile, nil)
         if err != nil </span><span class="cov0" title="0">{
                 lg.WarnIfError(d.log, lgm.CloseDB, clnup.Run())
                 return nil, err
