@@ -521,7 +521,7 @@
 				
 				<option value="file232">github.com/neilotoole/sq/testh/sakila/sakila.go (88.9%)</option>
 				
-				<option value="file233">github.com/neilotoole/sq/testh/testh.go (90.1%)</option>
+				<option value="file233">github.com/neilotoole/sq/testh/testh.go (88.9%)</option>
 				
 				<option value="file234">github.com/neilotoole/sq/testh/tutil/tutil.go (69.9%)</option>
 				
@@ -50623,12 +50623,7 @@ type Provider interface {
 
 // DatabaseOpener opens a Database.
 type DatabaseOpener interface {
-        // Open returns a Database instance for src. This operation can
-        // take a long time if opening the DB requires an import of data.
-        // For example, with file-based sources such as CSV, invoking Open
-        // will ultimately read and import all CSV rows from the file.
-        // Thus, set a timeout on ctx as appropriate for the source.
-        // FIXME: change this text after switch to deferred open via .DB()
+        // Open returns a Database instance for src.
         Open(ctx context.Context, src *source.Source) (Database, error)
 }
 
@@ -50790,6 +50785,11 @@ type SQLDriver interface {
 // REVISIT: maybe rename driver.Database to driver.Datasource or such?
 type Database interface {
         // DB returns the sql.DB object for this Database.
+        // This operation can take a long time if opening the DB requires
+        // an ingest of data.
+        // For example, with file-based sources such as XLSX, invoking Open
+        // will ultimately read and import all CSV rows from the file.
+        // Thus, set a timeout on ctx as appropriate for the source.
         DB() (*sql.DB, error)
 
         // SQLDriver returns the underlying database driver. The type of the SQLDriver
@@ -56453,6 +56453,7 @@ package testh
 
 import (
         "context"
+        "database/sql"
         "io"
         "os"
         "path/filepath"
@@ -56585,18 +56586,20 @@ func New(t testing.TB, opts ...Option) *Helper <span class="cov8" title="1">{
 }
 
 // NewWith is a convenience wrapper for New that also returns
-// a Source for handle, an open Database and the SQLDriver.
+// a Source for handle, the driver.SQLDriver, driver.Database,
+// and the *sql.DB.
+//
 // The function will fail if handle is not the handle for a
 // source whose driver implements driver.SQLDriver.
-//
-// FIXME: expand NewWith to return the *sql.DB?
-func NewWith(t testing.TB, handle string) (*Helper, *source.Source, driver.Database, driver.SQLDriver) <span class="cov8" title="1">{
+func NewWith(t testing.TB, handle string) (*Helper, *source.Source, driver.SQLDriver, driver.Database, *sql.DB) <span class="cov8" title="1">{
         th := New(t)
         src := th.Source(handle)
-        dbase := th.Open(src)
         drvr := th.SQLDriverFor(src)
+        dbase := th.Open(src)
+        db, err := dbase.DB()
+        require.NoError(t, err)
 
-        return th, src, dbase, drvr
+        return th, src, drvr, dbase, db
 }</span>
 
 func (h *Helper) init() <span class="cov8" title="1">{
@@ -56793,6 +56796,16 @@ func (h *Helper) Open(src *source.Source) driver.Database <span class="cov8" tit
 
         require.NoError(h.T, db.PingContext(ctx))
         return dbase
+}</span>
+
+// OpenDB is a convenience method for getting the sql.DB for src.
+// The returned sql.DB is closed during h.Close, via the closing
+// of its parent driver.Database.
+func (h *Helper) OpenDB(src *source.Source) *sql.DB <span class="cov0" title="0">{
+        dbase := h.Open(src)
+        db, err := dbase.DB()
+        require.NoError(h.T, err)
+        return db
 }</span>
 
 // openNew opens a new Database. It is the caller's responsibility
