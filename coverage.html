@@ -51102,7 +51102,7 @@ var OptIngestSampleSize = options.NewInt(
         "source",
 )
 
-// OptIngestColRename transforms a column name returned from the DB.
+// OptIngestColRename transforms a column name in ingested data.
 var OptIngestColRename = options.NewString(
         "ingest.column.rename",
         "",
@@ -51111,10 +51111,10 @@ var OptIngestColRename = options.NewString(
         func(s string) error <span class="cov8" title="1">{
                 return stringz.ValidTemplate("ingest.column.rename", s)
         }</span>,
-        "Template to rename result columns",
+        "Template to rename ingest columns",
         `This Go text template is executed on ingested column names.
-Its primary purpose is to rename duplicate header column names. For
-example, given a CSV file with header row:
+Its primary purpose is to rename duplicate header column names in the
+ingested data. For example, given a CSV file with header row:
 
   actor_id, first_name, actor_id
 
@@ -51126,7 +51126,7 @@ The fields available in the template are:
 
   .Name         column header name
   .Index        zero-based index of the column in the header row
-  .AlphaIndex   alphabetical index of the column, i.e. A, B ... Z, AA, AB...
+  .Alpha        alphabetical index of the column, e.g. [A, B ... Z, AA, AB]
   .Recurrence   nth recurrence of the colum name in the header row
 
 For a unique column name, e.g. "first_name" above, ".Recurrence" will be 0.
@@ -51795,7 +51795,7 @@ The fields available in the template are:
 
   .Name         column name
   .Index        zero-based index of the column in the result set
-  .AlphaIndex   alphabetical index of the column, i.e. A, B ... Z, AA, AB...
+  .Alpha        alphabetical index of the column, i.e. e.g. [A, B ... Z, AA, AB]
   .Recurrence   nth recurrence of the colum name in the result set
 
 For a unique column name, e.g. "first_name" above, ".Recurrence" will be 0.
@@ -51838,13 +51838,13 @@ func MungeResultColNames(ctx context.Context, ogColNames []string) (colNames []s
 }
 
 func doMungeColNames(tpl *template.Template, ogColNames []string) (colNames []string, err error) <span class="cov8" title="1">{
-        cols := make([]colMungeData, len(ogColNames))
+        cols := make([]columnRenameTemplateData, len(ogColNames))
 
         for i := range ogColNames </span><span class="cov8" title="1">{
-                data := colMungeData{
-                        Name:       ogColNames[i],
-                        Index:      i,
-                        AlphaIndex: stringz.GenerateAlphaColName(i, false),
+                data := columnRenameTemplateData{
+                        Name:  ogColNames[i],
+                        Index: i,
+                        Alpha: stringz.GenerateAlphaColName(i, false),
                 }
 
                 for j := 0; j &lt; i; j++ </span><span class="cov8" title="1">{
@@ -51870,17 +51870,17 @@ func doMungeColNames(tpl *template.Template, ogColNames []string) (colNames []st
         <span class="cov8" title="1">return colNames, nil</span>
 }
 
-// colMungeData is the struct passed to the template from OptResultColRename,
-// used in MungeResultColNames.
-type colMungeData struct {
+// columnRenameTemplateData is the struct passed to the template from OptResultColRename
+// and OptIngestColRename. It is used in MungeResultColNames.
+type columnRenameTemplateData struct {
         // Name is the original column name.
         Name string
 
         // Index is the column index.
         Index int
 
-        // AlphaIndex the Excel-style alphabetical index, i.e. A, B, ..., Z, AA, BB.
-        AlphaIndex string
+        // Alpha is the Excel-style alphabetical index, i.e. A, B, ..., Z, AA, AB.
+        Alpha string
 
         // Recurrence is the count of times this column name has already
         // appeared in the list of column names. If the column name is unique,
