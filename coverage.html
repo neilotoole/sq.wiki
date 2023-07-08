@@ -339,13 +339,13 @@
 				
 				<option value="file141">github.com/neilotoole/sq/drivers/userdriver/xmlud/xmlimport.go (78.1%)</option>
 				
-				<option value="file142">github.com/neilotoole/sq/drivers/xlsx/database.go (75.8%)</option>
+				<option value="file142">github.com/neilotoole/sq/drivers/xlsx/database.go (77.6%)</option>
 				
 				<option value="file143">github.com/neilotoole/sq/drivers/xlsx/detect_driver.go (85.7%)</option>
 				
-				<option value="file144">github.com/neilotoole/sq/drivers/xlsx/ingest.go (74.2%)</option>
+				<option value="file144">github.com/neilotoole/sq/drivers/xlsx/ingest.go (75.6%)</option>
 				
-				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (71.0%)</option>
+				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (75.0%)</option>
 				
 				<option value="file146">github.com/neilotoole/sq/libsq/ast/alias.go (55.6%)</option>
 				
@@ -34456,6 +34456,7 @@ import (
         "context"
         "database/sql"
         "io"
+        "sync"
 
         "github.com/neilotoole/sq/libsq/core/lg"
         "github.com/tealeg/xlsx/v2"
@@ -34469,16 +34470,42 @@ import (
         "golang.org/x/exp/slog"
 )
 
-// database implements driver.Database.
+// database implements driver.Database. It implements a deferred ingest
+// of the Excel data.
 type database struct {
         log       *slog.Logger
         src       *source.Source
         files     *source.Files
         scratchDB driver.Database
         clnup     *cleanup.Cleanup
+
+        mu sync.Mutex
+
+        // ingestCtx holds the context that was passed to xlsx.Driver's Open method.
+        // Usually we don't want to store a context. However, because this type
+        // implements deferred data ingestion, we need access to the context
+        // to perform the ingest. This is only a problem with database.DB, because
+        // that method doesn't have any args. This is a code smell. Most likely
+        // that method should be refactored to pass a context.
+        ingestCtx  context.Context
+        ingestOnce sync.Once
+        ingestErr  error
+
+        // ingestSheetNames is the list of sheet names to ingest. When empty,
+        // all sheets should be ingested. The key use of this is with TableMetadata,
+        // so that only the relevant table is ingested.
+        ingestSheetNames []string
 }
 
-func (d *database) doIngest(ctx context.Context) error <span class="cov8" title="1">{
+func (d *database) checkIngest(ctx context.Context) error <span class="cov8" title="1">{
+        d.ingestOnce.Do(func() </span><span class="cov8" title="1">{
+                d.ingestErr = d.doIngest(ctx, d.ingestSheetNames)
+        }</span>)
+
+        <span class="cov8" title="1">return d.ingestErr</span>
+}
+
+func (d *database) doIngest(ctx context.Context, includeSheetNames []string) error <span class="cov8" title="1">{
         r, err := d.files.Open(d.src)
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -34495,9 +34522,8 @@ func (d *database) doIngest(ctx context.Context) error <span class="cov8" title=
                 return err
         }</span>
 
-        <span class="cov8" title="1">err = ingest(ctx, d.src, d.scratchDB, xlFile, nil)
+        <span class="cov8" title="1">err = ingestXLSX(ctx, d.src, d.scratchDB, xlFile, includeSheetNames)
         if err != nil </span><span class="cov0" title="0">{
-                // REVISIT: Should we call cleanup here?
                 lg.WarnIfError(d.log, lgm.CloseDB, d.clnup.Run())
                 return err
         }</span>
@@ -34506,8 +34532,15 @@ func (d *database) doIngest(ctx context.Context) error <span class="cov8" title=
 
 // DB implements driver.Database.
 func (d *database) DB() (*sql.DB, error) <span class="cov8" title="1">{
-        return d.scratchDB.DB()
-}</span>
+        d.mu.Lock()
+        defer d.mu.Unlock()
+
+        if err := d.checkIngest(d.ingestCtx); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return d.scratchDB.DB()</span>
+}
 
 // SQLDriver implements driver.Database.
 func (d *database) SQLDriver() driver.SQLDriver <span class="cov8" title="1">{
@@ -34521,7 +34554,14 @@ func (d *database) Source() *source.Source <span class="cov8" title="1">{
 
 // SourceMetadata implements driver.Database.
 func (d *database) SourceMetadata(ctx context.Context, noSchema bool) (*source.Metadata, error) <span class="cov8" title="1">{
-        md, err := d.scratchDB.SourceMetadata(ctx, noSchema)
+        d.mu.Lock()
+        defer d.mu.Unlock()
+
+        if err := d.checkIngest(ctx); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">md, err := d.scratchDB.SourceMetadata(ctx, noSchema)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -34543,14 +34583,22 @@ func (d *database) SourceMetadata(ctx context.Context, noSchema bool) (*source.M
 
 // TableMetadata implements driver.Database.
 func (d *database) TableMetadata(ctx context.Context, tblName string) (*source.TableMetadata, error) <span class="cov8" title="1">{
-        return d.scratchDB.TableMetadata(ctx, tblName)
-}</span>
+        d.mu.Lock()
+        defer d.mu.Unlock()
+
+        d.ingestSheetNames = []string{tblName}
+        if err := d.checkIngest(ctx); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return d.scratchDB.TableMetadata(ctx, tblName)</span>
+}
 
 // Close implements driver.Database.
 func (d *database) Close() error <span class="cov8" title="1">{
         d.log.Debug(lgm.CloseDB, lga.Handle, d.src.Handle)
 
-        // No need to explicitly invoke c.impl.Close because
+        // No need to explicitly invoke c.scratchDB.Close because
         // that's already added to c.clnup
         return d.clnup.Run()
 }</span>
@@ -34634,9 +34682,9 @@ import (
         "github.com/neilotoole/sq/libsq/driver"
 )
 
-// ingest loads the data in xlFile into scratchDB.
+// ingestXLSX loads the data in xlFile into scratchDB.
 // If includeSheetNames is non-empty, only the named sheets are ingested.
-func ingest(ctx context.Context, src *source.Source, scratchDB driver.Database,
+func ingestXLSX(ctx context.Context, src *source.Source, scratchDB driver.Database,
         xlFile *xlsx.File, includeSheetNames []string,
 ) error <span class="cov8" title="1">{
         log := lg.FromContext(ctx)
@@ -34646,13 +34694,13 @@ func ingest(ctx context.Context, src *source.Source, scratchDB driver.Database,
                 lga.Target, scratchDB.Source())
 
         var sheets []*xlsx.Sheet
-        if len(includeSheetNames) &gt; 0 </span><span class="cov0" title="0">{
-                for _, sheetName := range includeSheetNames </span><span class="cov0" title="0">{
+        if len(includeSheetNames) &gt; 0 </span><span class="cov8" title="1">{
+                for _, sheetName := range includeSheetNames </span><span class="cov8" title="1">{
                         sheet := xlFile.Sheet[sheetName]
                         if sheet == nil </span><span class="cov0" title="0">{
                                 return errz.Errorf("sheet {%s} not found", sheetName)
                         }</span>
-                        <span class="cov0" title="0">sheets = append(sheets, sheet)</span>
+                        <span class="cov8" title="1">sheets = append(sheets, sheet)</span>
                 }
         } else<span class="cov8" title="1"> {
                 sheets = xlFile.Sheets
@@ -35316,22 +35364,24 @@ func (d *Driver) Open(ctx context.Context, src *source.Source) (driver.Database,
         <span class="cov8" title="1">clnup := cleanup.New()
         clnup.AddE(scratchDB.Close)
 
-        // REVISIT: Can we defer ingest?
-        dbase := &amp;database{log: d.log, src: src, scratchDB: scratchDB, files: d.files, clnup: clnup}
-        if err = dbase.doIngest(ctx); err != nil </span><span class="cov0" title="0">{
-                lg.WarnIfError(d.log, lgm.CloseDB, clnup.Run())
-                return nil, err
-        }</span>
+        dbase := &amp;database{
+                log:       d.log,
+                src:       src,
+                scratchDB: scratchDB,
+                files:     d.files,
+                clnup:     clnup,
+                ingestCtx: ctx,
+        }
 
-        <span class="cov8" title="1">return dbase, nil</span>
+        return dbase, nil</span>
 }
 
 // Truncate implements driver.Driver.
 func (d *Driver) Truncate(_ context.Context, src *source.Source, _ string, _ bool) (affected int64, err error) <span class="cov0" title="0">{
-        // TODO: Ww could actually implement Truncate for xlsx.
+        // NOTE: We could actually implement Truncate for xlsx.
         // It would just mean deleting the rows from a sheet, and then
         // saving the sheet. But that's probably not a game we want to
-        // get into, as sq doesn't currently make writes to any non-SQL
+        // get into, as sq doesn't currently make edits to any non-SQL
         // source types.
         return 0, errz.Errorf("driver type {%s} (%s) doesn't support dropping tables", Type, src.Handle)
 }</span>
@@ -50645,6 +50695,8 @@ type Driver interface {
         // identity counter for tbl should be reset, if supported
         // by the driver. Some DB impls may reset the identity
         // counter regardless of the val of reset.
+        //
+        // TODO: Maybe move Truncate to SQLDriver?
         Truncate(ctx context.Context, src *source.Source, tbl string, reset bool) (affected int64, err error)
 }
 
