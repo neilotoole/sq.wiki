@@ -521,7 +521,7 @@
 				
 				<option value="file232">github.com/neilotoole/sq/testh/sakila/sakila.go (88.9%)</option>
 				
-				<option value="file233">github.com/neilotoole/sq/testh/testh.go (88.9%)</option>
+				<option value="file233">github.com/neilotoole/sq/testh/testh.go (90.2%)</option>
 				
 				<option value="file234">github.com/neilotoole/sq/testh/tutil/tutil.go (69.9%)</option>
 				
@@ -56801,7 +56801,7 @@ func (h *Helper) Open(src *source.Source) driver.Database <span class="cov8" tit
 // OpenDB is a convenience method for getting the sql.DB for src.
 // The returned sql.DB is closed during h.Close, via the closing
 // of its parent driver.Database.
-func (h *Helper) OpenDB(src *source.Source) *sql.DB <span class="cov0" title="0">{
+func (h *Helper) OpenDB(src *source.Source) *sql.DB <span class="cov8" title="1">{
         dbase := h.Open(src)
         db, err := dbase.DB()
         require.NoError(h.T, err)
@@ -57045,10 +57045,7 @@ func (h *Helper) QuerySLQ(query string, args map[string]string) (*RecordSink, er
 // rows affected, failing on any error. Note that ExecSQL uses the
 // same Database instance as returned by h.Open.
 func (h *Helper) ExecSQL(src *source.Source, query string, args ...any) (affected int64) <span class="cov8" title="1">{
-        dbase := h.Open(src)
-
-        db, err := dbase.DB()
-        require.NoError(h.T, err)
+        db := h.OpenDB(src)
 
         res, err := db.ExecContext(h.Context, query, args...)
 
