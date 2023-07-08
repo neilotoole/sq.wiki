@@ -283,7 +283,7 @@
 				
 				<option value="file113">github.com/neilotoole/sq/drivers/csv/ingest.go (76.5%)</option>
 				
-				<option value="file114">github.com/neilotoole/sq/drivers/csv/insert.go (67.2%)</option>
+				<option value="file114">github.com/neilotoole/sq/drivers/csv/insert.go (67.8%)</option>
 				
 				<option value="file115">github.com/neilotoole/sq/drivers/json/import.go (76.5%)</option>
 				
@@ -313,7 +313,7 @@
 				
 				<option value="file128">github.com/neilotoole/sq/drivers/sqlite3/errors.go (75.0%)</option>
 				
-				<option value="file129">github.com/neilotoole/sq/drivers/sqlite3/metadata.go (84.9%)</option>
+				<option value="file129">github.com/neilotoole/sq/drivers/sqlite3/metadata.go (84.8%)</option>
 				
 				<option value="file130">github.com/neilotoole/sq/drivers/sqlite3/pragma.go (79.0%)</option>
 				
@@ -455,7 +455,7 @@
 				
 				<option value="file199">github.com/neilotoole/sq/libsq/core/options/options.go (90.4%)</option>
 				
-				<option value="file200">github.com/neilotoole/sq/libsq/core/record/meta.go (82.1%)</option>
+				<option value="file200">github.com/neilotoole/sq/libsq/core/record/meta.go (82.6%)</option>
 				
 				<option value="file201">github.com/neilotoole/sq/libsq/core/record/record.go (81.6%)</option>
 				
@@ -12270,7 +12270,7 @@ func (w *RecordWriter) WriteRecords(recs []record.Record) error <span class="cov
         defer w.mu.Unlock()
 
         if w.needsHeader </span><span class="cov8" title="1">{
-                headerRow := w.recMeta.Names()
+                headerRow := w.recMeta.MungedNames()
                 for i := range headerRow </span><span class="cov8" title="1">{
                         headerRow[i] = w.pr.Header.Sprint(headerRow[i])
                 }</span>
@@ -12614,7 +12614,7 @@ func (w *recordWriter) Open(recMeta record.Meta) error <span class="cov8" title=
         <span class="cov8" title="1">w.buf.WriteString("  &lt;/colgroup&gt;\n  &lt;thead&gt;\n    &lt;tr&gt;\n")
         for _, field := range recMeta </span><span class="cov8" title="1">{
                 w.buf.WriteString("      &lt;th scope=\"col\"&gt;")
-                w.buf.WriteString(field.Name())
+                w.buf.WriteString(field.MungedName())
                 w.buf.WriteString("&lt;/th&gt;\n")
         }</span>
         <span class="cov8" title="1">w.buf.WriteString("    &lt;/tr&gt;\n  &lt;/thead&gt;\n  &lt;tbody&gt;\n")
@@ -18643,7 +18643,7 @@ func newStdTemplate(recMeta record.Meta, pr *output.Printing) (*stdTemplate, err
 
         var err error
         for i := range recMeta </span><span class="cov8" title="1">{
-                fieldNames[i], err = encodeString(nil, recMeta[i].Name(), false)
+                fieldNames[i], err = encodeString(nil, recMeta[i].MungedName(), false)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, errz.Err(err)
                 }</span>
@@ -18854,7 +18854,7 @@ func newJSONObjectsTemplate(recMeta record.Meta, pr *output.Printing) ([][]byte,
         fieldNames := make([][]byte, len(recMeta))
         var err error
         for i := range recMeta </span><span class="cov8" title="1">{
-                fieldNames[i], err = encodeString(nil, recMeta[i].Name(), false)
+                fieldNames[i], err = encodeString(nil, recMeta[i].MungedName(), false)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, errz.Err(err)
                 }</span>
@@ -19121,7 +19121,7 @@ func (w *RecordWriter) Open(recMeta record.Meta) error <span class="cov8" title=
         // Write the header
         for i, field := range recMeta </span><span class="cov8" title="1">{
                 w.buf.WriteString("| ")
-                w.buf.WriteString(field.Name() + " ")
+                w.buf.WriteString(field.MungedName() + " ")
 
                 if i == len(recMeta)-1 </span><span class="cov8" title="1">{
                         w.buf.WriteString("|\n")
@@ -19221,6 +19221,9 @@ func escapeMarkdown(s string) string <span class="cov8" title="1">{
 		
 		<pre class="file" id="file82" style="display: none">// Package outputx contains extensions to pkg output, and helpers
 // for implementing output writers.
+//
+// REVISIT: This package is a bit of an odd duck. Can the functionality
+// be moved elsewhere?
 package outputx
 
 import (
@@ -21171,7 +21174,7 @@ func (w *recordWriter) Close() error <span class="cov8" title="1">{
         }</span>
 
         <span class="cov8" title="1">w.tbl.tblImpl.SetAutoWrapText(false)
-        header := w.recMeta.Names()
+        header := w.recMeta.MungedNames()
         w.tbl.tblImpl.SetHeader(header)
 
         w.tbl.renderAll()
@@ -21910,7 +21913,7 @@ func (w *recordWriter) Open(recMeta record.Meta) error <span class="cov8" title=
         if w.header </span><span class="cov8" title="1">{
                 headerRow := w.sheet.AddRow()
 
-                for _, colName := range w.recMeta.Names() </span><span class="cov8" title="1">{
+                for _, colName := range w.recMeta.MungedNames() </span><span class="cov8" title="1">{
                         cell := headerRow.AddCell()
                         cell.SetString(colName)
                 }</span>
@@ -22055,7 +22058,7 @@ func (w *recordWriter) Open(recMeta record.Meta) error <span class="cov8" title=
         w.tplRecStart = "\n" + indent + w.elemColor.Sprintf("&lt;%s&gt;", recElemName)
         w.tplRecEnd = newline + indent + w.elemColor.Sprintf("&lt;/%s&gt;", recElemName)
 
-        for i, name := range recMeta.Names() </span><span class="cov8" title="1">{
+        for i, name := range recMeta.MungedNames() </span><span class="cov8" title="1">{
                 elementName := stringz.SanitizeAlphaNumeric(name, '_')
                 w.tplFieldStart[i] = newline + indent + indent + w.elemColor.Sprintf("&lt;%s&gt;", elementName)
                 w.tplFieldEnd[i] = w.elemColor.Sprintf("&lt;/%s&gt;", elementName)
@@ -22414,7 +22417,7 @@ type recordWriter struct {
 // Open implements output.RecordWriter.
 func (w *recordWriter) Open(recMeta record.Meta) error <span class="cov8" title="1">{
         w.recMeta = recMeta
-        w.fieldNames = w.recMeta.Names()
+        w.fieldNames = w.recMeta.MungedNames()
         w.buf = &amp;bytes.Buffer{}
         w.enc = goccy.NewEncoder(io.Discard)
         w.clrs = make([]*color.Color, len(w.recMeta))
@@ -22428,14 +22431,14 @@ func (w *recordWriter) Open(recMeta record.Meta) error <span class="cov8" title=
 
         // Generate the field keys and colors
         for i := range w.recMeta </span><span class="cov8" title="1">{
-                node, err = w.enc.EncodeToNode(w.recMeta[i].Name())
+                node, err = w.enc.EncodeToNode(w.recMeta[i].MungedName())
                 if err != nil </span><span class="cov0" title="0">{
                         // Shouldn't happen
-                        return errz.Wrapf(err, "yaml: failed to encode field name: %s", w.recMeta[i].Name())
+                        return errz.Wrapf(err, "yaml: failed to encode field name: %s", w.recMeta[i].MungedName())
                 }</span>
                 <span class="cov8" title="1">if node == nil </span><span class="cov0" title="0">{
                         // Also shouldn't happen
-                        return errz.Errorf("yaml: failed to encode field name: %s: encoded to nil", w.recMeta[i].Name())
+                        return errz.Errorf("yaml: failed to encode field name: %s: encoded to nil", w.recMeta[i].MungedName())
                 }</span>
 
                 <span class="cov8" title="1">w.keys[i] = w.pr.Key.Sprint(node.String())
@@ -22515,7 +22518,8 @@ func (w *recordWriter) WriteRecords(recs []record.Record) error <span class="cov
 
                         <span class="cov8" title="1">node, err = w.enc.EncodeToNode(val)
                         if err != nil </span><span class="cov0" title="0">{
-                                return errz.Wrapf(err, "yaml: failed to encode result: [%d].%s", i, w.recMeta[j].Name())
+                                return errz.Wrapf(err, "yaml: failed to encode result: [%d].%s",
+                                        i, w.recMeta[j].MungedName())
                         }</span>
 
                         <span class="cov8" title="1">if node == nil </span><span class="cov0" title="0">{
@@ -24330,7 +24334,7 @@ func ingestCSV(ctx context.Context, src *source.Source, openFn source.FileOpenFu
                 return errz.Wrap(err, "csv: failed to create dest scratch table")
         }</span>
 
-        <span class="cov8" title="1">recMeta, err := getRecMeta(ctx, scratchDB, tblDef)
+        <span class="cov8" title="1">recMeta, err := getIngestRecMeta(ctx, scratchDB, tblDef)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -24651,19 +24655,21 @@ func createTblDef(tblName string, colNames []string, kinds []kind.Kind) *sqlmode
         return tbl</span>
 }
 
-// getRecMeta returns record.Meta to use with RecordWriter.Open.
-func getRecMeta(ctx context.Context, scratchDB driver.Database, tblDef *sqlmodel.TableDef) (record.Meta, error) <span class="cov8" title="1">{
+// getIngestRecMeta returns record.Meta to use with RecordWriter.Open.
+func getIngestRecMeta(ctx context.Context, scratchDB driver.Database, tblDef *sqlmodel.TableDef) (record.Meta, error) <span class="cov8" title="1">{
         db, err := scratchDB.DB(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">colTypes, err := scratchDB.SQLDriver().TableColumnTypes(ctx, db, tblDef.Name, tblDef.ColNames())
+        <span class="cov8" title="1">drvr := scratchDB.SQLDriver()
+
+        colTypes, err := drvr.TableColumnTypes(ctx, db, tblDef.Name, tblDef.ColNames())
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">destMeta, _, err := scratchDB.SQLDriver().RecordMeta(ctx, colTypes)
+        <span class="cov8" title="1">destMeta, _, err := drvr.RecordMeta(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -26840,8 +26846,7 @@ func recordMetaFromColumnTypes(ctx context.Context, colTypes []*sql.ColumnType) 
 
         <span class="cov0" title="0">recMeta := make(record.Meta, len(colTypes))
         for i := range sColTypeData </span><span class="cov0" title="0">{
-                sColTypeData[i].Name = mungedColNames[i]
-                recMeta[i] = record.NewFieldMeta(sColTypeData[i])
+                recMeta[i] = record.NewFieldMeta(sColTypeData[i], mungedColNames[i])
         }</span>
 
         <span class="cov0" title="0">return recMeta, nil</span>
@@ -27618,8 +27623,8 @@ func (d *driveri) Renderer() *render.Renderer <span class="cov0" title="0">{
 }</span>
 
 // RecordMeta implements driver.SQLDriver.
-func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta,
-        driver.NewRecordFunc, error,
+func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (
+        record.Meta, driver.NewRecordFunc, error,
 ) <span class="cov0" title="0">{
         recMeta, err := recordMetaFromColumnTypes(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
@@ -27809,9 +27814,9 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
         <span class="cov0" title="0">return colTypes, nil</span>
 }
 
-func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName string,
-        colNames []string,
-) (record.Meta, error) <span class="cov0" title="0">{
+func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName string, colNames []string) (
+        record.Meta, error,
+) <span class="cov0" title="0">{
         colTypes, err := d.TableColumnTypes(ctx, db, tblName, colNames)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -29463,9 +29468,9 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
         <span class="cov0" title="0">return colTypes, nil</span>
 }
 
-func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName string,
-        colNames []string,
-) (record.Meta, error) <span class="cov0" title="0">{
+func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName string, colNames []string) (
+        record.Meta, error,
+) <span class="cov0" title="0">{
         colTypes, err := d.TableColumnTypes(ctx, db, tblName, colNames)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -29520,8 +29525,8 @@ func getTableColumnNames(ctx context.Context, db sqlz.DB, tblName string) ([]str
 }
 
 // RecordMeta implements driver.SQLDriver.
-func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta,
-        driver.NewRecordFunc, error,
+func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (
+        record.Meta, driver.NewRecordFunc, error,
 ) <span class="cov0" title="0">{
         // The jackc/pgx driver doesn't report nullability (sql.ColumnType)
         // Apparently this is due to what postgres sends over the wire.
@@ -29546,8 +29551,7 @@ func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (r
 
         <span class="cov0" title="0">recMeta := make(record.Meta, len(colTypes))
         for i := range sColTypeData </span><span class="cov0" title="0">{
-                sColTypeData[i].Name = mungedColNames[i]
-                recMeta[i] = record.NewFieldMeta(sColTypeData[i])
+                recMeta[i] = record.NewFieldMeta(sColTypeData[i], mungedColNames[i])
         }</span>
 
         <span class="cov0" title="0">mungeFn := func(vals []any) (record.Record, error) </span><span class="cov0" title="0">{
@@ -29820,8 +29824,9 @@ import (
         "github.com/neilotoole/sq/libsq/source"
 )
 
-// recordMetaFromColumnTypes returns recordMetaFromColumnTypes for rows.
-func recordMetaFromColumnTypes(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta, error) <span class="cov8" title="1">{
+// recordMetaFromColumnTypes returns record.Meta for colTypes.
+func recordMetaFromColumnTypes(ctx context.Context, colTypes []*sql.ColumnType,
+) (record.Meta, error) <span class="cov8" title="1">{
         sColTypeData := make([]*record.ColumnTypeData, len(colTypes))
         ogColNames := make([]string, len(colTypes))
         for i, colType := range colTypes </span><span class="cov8" title="1">{
@@ -29849,8 +29854,7 @@ func recordMetaFromColumnTypes(ctx context.Context, colTypes []*sql.ColumnType) 
 
         <span class="cov8" title="1">recMeta := make(record.Meta, len(colTypes))
         for i := range sColTypeData </span><span class="cov8" title="1">{
-                sColTypeData[i].Name = mungedColNames[i]
-                recMeta[i] = record.NewFieldMeta(sColTypeData[i])
+                recMeta[i] = record.NewFieldMeta(sColTypeData[i], mungedColNames[i])
         }</span>
 
         <span class="cov8" title="1">return recMeta, nil</span>
@@ -30889,8 +30893,8 @@ func (d *driveri) CopyTable(ctx context.Context, db sqlz.DB, fromTable, toTable 
 }
 
 // RecordMeta implements driver.SQLDriver.
-func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta,
-        driver.NewRecordFunc, error,
+func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (
+        record.Meta, driver.NewRecordFunc, error,
 ) <span class="cov8" title="1">{
         recMeta, err := recordMetaFromColumnTypes(ctx, colTypes)
         if err != nil </span><span class="cov0" title="0">{
@@ -31370,9 +31374,9 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
         <span class="cov8" title="1">return colTypes, nil</span>
 }
 
-func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName string,
-        colNames []string,
-) (record.Meta, error) <span class="cov8" title="1">{
+func (d *driveri) getTableRecordMeta(ctx context.Context, db sqlz.DB, tblName string, colNames []string) (
+        record.Meta, error,
+) <span class="cov8" title="1">{
         colTypes, err := d.TableColumnTypes(ctx, db, tblName, colNames)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -32791,8 +32795,8 @@ func (d *driveri) TableColumnTypes(ctx context.Context, db sqlz.DB, tblName stri
 }
 
 // RecordMeta implements driver.SQLDriver.
-func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta,
-        driver.NewRecordFunc, error,
+func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (
+        record.Meta, driver.NewRecordFunc, error,
 ) <span class="cov0" title="0">{
         sColTypeData := make([]*record.ColumnTypeData, len(colTypes))
         ogColNames := make([]string, len(colTypes))
@@ -32811,8 +32815,7 @@ func (d *driveri) RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (r
 
         <span class="cov0" title="0">recMeta := make(record.Meta, len(colTypes))
         for i := range sColTypeData </span><span class="cov0" title="0">{
-                sColTypeData[i].Name = mungedColNames[i]
-                recMeta[i] = record.NewFieldMeta(sColTypeData[i])
+                recMeta[i] = record.NewFieldMeta(sColTypeData[i], mungedColNames[i])
         }</span>
 
         <span class="cov0" title="0">mungeFn := func(vals []any) (record.Record, error) </span><span class="cov0" title="0">{
@@ -32967,9 +32970,9 @@ func (d *driveri) PrepareUpdateStmt(ctx context.Context, db sqlz.DB, destTbl str
         return execer, nil</span>
 }
 
-func (d *driveri) getTableColsMeta(ctx context.Context, db sqlz.DB,
-        tblName string, colNames []string,
-) (record.Meta, error) <span class="cov0" title="0">{
+func (d *driveri) getTableColsMeta(ctx context.Context, db sqlz.DB, tblName string, colNames []string) (
+        record.Meta, error,
+) <span class="cov0" title="0">{
         // SQLServer has this unusual incantation for its LIMIT equivalent:
         //
         // SELECT username, email, address_id FROM person
@@ -48242,27 +48245,43 @@ import (
 // Likely there's a better design available than this one,
 // but it suffices.
 type FieldMeta struct {
-        data *ColumnTypeData
+        data       *ColumnTypeData
+        mungedName string
 }
 
 // NewFieldMeta returns a new instance backed by the data arg.
-func NewFieldMeta(data *ColumnTypeData) *FieldMeta <span class="cov8" title="1">{
-        return &amp;FieldMeta{data: data}
-}</span>
+// If mungedName is empty, ColumnTypeData.Name is used.
+func NewFieldMeta(data *ColumnTypeData, mungedName string) *FieldMeta <span class="cov8" title="1">{
+        if mungedName == "" </span><span class="cov0" title="0">{
+                mungedName = data.Name
+        }</span>
+        <span class="cov8" title="1">return &amp;FieldMeta{data: data, mungedName: mungedName}</span>
+}
 
+// String returns a log-debug friendly representation.
 func (fm *FieldMeta) String() string <span class="cov0" title="0">{
         nullMsg := "?"
         if fm.data.HasNullable </span><span class="cov0" title="0">{
                 nullMsg = strconv.FormatBool(fm.data.Nullable)
         }</span>
 
-        <span class="cov0" title="0">return fmt.Sprintf("{name:%s, kind:%s, dbtype:%s, scan:%s, nullable:%s}",
-                fm.data.Name, fm.data.Kind.String(), fm.data.DatabaseTypeName, fm.ScanType().String(), nullMsg)</span>
+        <span class="cov0" title="0">return fmt.Sprintf("{name:%s, munged_name: %s kind:%s, dbtype:%s, scan:%s, nullable:%s}",
+                fm.data.Name, fm.mungedName, fm.data.Kind.String(), fm.data.DatabaseTypeName, fm.ScanType().String(), nullMsg)</span>
 }
 
 // Name is documented by sql.ColumnType.Name.
 func (fm *FieldMeta) Name() string <span class="cov8" title="1">{
         return fm.data.Name
+}</span>
+
+// MungedName returns the (possibly-munged) column name.
+// This value is what should be used for outputting the col name.
+// This exists largely to handle the case of duplicate col names
+// in a result set, e.g. when doing a JOIN on tables with
+// identically-named columns. But typically this value is the same
+// as that returned by FieldMeta.Name.
+func (fm *FieldMeta) MungedName() string <span class="cov8" title="1">{
+        return fm.mungedName
 }</span>
 
 // Length is documented by sql.ColumnType.Length.
@@ -48299,11 +48318,23 @@ func (fm *FieldMeta) Kind() kind.Kind <span class="cov8" title="1">{
 // for a record.
 type Meta []*FieldMeta
 
-// Names returns the column names.
+// Names returns the column names. These are the col names from
+// the database. See also: MungedNames.
 func (rm Meta) Names() []string <span class="cov8" title="1">{
         names := make([]string, len(rm))
         for i, col := range rm </span><span class="cov8" title="1">{
                 names[i] = col.Name()
+        }</span>
+
+        <span class="cov8" title="1">return names</span>
+}
+
+// MungedNames returns the munged column names, which may be
+// the same as those returned from Meta.Names.
+func (rm Meta) MungedNames() []string <span class="cov8" title="1">{
+        names := make([]string, len(rm))
+        for i, col := range rm </span><span class="cov8" title="1">{
+                names[i] = col.MungedName()
         }</span>
 
         <span class="cov8" title="1">return names</span>
@@ -50395,8 +50426,9 @@ func (w *DBWriter) addErrs(errs ...error) <span class="cov0" title="0">{
 // need to close those manually.
 func (w *DBWriter) rollback(ctx context.Context, tx *sql.Tx, causeErrs ...error) <span class="cov0" title="0">{
         // Guaranteed to be at least one causeErr
-        lg.FromContext(ctx).Error("failed to insert to %s.%s: tx rollback due to: %s",
-                w.destDB.Source().Handle, w.destTbl, causeErrs[0])
+        lg.FromContext(ctx).Error("failed to insert data: tx will rollback",
+                lga.Target, w.destDB.Source().Handle+"."+w.destTbl,
+                lga.Err, causeErrs[0])
 
         rollbackErr := errz.Err(tx.Rollback())
         lg.WarnIfError(lg.FromContext(ctx), lgm.TxRollback, rollbackErr)
@@ -50737,10 +50769,6 @@ type SQLDriver interface {
         //
         // RecordMeta also returns a NewRecordFunc which can be
         // applied to the scan row from sql.Rows.
-        //
-        // Implementations of RecordMeta are expected to invoke driver.MungeResultColNames
-        // on the column names. This mechanism handles the case of duplicate column
-        // names in a record.
         RecordMeta(ctx context.Context, colTypes []*sql.ColumnType) (record.Meta, NewRecordFunc, error)
 
         // PrepareInsertStmt prepares a statement for inserting
@@ -51098,6 +51126,7 @@ The fields available in the template are:
 
   .Name         column header name
   .Index        zero-based index of the column in the header row
+  .AlphaIndex   alphabetical index of the column, i.e. A, B ... Z, AA, AB...
   .Recurrence   nth recurrence of the colum name in the header row
 
 For a unique column name, e.g. "first_name" above, ".Recurrence" will be 0.
@@ -51766,6 +51795,7 @@ The fields available in the template are:
 
   .Name         column name
   .Index        zero-based index of the column in the result set
+  .AlphaIndex   alphabetical index of the column, i.e. A, B ... Z, AA, AB...
   .Recurrence   nth recurrence of the colum name in the result set
 
 For a unique column name, e.g. "first_name" above, ".Recurrence" will be 0.
@@ -51784,8 +51814,8 @@ The default template renames the columns to:
 // has columns [actor_id, first_name, actor_id], the columns might be
 // transformed to [actor_id, first_name, actor_id_1].
 //
-// MungeResultColNames should be invoked by each impl of SQLDriver.RecordMeta
-// before returning the record.Meta.
+// driver.MungeResultColNames should be invoked by each impl
+// of SQLDriver.RecordMeta before returning the record.Meta.
 //
 // See also: MungeIngestColNames.
 func MungeResultColNames(ctx context.Context, ogColNames []string) (colNames []string, err error) <span class="cov8" title="1">{
@@ -51809,10 +51839,12 @@ func MungeResultColNames(ctx context.Context, ogColNames []string) (colNames []s
 
 func doMungeColNames(tpl *template.Template, ogColNames []string) (colNames []string, err error) <span class="cov8" title="1">{
         cols := make([]colMungeData, len(ogColNames))
+
         for i := range ogColNames </span><span class="cov8" title="1">{
                 data := colMungeData{
-                        Name:  ogColNames[i],
-                        Index: i,
+                        Name:       ogColNames[i],
+                        Index:      i,
+                        AlphaIndex: stringz.GenerateAlphaColName(i, false),
                 }
 
                 for j := 0; j &lt; i; j++ </span><span class="cov8" title="1">{
@@ -51846,6 +51878,9 @@ type colMungeData struct {
 
         // Index is the column index.
         Index int
+
+        // AlphaIndex the Excel-style alphabetical index, i.e. A, B, ..., Z, AA, BB.
+        AlphaIndex string
 
         // Recurrence is the count of times this column name has already
         // appeared in the list of column names. If the column name is unique,
@@ -56109,7 +56144,7 @@ func NewRecordMeta(colNames []string, colKinds []kind.Kind) record.Meta <span cl
                         Kind:             knd,
                 }
 
-                recMeta[i] = record.NewFieldMeta(ct)
+                recMeta[i] = record.NewFieldMeta(ct, ct.Name)
         }</span>
 
         <span class="cov8" title="1">return recMeta</span>
