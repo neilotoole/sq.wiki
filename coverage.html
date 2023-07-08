@@ -71,7 +71,7 @@
 				
 				<option value="file7">github.com/neilotoole/sq/cli/cmd_config_ls.go (32.0%)</option>
 				
-				<option value="file8">github.com/neilotoole/sq/cli/cmd_config_set.go (35.4%)</option>
+				<option value="file8">github.com/neilotoole/sq/cli/cmd_config_set.go (46.9%)</option>
 				
 				<option value="file9">github.com/neilotoole/sq/cli/cmd_diff.go (26.4%)</option>
 				
@@ -167,7 +167,7 @@
 				
 				<option value="file55">github.com/neilotoole/sq/cli/logging.go (19.0%)</option>
 				
-				<option value="file56">github.com/neilotoole/sq/cli/options.go (82.5%)</option>
+				<option value="file56">github.com/neilotoole/sq/cli/options.go (81.9%)</option>
 				
 				<option value="file57">github.com/neilotoole/sq/cli/output.go (72.2%)</option>
 				
@@ -339,7 +339,7 @@
 				
 				<option value="file141">github.com/neilotoole/sq/drivers/userdriver/xmlud/xmlimport.go (78.1%)</option>
 				
-				<option value="file142">github.com/neilotoole/sq/drivers/xlsx/database.go (77.6%)</option>
+				<option value="file142">github.com/neilotoole/sq/drivers/xlsx/database.go (78.0%)</option>
 				
 				<option value="file143">github.com/neilotoole/sq/drivers/xlsx/detect_driver.go (85.7%)</option>
 				
@@ -451,9 +451,9 @@
 				
 				<option value="file197">github.com/neilotoole/sq/libsq/core/loz/loz.go (96.6%)</option>
 				
-				<option value="file198">github.com/neilotoole/sq/libsq/core/options/opt.go (78.2%)</option>
+				<option value="file198">github.com/neilotoole/sq/libsq/core/options/opt.go (77.7%)</option>
 				
-				<option value="file199">github.com/neilotoole/sq/libsq/core/options/options.go (90.4%)</option>
+				<option value="file199">github.com/neilotoole/sq/libsq/core/options/options.go (90.7%)</option>
 				
 				<option value="file200">github.com/neilotoole/sq/libsq/core/record/meta.go (82.6%)</option>
 				
@@ -481,9 +481,9 @@
 				
 				<option value="file212">github.com/neilotoole/sq/libsq/driver/dialect/dialect.go (80.0%)</option>
 				
-				<option value="file213">github.com/neilotoole/sq/libsq/driver/driver.go (68.3%)</option>
+				<option value="file213">github.com/neilotoole/sq/libsq/driver/driver.go (69.7%)</option>
 				
-				<option value="file214">github.com/neilotoole/sq/libsq/driver/ingest.go (72.7%)</option>
+				<option value="file214">github.com/neilotoole/sq/libsq/driver/ingest.go (81.8%)</option>
 				
 				<option value="file215">github.com/neilotoole/sq/libsq/driver/record.go (46.4%)</option>
 				
@@ -1979,22 +1979,26 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov8" t
         }</span>
 
         <span class="cov8" title="1">var src *source.Source
-        if cmdFlagChanged(cmd, flag.ConfigSrc) </span><span class="cov0" title="0">{
-                handle, err := cmd.Flags().GetString(flag.ConfigSrc)
+        if cmdFlagChanged(cmd, flag.ConfigSrc) </span><span class="cov8" title="1">{
+                if !opt.HasTag(options.TagSource) </span><span class="cov8" title="1">{
+                        return errz.Errorf("config option {%s} does not apply to source config", opt.Key())
+                }</span>
+
+                <span class="cov8" title="1">handle, err := cmd.Flags().GetString(flag.ConfigSrc)
                 if err != nil </span><span class="cov0" title="0">{
                         return errz.Err(err)
                 }</span>
 
-                <span class="cov0" title="0">src, err = ru.Config.Collection.Get(handle)
+                <span class="cov8" title="1">src, err = ru.Config.Collection.Get(handle)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
 
-                <span class="cov0" title="0">if src.Options == nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if src.Options == nil </span><span class="cov8" title="1">{
                         src.Options = options.Options{}
                 }</span>
 
-                <span class="cov0" title="0">o = src.Options</span>
+                <span class="cov8" title="1">o = src.Options</span>
         }
 
         <span class="cov8" title="1">if cmdFlagChanged(cmd, flag.ConfigDelete) </span><span class="cov0" title="0">{
@@ -2039,7 +2043,7 @@ func execConfigSet(cmd *cobra.Command, args []string) error <span class="cov8" t
                         lga.Key, opt.Key(),
                         lga.Val, o[opt.Key()],
                 )
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 log.Info(
                         "Set source config value",
                         lga.Key, opt.Key(),
@@ -2143,6 +2147,7 @@ var OptDiffNumLines = options.NewInt(
         3,
         "Generate diffs with &lt;n&gt; lines of context",
         `Generate diffs with &lt;n&gt; lines of context, where n &gt;= 0.`,
+        options.TagOutput,
 )
 
 var OptDiffDataFormat = format.NewOpt(
@@ -3804,7 +3809,7 @@ func execSLQ(cmd *cobra.Command, args []string) error <span class="cov8" title="
                 return err
         }</span>
 
-        <span class="cov8" title="1">if err = applyCollectionOptions(cmd, ru.Config.Collection); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err = applyCollectionOptions(cmd, coll); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
@@ -11323,7 +11328,6 @@ import (
         "github.com/samber/lo"
         "github.com/spf13/cobra"
         "github.com/spf13/pflag"
-        "golang.org/x/exp/slices"
 )
 
 // getOptionsFromFlags builds options.Options from flags. In effect, a flag
@@ -11488,13 +11492,7 @@ func filterOptionsForSrc(typ source.DriverType, opts ...options.Opt) []options.O
                         return true
                 }</span>
 
-                <span class="cov8" title="1">tags := opt.Tags()
-                if len(tags) == 0 </span><span class="cov8" title="1">{
-                        return true
-                }</span>
-
-                // Every source opt has tag "source".
-                <span class="cov8" title="1">if !slices.Contains(tags, "source") </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if !opt.HasTag(options.TagSource) </span><span class="cov8" title="1">{
                         return true
                 }</span>
 
@@ -11624,7 +11622,7 @@ var (
                 "Print header row",
                 `Controls whether a header row is printed. This applies only
 to certain formats, such as "text" or "csv".`,
-                "format",
+                options.TagOutput,
         )
 
         OptFormat = format.NewOpt(
@@ -11649,7 +11647,7 @@ command, sq falls back to "text". Available formats:
                 false,
                 "Print verbose output",
                 `Print verbose output.`,
-                "format",
+                options.TagOutput,
         )
 
         OptMonochrome = options.NewBool(
@@ -11659,7 +11657,7 @@ command, sq falls back to "text". Available formats:
                 false,
                 "Don't print color output",
                 `Don't print color output.`,
-                "format",
+                options.TagOutput,
         )
 
         OptCompact = options.NewBool(
@@ -11669,7 +11667,7 @@ command, sq falls back to "text". Available formats:
                 false,
                 "Compact instead of pretty-printed output",
                 `Compact instead of pretty-printed output.`,
-                "format",
+                options.TagOutput,
         )
 
         OptTuningFlushThreshold = options.NewInt(
@@ -11680,6 +11678,7 @@ command, sq falls back to "text". Available formats:
                 "Output writer buffer flush threshold in bytes",
                 `Size in bytes after which output writers should flush any internal buffer.
 Generally, it is not necessary to fiddle this knob.`,
+                options.TagTuning,
         )
 
         timeLayoutsList = "Predefined values:\n" + stringz.IndentLines(
@@ -11697,6 +11696,7 @@ Generally, it is not necessary to fiddle this knob.`,
 as "RFC3339" or "Unix", or a strftime format such as "%Y-%m-%d %H:%M:%S".
 
 `+timeLayoutsList,
+                options.TagOutput,
         )
 
         OptDatetimeFormatAsNumber = options.NewBool(
@@ -11717,6 +11717,7 @@ is not an integer.
   format.datetime.number=true
   [{"first_name":"PENELOPE","last_update":1591843854}]
 `,
+                options.TagOutput,
         )
 
         OptDateFormat = options.NewString(
@@ -11732,6 +11733,7 @@ Note that date values are sometimes programmatically indistinguishable
 from datetime values. In that situation, use format.datetime instead.
 
 `+timeLayoutsList,
+                options.TagOutput,
         )
 
         OptDateFormatAsNumber = options.NewBool(
@@ -11751,6 +11753,7 @@ Note that this option is no-op if the rendered value is not an integer.
   format.date.number=true
   [{"first_name":"PENELOPE","birth_year":1979}]
 `,
+                options.TagOutput,
         )
 
         OptTimeFormat = options.NewString(
@@ -11766,6 +11769,7 @@ Note that time values are sometimes programmatically indistinguishable
 from datetime values. In that situation, use format.datetime instead.
 
 `+timeLayoutsList,
+                options.TagOutput,
         )
 
         OptTimeFormatAsNumber = options.NewBool(
@@ -11785,6 +11789,7 @@ Note that this option is no-op if the rendered value is not an integer.
   format.time.number=true
   [{"first_name":"PENELOPE","favorite_minute":59}]
 `,
+                options.TagOutput,
         )
 )
 
@@ -12466,7 +12471,7 @@ var _ options.Opt = Opt{}
 
 // NewOpt returns a new format.Opt instance.
 func NewOpt(key, flag string, short rune, defaultVal Format, usage, help string) Opt <span class="cov8" title="1">{
-        opt := options.NewBaseOpt(key, flag, short, usage, help)
+        opt := options.NewBaseOpt(key, flag, short, usage, help, options.TagOutput)
         return Opt{BaseOpt: opt, defaultVal: defaultVal}
 }</span>
 
@@ -24250,7 +24255,7 @@ var OptEmptyAsNull = options.NewBool(
         "Treat ingest empty CSV fields as NULL",
         `When true, empty CSV fields are treated as NULL. When false,
 the zero value for that type is used, e.g. empty string or 0.`,
-        "source",
+        options.TagSource,
         "csv",
 )
 
@@ -24264,7 +24269,7 @@ var OptDelim = options.NewString(
         "Delimiter for ingest CSV data",
         `Delimiter to use for CSV files. Default is "comma".
 Possible values are: comma, space, pipe, tab, colon, semi, period.`,
-        "source",
+        options.TagSource,
         "csv",
 )
 
@@ -34463,6 +34468,8 @@ import (
         "io"
         "sync"
 
+        "github.com/neilotoole/sq/libsq/core/options"
+
         "github.com/neilotoole/sq/libsq/core/lg"
         "github.com/tealeg/xlsx/v2"
 
@@ -34505,6 +34512,11 @@ func (d *database) checkIngest(ctx context.Context) error <span class="cov8" tit
 
 // doIngest performs data ingest. It must only be invoked from checkIngest.
 func (d *database) doIngest(ctx context.Context, includeSheetNames []string) error <span class="cov8" title="1">{
+        // Because of the deferred ingest mechanism, we need to ensure that
+        // the context being passed down the stack (in particular to ingestXLSX)
+        // has the source's options on it.
+        ctx = options.NewContext(ctx, options.Merge(options.FromContext(ctx), d.src.Options))
+
         r, err := d.files.Open(d.src)
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -47384,8 +47396,26 @@ import (
         "strconv"
         "time"
 
+        "golang.org/x/exp/slices"
+
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/stringz"
+)
+
+const (
+        // TagSource indicates that an Opt with this tag applies to source config
+        // (as opposed to applying only to base config). An opt with this tag
+        // typically applies to both base and source config.
+        TagSource = "source"
+
+        // TagTuning indicates that the Opt is related to tuning behavior.
+        TagTuning = "tuning"
+
+        // TagSQL indicates that the Opt is related to SQL interaction.
+        TagSQL = "sql"
+
+        // TagOutput indicates the Opt is related to output/formatting.
+        TagOutput = "output"
 )
 
 // Opt is an option type. Concrete impls exist for various types,
@@ -47441,6 +47471,9 @@ type Opt interface {
         // Tags returns any tags on this Opt instance. For example, an Opt might
         // have tags [source, csv].
         Tags() []string
+
+        // HasTag returns true if the result of Opt.Tags contains tag.
+        HasTag(tag string) bool
 
         // Process processes o. The returned Options may be a new instance,
         // with mutated values. This is typ
@@ -47526,8 +47559,13 @@ func (op BaseOpt) String() string <span class="cov8" title="1">{
 }</span>
 
 // Tags implements options.Opt.
-func (op BaseOpt) Tags() []string <span class="cov8" title="1">{
+func (op BaseOpt) Tags() []string <span class="cov0" title="0">{
         return op.tags
+}</span>
+
+// HasTag implements options.Opt.
+func (op BaseOpt) HasTag(tag string) bool <span class="cov8" title="1">{
+        return slices.Contains(op.tags, tag)
 }</span>
 
 // Process implements options.Opt.
@@ -48159,9 +48197,16 @@ func (o Options) LogValue() slog.Value <span class="cov8" title="1">{
 }
 
 // Merge overlays each of overlays onto base, returning a new Options.
+// It is acceptable for base to be nil.
 func Merge(base Options, overlays ...Options) Options <span class="cov8" title="1">{
-        o := base.Clone()
-        for _, overlay := range overlays </span><span class="cov8" title="1">{
+        var o Options
+        if base == nil </span><span class="cov8" title="1">{
+                o = Options{}
+        }</span> else<span class="cov8" title="1"> {
+                o = base.Clone()
+        }</span>
+
+        <span class="cov8" title="1">for _, overlay := range overlays </span><span class="cov8" title="1">{
                 for k, v := range overlay </span><span class="cov8" title="1">{
                         o[k] = v
                 }</span>
@@ -50572,8 +50617,8 @@ var (
                 "Max open connections to DB",
                 `Maximum number of open connections to the database.
 A value of zero indicates no limit.`,
-                "source",
-                "sql",
+                options.TagSource,
+                options.TagSQL,
         )
 
         // OptConnMaxIdle controls sql.DB.SetMaxIdleConns.
@@ -50587,7 +50632,8 @@ A value of zero indicates no limit.`,
 If conn.max-open is greater than 0 but less than the new conn.max-idle,
 then the new conn.max-idle will be reduced to match the conn.max-open limit.
 If n &lt;= 0, no idle connections are retained.`,
-                "source",
+                options.TagSource,
+                options.TagSQL,
         )
 
         // OptConnMaxIdleTime controls sql.DB.SetConnMaxIdleTime.
@@ -50600,7 +50646,8 @@ If n &lt;= 0, no idle connections are retained.`,
                 `Sets the maximum amount of time a connection may be idle.
 Expired connections may be closed lazily before reuse. If n &lt;= 0,
 connections are not closed due to a connection's idle time.`,
-                "source",
+                options.TagSource,
+                options.TagSQL,
         )
 
         // OptConnMaxLifetime controls sql.DB.SetConnMaxLifetime.
@@ -50613,7 +50660,8 @@ connections are not closed due to a connection's idle time.`,
                 `Set the maximum amount of time a connection may be reused.
 Expired connections may be closed lazily before reuse.
 If n &lt;= 0, connections are not closed due to a connection's age.`,
-                "source",
+                options.TagSource,
+                options.TagSQL,
         )
 
         // OptConnOpenTimeout controls connection open timeout.
@@ -50624,7 +50672,8 @@ If n &lt;= 0, connections are not closed due to a connection's age.`,
                 time.Second*5,
                 "Connection open timeout",
                 "Max time to wait before a connection open timeout occurs.",
-                "source",
+                options.TagSource,
+                options.TagSQL,
         )
 
         // OptMaxRetryInterval is the maximum interval to wait
@@ -50638,7 +50687,7 @@ If n &lt;= 0, connections are not closed due to a connection's age.`,
                 `The maximum interval to wait between retries.
 If an operation is retryable (for example, if the DB has too many clients),
 repeated retry operations back off, typically using a Fibonacci backoff.`,
-                "source",
+                options.TagSource,
         )
 
         // OptTuningErrgroupLimit controls the maximum number of goroutines that can be spawned
@@ -50657,7 +50706,7 @@ themselves start an errgroup.
 This knob is primarily for internal use. Ultimately it should go away
 in favor of dynamic errgroup limit setting based on availability
 of additional DB conns, etc.`,
-                "tuning",
+                options.TagTuning,
         )
 
         // OptTuningRecChanSize is the size of the buffer chan for record
@@ -50669,7 +50718,7 @@ of additional DB conns, etc.`,
                 1024,
                 "Size of record buffer",
                 `Controls the size of the buffer channel for record insertion/writing.`,
-                "tuning",
+                options.TagTuning,
         )
 )
 
@@ -50955,7 +51004,11 @@ func (d *Databases) Open(ctx context.Context, src *source.Source) (Database, err
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">dbase, err = drvr.Open(ctx, src)
+        <span class="cov8" title="1">baseOptions := options.FromContext(ctx)
+        o := options.Merge(baseOptions, src.Options)
+
+        ctx = options.NewContext(ctx, o)
+        dbase, err = drvr.Open(ctx, src)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -51087,7 +51140,7 @@ var OptIngestHeader = options.NewBool(
 If not set, the ingester *may* try to detect if the input has a header.
 Generally it is best to leave this option unset and allow the ingester
 to detect the header.`,
-        "source",
+        options.TagSource,
 )
 
 // OptIngestSampleSize specifies the number of samples that a detector
@@ -51099,7 +51152,7 @@ var OptIngestSampleSize = options.NewInt(
         1024,
         "Ingest data sample size for type detection",
         `Specify the number of samples that a detector should take to determine type.`,
-        "source",
+        options.TagSource,
 )
 
 // OptIngestColRename transforms a column name in ingested data.
@@ -51132,6 +51185,7 @@ The fields available in the template are:
 For a unique column name, e.g. "first_name" above, ".Recurrence" will be 0.
 For duplicate column names, ".Recurrence" will be 0 for the first instance,
 then 1 for the next instance, and so on.`,
+        options.TagSource,
 )
 
 // MungeIngestColNames transforms ingest data column names, per the template
@@ -51150,7 +51204,7 @@ func MungeIngestColNames(ctx context.Context, ogColNames []string) (colNames []s
 
         <span class="cov8" title="1">o := options.FromContext(ctx)
         tplText := OptIngestColRename.Get(o)
-        if tplText == "" </span><span class="cov0" title="0">{
+        if tplText == "" </span><span class="cov8" title="1">{
                 return ogColNames, nil
         }</span>
 
@@ -51805,6 +51859,7 @@ then 1 for the next instance, and so on.
 The default template renames the columns to:
 
   actor_id, first_name, last_name, last_update, actor_id_1, film_id, last_update_1`,
+        options.TagOutput,
 )
 
 // MungeResultColNames transforms column names, per the template defined
