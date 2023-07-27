@@ -43469,6 +43469,7 @@ func parseSLQ(log *slog.Logger, input string) (*slq.QueryContext, error) <span c
         parseErrs := &amp;antlrErrorListener{name: "parser", log: log}
         p.AddErrorListener(parseErrs)
 
+        qCtx := p.Query()
         if err := lexErrs.error(); err != nil </span><span class="cov0" title="0">{
                 return nil, errz.Err(err)
         }</span>
@@ -43477,8 +43478,7 @@ func parseSLQ(log *slog.Logger, input string) (*slq.QueryContext, error) <span c
                 return nil, errz.Err(err)
         }</span>
 
-        <span class="cov8" title="1">qCtx := p.Query()
-        return qCtx.(*slq.QueryContext), nil</span>
+        <span class="cov8" title="1">return qCtx.(*slq.QueryContext), nil</span>
 }
 
 type antlrErrorListener struct {
