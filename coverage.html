@@ -381,7 +381,7 @@
 				
 				<option value="file162">github.com/neilotoole/sq/libsq/ast/orderby.go (0.0%)</option>
 				
-				<option value="file163">github.com/neilotoole/sq/libsq/ast/parser.go (66.7%)</option>
+				<option value="file163">github.com/neilotoole/sq/libsq/ast/parser.go (66.0%)</option>
 				
 				<option value="file164">github.com/neilotoole/sq/libsq/ast/process.go (73.8%)</option>
 				
@@ -43469,18 +43469,16 @@ func parseSLQ(log *slog.Logger, input string) (*slq.QueryContext, error) <span c
         parseErrs := &amp;antlrErrorListener{name: "parser", log: log}
         p.AddErrorListener(parseErrs)
 
-        qCtx := p.Query()
-        err := lexErrs.error()
-        if err != nil </span><span class="cov0" title="0">{
+        if err := lexErrs.error(); err != nil </span><span class="cov0" title="0">{
                 return nil, errz.Err(err)
         }</span>
 
-        <span class="cov8" title="1">err = parseErrs.error()
-        if err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err := parseErrs.error(); err != nil </span><span class="cov0" title="0">{
                 return nil, errz.Err(err)
         }</span>
 
-        <span class="cov8" title="1">return qCtx.(*slq.QueryContext), nil</span>
+        <span class="cov8" title="1">qCtx := p.Query()
+        return qCtx.(*slq.QueryContext), nil</span>
 }
 
 type antlrErrorListener struct {
