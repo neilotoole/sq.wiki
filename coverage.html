@@ -167,7 +167,7 @@
 				
 				<option value="file55">github.com/neilotoole/sq/cli/logging.go (19.0%)</option>
 				
-				<option value="file56">github.com/neilotoole/sq/cli/options.go (81.9%)</option>
+				<option value="file56">github.com/neilotoole/sq/cli/options.go (83.0%)</option>
 				
 				<option value="file57">github.com/neilotoole/sq/cli/output.go (70.1%)</option>
 				
@@ -5167,7 +5167,7 @@ func completeStrings(max int, a ...string) completionFunc <span class="cov8" tit
                         return nil, cobra.ShellCompDirectiveNoFileComp
                 }</span>
 
-                <span class="cov0" title="0">return a, cobra.ShellCompDirectiveNoFileComp</span>
+                <span class="cov0" title="0">return a, cobra.ShellCompDirectiveNoFileComp &amp; cobra.ShellCompDirectiveKeepOrder</span>
         }
 }
 
@@ -11582,7 +11582,8 @@ func addOptionFlag(flags *pflag.FlagSet, opt options.Opt) (key string) <span cla
 }
 
 // addTimeFormatOptsFlags adds the time format Opts flags to cmd.
-// See: OptDatetimeFormat, OptDateFormat, OptTimeFormat.
+// See: OptDatetimeFormat, OptDateFormat, OptTimeFormat,
+// excelw.OptDatetimeFormat, excelw.OptDateFormat, excelw.OptTimeFormat.
 func addTimeFormatOptsFlags(cmd *cobra.Command) <span class="cov8" title="1">{
         key := addOptionFlag(cmd.Flags(), OptDatetimeFormat)
         panicOn(cmd.RegisterFlagCompletionFunc(key, completeStrings(-1, timez.NamedLayouts()...)))
@@ -11598,6 +11599,30 @@ func addTimeFormatOptsFlags(cmd *cobra.Command) <span class="cov8" title="1">{
         panicOn(cmd.RegisterFlagCompletionFunc(key, completeStrings(-1, timez.NamedLayouts()...)))
         key = addOptionFlag(cmd.Flags(), OptTimeFormatAsNumber)
         panicOn(cmd.RegisterFlagCompletionFunc(key, completeBool))
+
+        key = addOptionFlag(cmd.Flags(), excelw.OptDatetimeFormat)
+        panicOn(cmd.RegisterFlagCompletionFunc(key, completeStrings(
+                -1,
+                "yyyy-mm-dd hh:mm",
+                "dd/mm/yy h:mm am/pm",
+                "dd-mmm-yy h:mm:ss AM/PM",
+        )))
+
+        key = addOptionFlag(cmd.Flags(), excelw.OptDateFormat)
+        panicOn(cmd.RegisterFlagCompletionFunc(key, completeStrings(
+                -1,
+                "yyyy-mm-dd",
+                "dd/mm/yy",
+                "dd-mmm-yy",
+        )))
+
+        key = addOptionFlag(cmd.Flags(), excelw.OptTimeFormat)
+        panicOn(cmd.RegisterFlagCompletionFunc(key, completeStrings(
+                -1,
+                "hh:mm:ss",
+                "h:mm am/pm",
+                "h:mm:ss AM/PM",
+        )))
 }</span>
 </pre>
 		
@@ -12544,7 +12569,7 @@ func validateDatetimeFormatString(s string) error <span class="cov0" title="0">{
 }
 
 // timeOnlyToExcelFloat returns a float value for the time-only part
-// of t. This is needed because Excel really prefers if time values
+// of t. This is needed because Excel really prefers that time values
 // are represented as a float.
 //
 // See: https://xuri.me/excelize/en/cell.html#SetCellStyle
