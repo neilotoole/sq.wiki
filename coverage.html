@@ -165,7 +165,7 @@
 				
 				<option value="file54">github.com/neilotoole/sq/cli/hostinfo/hostinfo.go (96.9%)</option>
 				
-				<option value="file55">github.com/neilotoole/sq/cli/logging.go (19.0%)</option>
+				<option value="file55">github.com/neilotoole/sq/cli/logging.go (18.8%)</option>
 				
 				<option value="file56">github.com/neilotoole/sq/cli/options.go (83.0%)</option>
 				
@@ -347,7 +347,7 @@
 				
 				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/detect_driver.go (85.7%)</option>
 				
-				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (75.6%)</option>
+				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (75.7%)</option>
 				
 				<option value="file147">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (75.0%)</option>
 				
@@ -523,7 +523,7 @@
 				
 				<option value="file233">github.com/neilotoole/sq/testh/sakila/sakila.go (88.9%)</option>
 				
-				<option value="file234">github.com/neilotoole/sq/testh/testh.go (90.2%)</option>
+				<option value="file234">github.com/neilotoole/sq/testh/testh.go (90.3%)</option>
 				
 				<option value="file235">github.com/neilotoole/sq/testh/tutil/tutil.go (70.9%)</option>
 				
@@ -547,14 +547,13 @@ package buildinfo
 
 import (
         "fmt"
+        "log/slog"
         "os"
         "strings"
 
         "github.com/neilotoole/sq/libsq/core/timez"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
-
-        "golang.org/x/exp/slog"
 
         "golang.org/x/mod/semver"
 )
@@ -5688,6 +5687,7 @@ func getTableNamesForHandle(ctx context.Context, ru *run.Run, handle string) ([]
 
 import (
         "context"
+        "log/slog"
         "net/url"
         "os"
         "path/filepath"
@@ -5695,8 +5695,6 @@ import (
         "strings"
 
         "github.com/neilotoole/sq/libsq/core/urlz"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/core/ioz"
 
@@ -10815,10 +10813,9 @@ func getBootstrapFlagValue(flg, flgShort, flgUsage string, osArgs []string) (val
 package hostinfo
 
 import (
+        "log/slog"
         "runtime"
         "strings"
-
-        "golang.org/x/exp/slog"
 
         "github.com/ecnepsnai/osquery"
 )
@@ -10921,6 +10918,7 @@ func Get() Info <span class="cov8" title="1">{
 import (
         "context"
         "io"
+        "log/slog"
         "os"
         "path/filepath"
         "strings"
@@ -10937,7 +10935,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg"
         "github.com/neilotoole/sq/libsq/core/lg/lga"
         "github.com/spf13/cobra"
-        "golang.org/x/exp/slog"
 )
 
 var (
@@ -11019,11 +11016,13 @@ func stderrLogger() (*slog.Logger, slog.Handler) <span class="cov0" title="0">{
 }</span>
 
 func newJSONHandler(w io.Writer, lvl slog.Leveler) slog.Handler <span class="cov0" title="0">{
-        return slog.HandlerOptions{
+        h := &amp;slog.HandlerOptions{
                 AddSource:   true,
                 Level:       lvl,
                 ReplaceAttr: slogReplaceAttrs,
-        }.NewJSONHandler(w)
+        }
+
+        return slog.NewJSONHandler(w, h)
 }</span>
 
 func slogReplaceAttrs(groups []string, a slog.Attr) slog.Attr <span class="cov0" title="0">{
@@ -13842,10 +13841,9 @@ func encodeBytes(b, v []byte) ([]byte, error) <span class="cov8" title="1">{ //n
 import (
         "fmt"
         "io"
+        "log/slog"
 
         "github.com/neilotoole/sq/libsq/core/errz"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/cli/output"
 )
@@ -19865,6 +19863,7 @@ func NewVerboseOpt(opt options.Opt, o options.Options) VerboseOpt <span class="c
 		<pre class="file" id="file86" style="display: none">package output
 
 import (
+        "log/slog"
         "time"
 
         "github.com/samber/lo"
@@ -19872,7 +19871,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/timez"
 
         "github.com/fatih/color"
-        "golang.org/x/exp/slog"
 )
 
 // Printing describes color and pretty-printing options.
@@ -23381,6 +23379,7 @@ func formatColor(c *color.Color) string <span class="cov0" title="0">{
 import (
         "context"
         "io"
+        "log/slog"
         "os"
         "path/filepath"
 
@@ -23409,7 +23408,6 @@ import (
         "github.com/neilotoole/sq/libsq/driver"
         "github.com/neilotoole/sq/libsq/source"
         "github.com/spf13/cobra"
-        "golang.org/x/exp/slog"
 )
 
 // getRun is a convenience function for getting Run
@@ -24250,14 +24248,13 @@ package csv
 import (
         "context"
         "database/sql"
+        "log/slog"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/driver"
@@ -26931,14 +26928,13 @@ package json
 import (
         "context"
         "database/sql"
+        "log/slog"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/core/cleanup"
         "github.com/neilotoole/sq/libsq/core/errz"
@@ -27959,6 +27955,7 @@ import (
         "context"
         "database/sql"
         "fmt"
+        "log/slog"
         "strings"
 
         "github.com/neilotoole/sq/libsq/core/loz"
@@ -27983,7 +27980,6 @@ import (
         "github.com/neilotoole/sq/libsq/driver/dialect"
         "github.com/neilotoole/sq/libsq/source"
         "github.com/xo/dburl"
-        "golang.org/x/exp/slog"
 )
 
 const (
@@ -28757,6 +28753,7 @@ import (
         "context"
         "database/sql"
         "fmt"
+        "log/slog"
         "reflect"
         "strconv"
         "strings"
@@ -28774,8 +28771,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/kind"
@@ -29479,6 +29474,7 @@ import (
         "context"
         "database/sql"
         "fmt"
+        "log/slog"
         "strconv"
         "strings"
 
@@ -29503,8 +29499,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/ast/render"
         "github.com/neilotoole/sq/libsq/core/errz"
@@ -31092,6 +31086,7 @@ import (
         "context"
         "database/sql"
         "fmt"
+        "log/slog"
         "net/url"
         "os"
         "path/filepath"
@@ -31112,8 +31107,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         _ "github.com/mattn/go-sqlite3" // Import for side effect of loading the driver
         "github.com/neilotoole/sq/libsq/ast/render"
@@ -32115,6 +32108,7 @@ import (
         "context"
         "database/sql"
         "fmt"
+        "log/slog"
         "strconv"
         "strings"
 
@@ -32129,8 +32123,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/c2h5oh/datasize"
         "github.com/neilotoole/sq/libsq/core/kind"
@@ -32147,7 +32139,8 @@ func kindFromDBTypeName(log *slog.Logger, colName, dbTypeName string) kind.Kind 
 
         switch dbTypeName </span>{
         default:<span class="cov0" title="0">
-                log.Warn("Unknown SQLServer database type '%s' for column '%s': using %s", dbTypeName, colName, kind.Unknown)
+                log.Warn("Unknown SQLServer database type for column: using default kind",
+                        "db_type", dbTypeName, lga.Col, colName, lga.Kind, kind.Unknown)
                 knd = kind.Unknown</span>
         case "INT", "BIGINT", "SMALLINT", "TINYINT":<span class="cov0" title="0">
                 knd = kind.Int</span>
@@ -32981,6 +32974,7 @@ import (
         "context"
         "database/sql"
         "fmt"
+        "log/slog"
         "strconv"
         "strings"
 
@@ -32997,8 +32991,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/ast/render"
         "github.com/neilotoole/sq/libsq/core/errz"
@@ -33965,14 +33957,13 @@ import (
         "context"
         "database/sql"
         "io"
+        "log/slog"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/core/cleanup"
         "github.com/neilotoole/sq/libsq/core/errz"
@@ -34312,6 +34303,7 @@ import (
         "encoding/xml"
         "fmt"
         "io"
+        "log/slog"
         "strconv"
         "strings"
 
@@ -34319,8 +34311,6 @@ import (
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
         "github.com/neilotoole/sq/libsq/source"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/drivers/userdriver"
         "github.com/neilotoole/sq/libsq/core/cleanup"
@@ -34931,6 +34921,7 @@ import (
         "context"
         "database/sql"
         "io"
+        "log/slog"
         "sync"
 
         "github.com/neilotoole/sq/libsq/core/options"
@@ -34944,7 +34935,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
         "github.com/neilotoole/sq/libsq/driver"
         "github.com/neilotoole/sq/libsq/source"
-        "golang.org/x/exp/slog"
 )
 
 // database implements driver.Database. It implements a deferred ingest
@@ -35131,6 +35121,7 @@ import (
         "context"
         "database/sql"
         "fmt"
+        "log/slog"
         "strings"
         "time"
 
@@ -35143,8 +35134,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/tealeg/xlsx/v2"
         "golang.org/x/sync/errgroup"
@@ -35517,9 +35506,15 @@ func syncColNamesKinds(colNames []string, colKinds []kind.Kind) (names []string,
 func rowToRecord(log *slog.Logger, destColKinds []kind.Kind, row *xlsx.Row, sheetName string, rowIndex int) []any <span class="cov8" title="1">{
         vals := make([]any, len(destColKinds))
         for j, cell := range row.Cells </span><span class="cov8" title="1">{
+
+                log = log.With("sheet", sheetName, "cell", fmt.Sprintf("%d:%d", rowIndex, j))
+
                 if j &gt;= len(vals) </span><span class="cov0" title="0">{
-                        log.Warn("Sheet %s[%d:%d]: skipping additional cells because there's more cells than expected (%d)",
-                                sheetName, rowIndex, j, len(destColKinds))
+                        log.Warn(
+                                "Skipping additional cells because there's more cells than expected",
+                                lga.Count,
+                                len(destColKinds),
+                        )
                         continue</span>
                 }
 
@@ -35531,7 +35526,7 @@ func rowToRecord(log *slog.Logger, destColKinds []kind.Kind, row *xlsx.Row, shee
                         if cell.IsTime() </span><span class="cov8" title="1">{
                                 t, err := cell.GetTime(false)
                                 if err != nil </span><span class="cov0" title="0">{
-                                        log.Warn("Sheet %s[%d:%d]: failed to get Excel time: %v", sheetName, rowIndex, j, err)
+                                        log.Warn("Failed to get Excel time", lga.Err, err)
                                         vals[j] = nil
                                         continue</span>
                                 }
@@ -35559,8 +35554,6 @@ func rowToRecord(log *slog.Logger, destColKinds []kind.Kind, row *xlsx.Row, shee
                         // it's not an int, it's not a float, it's not empty string;
                         // just give up and make it a string.
                         <span class="cov0" title="0">log.Warn("Failed to determine type of numeric cell",
-                                "sheet", sheetName,
-                                "cell", fmt.Sprintf("%d:%d", rowIndex, j),
                                 lga.Val, cell.Value,
                         )
 
@@ -35774,14 +35767,13 @@ package xlsx
 import (
         "context"
         "io"
+        "log/slog"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/tealeg/xlsx/v2"
 
@@ -35863,7 +35855,7 @@ func (d *Driver) Truncate(_ context.Context, src *source.Source, _ string, _ boo
 
 // ValidateSource implements driver.Driver.
 func (d *Driver) ValidateSource(src *source.Source) (*source.Source, error) <span class="cov8" title="1">{
-        d.log.Debug("Validating source: {%s}", src.RedactedLocation())
+        d.log.Debug("Validating source", lga.Src, src)
         if src.Type != Type </span><span class="cov0" title="0">{
                 return nil, errz.Errorf("expected driver type {%s} but got {%s}", Type, src.Type)
         }</span>
@@ -36008,11 +36000,10 @@ func (v *parseTreeVisitor) VisitArg(ctx *slq.ArgContext) interface{} <span class
 package ast
 
 import (
+        "log/slog"
         "reflect"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/antlr/antlr4/runtime/Go/antlr/v4"
 
@@ -43708,14 +43699,13 @@ func (v *parseTreeVisitor) VisitOrderByTerm(ctx *slq.OrderByTermContext) interfa
 
 import (
         "fmt"
+        "log/slog"
         "strings"
 
         "github.com/neilotoole/sq/libsq/core/errz"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
         "github.com/neilotoole/sq/libsq/core/stringz"
-
-        "golang.org/x/exp/slog"
 
         "github.com/antlr/antlr4/runtime/Go/antlr/v4"
         "github.com/neilotoole/sq/libsq/ast/internal/slq"
@@ -43991,7 +43981,7 @@ func (v *parseTreeVisitor) VisitTerminal(ctx antlr.TerminalNode) any <span class
 
 // VisitErrorNode implements slq.SLQVisitor.
 func (v *parseTreeVisitor) VisitErrorNode(ctx antlr.ErrorNode) any <span class="cov0" title="0">{
-        v.log.Debug("error node: %v", ctx.GetText())
+        v.log.Debug("Error node", lga.Val, ctx.GetText())
         return nil
 }</span>
 </pre>
@@ -46017,8 +46007,7 @@ package errz
 import (
         "fmt"
         "io"
-
-        "golang.org/x/exp/slog"
+        "log/slog"
 )
 
 // New returns an error with the supplied message.
@@ -46231,11 +46220,10 @@ import (
         "context"
         "errors"
         "fmt"
+        "log/slog"
         "path/filepath"
 
         "go.uber.org/multierr"
-
-        "golang.org/x/exp/slog"
 )
 
 // Err annotates err with a stack trace at the point WithStack was called.
@@ -47477,12 +47465,11 @@ package lg
 import (
         "context"
         "io"
+        "log/slog"
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
-
-        "golang.org/x/exp/slog"
 )
 
 type contextKey struct{}
@@ -47630,11 +47617,10 @@ package slogbuf
 
 import (
         "context"
+        "log/slog"
         "sync"
 
         "github.com/neilotoole/sq/libsq/core/errz"
-
-        "golang.org/x/exp/slog"
 )
 
 // New returns a logger, and a buffer that can be used for replay.
@@ -48493,10 +48479,9 @@ package options
 import (
         "context"
         "fmt"
+        "log/slog"
         "sync"
         "time"
-
-        "golang.org/x/exp/slog"
 
         "github.com/samber/lo"
         "golang.org/x/exp/slices"
@@ -48754,10 +48739,9 @@ func DeleteNil(o Options) Options <span class="cov8" title="1">{
 import (
         "database/sql"
         "fmt"
+        "log/slog"
         "reflect"
         "strconv"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/core/kind"
 )
@@ -51089,6 +51073,7 @@ func DefaultOps() map[string]string <span class="cov8" title="1">{
 import (
         "context"
         "database/sql"
+        "log/slog"
         "strings"
         "sync"
         "time"
@@ -51102,8 +51087,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/libsq/core/lg"
-
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/core/cleanup"
         "github.com/neilotoole/sq/libsq/core/kind"
@@ -52468,9 +52451,10 @@ type columnRenameTemplateData struct {
 		<pre class="file" id="file218" style="display: none">package driver
 
 import (
+        "log/slog"
         "sync"
 
-        "golang.org/x/exp/slog"
+        "github.com/neilotoole/sq/libsq/core/lg/lga"
 
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/source"
@@ -52555,7 +52539,7 @@ func (r *Registry) DriversMetadata() []Metadata <span class="cov8" title="1">{
                 drv, err := r.DriverFor(typ)
                 if err != nil </span><span class="cov0" title="0">{
                         // Should never happen
-                        r.log.Error("error getting {%s} driver: %v", typ, err)
+                        r.log.Error("Error getting driver", lga.Type, typ, lga.Err, err)
                         continue</span>
                 }
                 <span class="cov8" title="1">md = append(md, drv.DriverMetadata())</span>
@@ -52567,11 +52551,12 @@ func (r *Registry) DriversMetadata() []Metadata <span class="cov8" title="1">{
 // Drivers returns the registered drivers.
 func (r *Registry) Drivers() []Driver <span class="cov8" title="1">{
         var drvrs []Driver
+
         for _, typ := range r.types </span><span class="cov8" title="1">{
                 drvr, err := r.DriverFor(typ)
                 if err != nil </span><span class="cov0" title="0">{
                         // Should never happen
-                        r.log.Error("Error getting {%s} driver: %v", typ, err)
+                        r.log.Error("Error getting driver", lga.Type, typ, lga.Err, err)
                         continue</span>
                 }
                 <span class="cov8" title="1">drvrs = append(drvrs, drvr)</span>
@@ -54684,6 +54669,7 @@ func (f *Fetcher) Supported(loc string) bool <span class="cov0" title="0">{
 import (
         "context"
         "io"
+        "log/slog"
         "mime"
         "net/url"
         "os"
@@ -54692,7 +54678,6 @@ import (
         "time"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
@@ -56079,14 +56064,13 @@ package source
 
 import (
         "fmt"
+        "log/slog"
         "net/url"
         "strings"
 
         "github.com/neilotoole/sq/libsq/core/errz"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
-
-        "golang.org/x/exp/slog"
 
         "github.com/xo/dburl"
 
@@ -57098,6 +57082,7 @@ import (
         "context"
         "database/sql"
         "io"
+        "log/slog"
         "os"
         "path/filepath"
         "strings"
@@ -57120,7 +57105,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg"
 
         "github.com/neilotoole/slogt"
-        "golang.org/x/exp/slog"
 
         "github.com/neilotoole/sq/libsq/ast"
 
@@ -57156,10 +57140,12 @@ const defaultDBOpenTimeout = time.Second * 5
 
 func init() <span class="cov8" title="1">{ //nolint:gochecknoinits
         slogt.Default = slogt.Factory(func(w io.Writer) slog.Handler </span><span class="cov8" title="1">{
-                return slog.HandlerOptions{
+                h := &amp;slog.HandlerOptions{
                         Level:     slog.LevelDebug,
                         AddSource: true,
-                }.NewTextHandler(w)
+                }
+
+                return slog.NewTextHandler(w, h)
         }</span>)
 }
 
