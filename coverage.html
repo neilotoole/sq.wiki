@@ -373,7 +373,7 @@
 				
 				<option value="file158">github.com/neilotoole/sq/libsq/ast/internal/slq/slq_lexer.go (100.0%)</option>
 				
-				<option value="file159">github.com/neilotoole/sq/libsq/ast/internal/slq/slq_parser.go (32.4%)</option>
+				<option value="file159">github.com/neilotoole/sq/libsq/ast/internal/slq/slq_parser.go (30.0%)</option>
 				
 				<option value="file160">github.com/neilotoole/sq/libsq/ast/join.go (57.6%)</option>
 				
@@ -35993,7 +35993,7 @@ import (
 
         "github.com/neilotoole/sq/libsq/core/lg"
 
-        "github.com/antlr/antlr4/runtime/Go/antlr/v4"
+        "github.com/antlr4-go/antlr/v4"
 
         "github.com/neilotoole/sq/libsq/ast/internal/slq"
         "github.com/neilotoole/sq/libsq/core/errz"
@@ -36954,10 +36954,10 @@ func (in *Inspector) FindRowRangeNode() (*RowRangeNode, error) <span class="cov8
 }
 </pre>
 		
-		<pre class="file" id="file156" style="display: none">// Code generated from SLQ.g4 by ANTLR 4.12.0. DO NOT EDIT.
+		<pre class="file" id="file156" style="display: none">// Code generated from SLQ.g4 by ANTLR 4.13.0. DO NOT EDIT.
 
 package slq // SLQ
-import "github.com/antlr/antlr4/runtime/Go/antlr/v4"
+import "github.com/antlr4-go/antlr/v4"
 
 // BaseSLQListener is a complete listener for a parse tree produced by SLQParser.
 type BaseSLQListener struct{}
@@ -37139,10 +37139,10 @@ func (s *BaseSLQListener) EnterUnaryOperator(ctx *UnaryOperatorContext) {<span c
 func (s *BaseSLQListener) ExitUnaryOperator(ctx *UnaryOperatorContext) {<span class="cov0" title="0">}</span>
 </pre>
 		
-		<pre class="file" id="file157" style="display: none">// Code generated from SLQ.g4 by ANTLR 4.12.0. DO NOT EDIT.
+		<pre class="file" id="file157" style="display: none">// Code generated from SLQ.g4 by ANTLR 4.13.0. DO NOT EDIT.
 
 package slq // SLQ
-import "github.com/antlr/antlr4/runtime/Go/antlr/v4"
+import "github.com/antlr4-go/antlr/v4"
 
 type BaseSLQVisitor struct {
         *antlr.BaseParseTreeVisitor
@@ -37257,16 +37257,15 @@ func (v *BaseSLQVisitor) VisitUnaryOperator(ctx *UnaryOperatorContext) interface
 }</span>
 </pre>
 		
-		<pre class="file" id="file158" style="display: none">// Code generated from SLQ.g4 by ANTLR 4.12.0. DO NOT EDIT.
+		<pre class="file" id="file158" style="display: none">// Code generated from SLQ.g4 by ANTLR 4.13.0. DO NOT EDIT.
 
 package slq
 
 import (
         "fmt"
+        "github.com/antlr4-go/antlr/v4"
         "sync"
         "unicode"
-
-        "github.com/antlr/antlr4/runtime/Go/antlr/v4"
 )
 
 // Suppress unused import error
@@ -37281,35 +37280,35 @@ type SLQLexer struct {
         // TODO: EOF string
 }
 
-var slqlexerLexerStaticData struct {
+var SLQLexerLexerStaticData struct {
         once                   sync.Once
         serializedATN          []int32
-        channelNames           []string
-        modeNames              []string
-        literalNames           []string
-        symbolicNames          []string
-        ruleNames              []string
-        predictionContextCache *antlr.PredictionContextCache
+        ChannelNames           []string
+        ModeNames              []string
+        LiteralNames           []string
+        SymbolicNames          []string
+        RuleNames              []string
+        PredictionContextCache *antlr.PredictionContextCache
         atn                    *antlr.ATN
         decisionToDFA          []*antlr.DFA
 }
 
 func slqlexerLexerInit() <span class="cov8" title="1">{
-        staticData := &amp;slqlexerLexerStaticData
-        staticData.channelNames = []string{
+        staticData := &amp;SLQLexerLexerStaticData
+        staticData.ChannelNames = []string{
                 "DEFAULT_TOKEN_CHANNEL", "HIDDEN",
         }
-        staticData.modeNames = []string{
+        staticData.ModeNames = []string{
                 "DEFAULT_MODE",
         }
-        staticData.literalNames = []string{
+        staticData.LiteralNames = []string{
                 "", "';'", "'*'", "'sum'", "'avg'", "'max'", "'min'", "'unique'", "'count'",
                 "'.['", "'||'", "'/'", "'%'", "'&lt;&lt;'", "'&gt;&gt;'", "'&amp;'", "'&amp;&amp;'", "'~'",
                 "'!'", "", "", "", "'group_by'", "'+'", "'-'", "", "", "", "'null'",
                 "", "", "'('", "')'", "'['", "']'", "','", "'|'", "':'", "", "", "'&lt;='",
                 "'&lt;'", "'&gt;='", "'&gt;'", "'!='", "'=='",
         }
-        staticData.symbolicNames = []string{
+        staticData.SymbolicNames = []string{
                 "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
                 "", "", "PROPRIETARY_FUNC_NAME", "JOIN_TYPE", "WHERE", "GROUP_BY", "ORDER_ASC",
                 "ORDER_DESC", "ORDER_BY", "ALIAS_RESERVED", "ARG", "NULL", "ID", "WS",
@@ -37317,7 +37316,7 @@ func slqlexerLexerInit() <span class="cov8" title="1">{
                 "LT_EQ", "LT", "GT_EQ", "GT", "NEQ", "EQ", "NAME", "HANDLE", "STRING",
                 "LINECOMMENT",
         }
-        staticData.ruleNames = []string{
+        staticData.RuleNames = []string{
                 "T__0", "T__1", "T__2", "T__3", "T__4", "T__5", "T__6", "T__7", "T__8",
                 "T__9", "T__10", "T__11", "T__12", "T__13", "T__14", "T__15", "T__16",
                 "T__17", "PROPRIETARY_FUNC_NAME", "JOIN_TYPE", "WHERE", "GROUP_BY",
@@ -37328,7 +37327,7 @@ func slqlexerLexerInit() <span class="cov8" title="1">{
                 "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N",
                 "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "LINECOMMENT",
         }
-        staticData.predictionContextCache = antlr.NewPredictionContextCache()
+        staticData.PredictionContextCache = antlr.NewPredictionContextCache()
         staticData.serializedATN = []int32{
                 4, 0, 49, 648, 6, -1, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3, 2,
                 4, 7, 4, 2, 5, 7, 5, 2, 6, 7, 6, 2, 7, 7, 7, 2, 8, 7, 8, 2, 9, 7, 9, 2,
@@ -37638,7 +37637,7 @@ func slqlexerLexerInit() <span class="cov8" title="1">{
 // NewSLQLexer(). You can call this function if you wish to initialize the static state ahead
 // of time.
 func SLQLexerInit() <span class="cov8" title="1">{
-        staticData := &amp;slqlexerLexerStaticData
+        staticData := &amp;SLQLexerLexerStaticData
         staticData.once.Do(slqlexerLexerInit)
 }</span>
 
@@ -37647,13 +37646,13 @@ func NewSLQLexer(input antlr.CharStream) *SLQLexer <span class="cov8" title="1">
         SLQLexerInit()
         l := new(SLQLexer)
         l.BaseLexer = antlr.NewBaseLexer(input)
-        staticData := &amp;slqlexerLexerStaticData
-        l.Interpreter = antlr.NewLexerATNSimulator(l, staticData.atn, staticData.decisionToDFA, staticData.predictionContextCache)
-        l.channelNames = staticData.channelNames
-        l.modeNames = staticData.modeNames
-        l.RuleNames = staticData.ruleNames
-        l.LiteralNames = staticData.literalNames
-        l.SymbolicNames = staticData.symbolicNames
+        staticData := &amp;SLQLexerLexerStaticData
+        l.Interpreter = antlr.NewLexerATNSimulator(l, staticData.atn, staticData.decisionToDFA, staticData.PredictionContextCache)
+        l.channelNames = staticData.ChannelNames
+        l.modeNames = staticData.ModeNames
+        l.RuleNames = staticData.RuleNames
+        l.LiteralNames = staticData.LiteralNames
+        l.SymbolicNames = staticData.SymbolicNames
         l.GrammarFileName = "SLQ.g4"
         // TODO: l.EOF = antlr.TokenEOF
 
@@ -37714,7 +37713,7 @@ const (
 )
 </pre>
 		
-		<pre class="file" id="file159" style="display: none">// Code generated from SLQ.g4 by ANTLR 4.12.0. DO NOT EDIT.
+		<pre class="file" id="file159" style="display: none">// Code generated from SLQ.g4 by ANTLR 4.13.0. DO NOT EDIT.
 
 package slq // SLQ
 import (
@@ -37722,7 +37721,7 @@ import (
         "strconv"
         "sync"
 
-        "github.com/antlr/antlr4/runtime/Go/antlr/v4"
+        "github.com/antlr4-go/antlr/v4"
 )
 
 // Suppress unused import errors
@@ -37734,27 +37733,27 @@ type SLQParser struct {
         *antlr.BaseParser
 }
 
-var slqParserStaticData struct {
+var SLQParserStaticData struct {
         once                   sync.Once
         serializedATN          []int32
-        literalNames           []string
-        symbolicNames          []string
-        ruleNames              []string
-        predictionContextCache *antlr.PredictionContextCache
+        LiteralNames           []string
+        SymbolicNames          []string
+        RuleNames              []string
+        PredictionContextCache *antlr.PredictionContextCache
         atn                    *antlr.ATN
         decisionToDFA          []*antlr.DFA
 }
 
 func slqParserInit() <span class="cov8" title="1">{
-        staticData := &amp;slqParserStaticData
-        staticData.literalNames = []string{
+        staticData := &amp;SLQParserStaticData
+        staticData.LiteralNames = []string{
                 "", "';'", "'*'", "'sum'", "'avg'", "'max'", "'min'", "'unique'", "'count'",
                 "'.['", "'||'", "'/'", "'%'", "'&lt;&lt;'", "'&gt;&gt;'", "'&amp;'", "'&amp;&amp;'", "'~'",
                 "'!'", "", "", "", "'group_by'", "'+'", "'-'", "", "", "", "'null'",
                 "", "", "'('", "')'", "'['", "']'", "','", "'|'", "':'", "", "", "'&lt;='",
                 "'&lt;'", "'&gt;='", "'&gt;'", "'!='", "'=='",
         }
-        staticData.symbolicNames = []string{
+        staticData.SymbolicNames = []string{
                 "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
                 "", "", "PROPRIETARY_FUNC_NAME", "JOIN_TYPE", "WHERE", "GROUP_BY", "ORDER_ASC",
                 "ORDER_DESC", "ORDER_BY", "ALIAS_RESERVED", "ARG", "NULL", "ID", "WS",
@@ -37762,14 +37761,14 @@ func slqParserInit() <span class="cov8" title="1">{
                 "LT_EQ", "LT", "GT_EQ", "GT", "NEQ", "EQ", "NAME", "HANDLE", "STRING",
                 "LINECOMMENT",
         }
-        staticData.ruleNames = []string{
+        staticData.RuleNames = []string{
                 "stmtList", "query", "segment", "element", "funcElement", "func", "funcName",
                 "join", "joinTable", "uniqueFunc", "countFunc", "where", "groupByTerm",
                 "groupBy", "orderByTerm", "orderBy", "selector", "selectorElement",
                 "alias", "arg", "handleTable", "handle", "rowRange", "exprElement",
                 "expr", "literal", "unaryOperator",
         }
-        staticData.predictionContextCache = antlr.NewPredictionContextCache()
+        staticData.PredictionContextCache = antlr.NewPredictionContextCache()
         staticData.serializedATN = []int32{
                 4, 1, 49, 283, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3, 2, 4, 7,
                 4, 2, 5, 7, 5, 2, 6, 7, 6, 2, 7, 7, 7, 2, 8, 7, 8, 2, 9, 7, 9, 2, 10, 7,
@@ -37916,7 +37915,7 @@ func slqParserInit() <span class="cov8" title="1">{
 // NewSLQParser(). You can call this function if you wish to initialize the static state ahead
 // of time.
 func SLQParserInit() <span class="cov8" title="1">{
-        staticData := &amp;slqParserStaticData
+        staticData := &amp;SLQParserStaticData
         staticData.once.Do(slqParserInit)
 }</span>
 
@@ -37925,11 +37924,11 @@ func NewSLQParser(input antlr.TokenStream) *SLQParser <span class="cov8" title="
         SLQParserInit()
         this := new(SLQParser)
         this.BaseParser = antlr.NewBaseParser(input)
-        staticData := &amp;slqParserStaticData
-        this.Interpreter = antlr.NewParserATNSimulator(this, staticData.atn, staticData.decisionToDFA, staticData.predictionContextCache)
-        this.RuleNames = staticData.ruleNames
-        this.LiteralNames = staticData.literalNames
-        this.SymbolicNames = staticData.symbolicNames
+        staticData := &amp;SLQParserStaticData
+        this.Interpreter = antlr.NewParserATNSimulator(this, staticData.atn, staticData.decisionToDFA, staticData.PredictionContextCache)
+        this.RuleNames = staticData.RuleNames
+        this.LiteralNames = staticData.LiteralNames
+        this.SymbolicNames = staticData.SymbolicNames
         this.GrammarFileName = "SLQ.g4"
 
         return this
@@ -38036,15 +38035,20 @@ type IStmtListContext interface {
 }
 
 type StmtListContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyStmtListContext() *StmtListContext <span class="cov0" title="0">{
         var p = new(StmtListContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_stmtList
         return p
+}</span>
+
+func InitEmptyStmtListContext(p *StmtListContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_stmtList
 }</span>
 
 func (*StmtListContext) IsStmtListContext() {<span class="cov0" title="0">}</span>
@@ -38052,7 +38056,7 @@ func (*StmtListContext) IsStmtListContext() {<span class="cov0" title="0">}</spa
 func NewStmtListContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *StmtListContext <span class="cov0" title="0">{
         var p = new(StmtListContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_stmtList
@@ -38134,45 +38138,36 @@ func (s *StmtListContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <sp
 }
 
 func (p *SLQParser) StmtList() (localctx IStmtListContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewStmtListContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 0, SLQParserRULE_stmtList)
         var _la int
 
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">var _alt int
+        var _alt int
 
         p.EnterOuterAlt(localctx, 1)
         p.SetState(57)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)
 
         for _la == SLQParserT__0 </span><span class="cov0" title="0">{
                 </span><span class="cov0" title="0">{
                         p.SetState(54)
                         p.Match(SLQParserT__0)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
                 <span class="cov0" title="0">p.SetState(59)
                 p.GetErrorHandler().Sync(p)
-                _la = p.GetTokenStream().LA(1)</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)</span>
         }
         <span class="cov0" title="0">{
                 p.SetState(60)
@@ -38180,23 +38175,38 @@ func (p *SLQParser) StmtList() (localctx IStmtListContext) <span class="cov0" ti
         }</span>
         <span class="cov0" title="0">p.SetState(69)
         p.GetErrorHandler().Sync(p)
-        _alt = p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 2, p.GetParserRuleContext())
-
-        for _alt != 2 &amp;&amp; _alt != antlr.ATNInvalidAltNumber </span><span class="cov0" title="0">{
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov0" title="0">_alt = p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 2, p.GetParserRuleContext())
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov0" title="0">for _alt != 2 &amp;&amp; _alt != antlr.ATNInvalidAltNumber </span><span class="cov0" title="0">{
                 if _alt == 1 </span><span class="cov0" title="0">{
                         p.SetState(62)
                         p.GetErrorHandler().Sync(p)
-                        _la = p.GetTokenStream().LA(1)
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                goto errorExit</span>
+                        }
+                        <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)
 
                         for ok := true; ok; ok = _la == SLQParserT__0 </span><span class="cov0" title="0">{
                                 </span><span class="cov0" title="0">{
                                         p.SetState(61)
                                         p.Match(SLQParserT__0)
-                                }</span>
+                                        if p.HasError() </span><span class="cov0" title="0">{
+                                                // Recognition error - abort rule
+                                                goto errorExit</span>
+                                        }
+                                }
 
                                 <span class="cov0" title="0">p.SetState(64)
                                 p.GetErrorHandler().Sync(p)
-                                _la = p.GetTokenStream().LA(1)</span>
+                                if p.HasError() </span><span class="cov0" title="0">{
+                                        goto errorExit</span>
+                                }
+                                <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)</span>
                         }
                         <span class="cov0" title="0">{
                                 p.SetState(66)
@@ -38206,24 +38216,50 @@ func (p *SLQParser) StmtList() (localctx IStmtListContext) <span class="cov0" ti
                 }
                 <span class="cov0" title="0">p.SetState(71)
                 p.GetErrorHandler().Sync(p)
-                _alt = p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 2, p.GetParserRuleContext())</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov0" title="0">_alt = p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 2, p.GetParserRuleContext())
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
         }
         <span class="cov0" title="0">p.SetState(75)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)
 
         for _la == SLQParserT__0 </span><span class="cov0" title="0">{
                 </span><span class="cov0" title="0">{
                         p.SetState(72)
                         p.Match(SLQParserT__0)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
                 <span class="cov0" title="0">p.SetState(77)
                 p.GetErrorHandler().Sync(p)
-                _la = p.GetTokenStream().LA(1)</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)</span>
         }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IQueryContext is an interface to support dynamic dispatch.
@@ -38244,15 +38280,20 @@ type IQueryContext interface {
 }
 
 type QueryContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyQueryContext() *QueryContext <span class="cov0" title="0">{
         var p = new(QueryContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_query
         return p
+}</span>
+
+func InitEmptyQueryContext(p *QueryContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_query
 }</span>
 
 func (*QueryContext) IsQueryContext() {<span class="cov0" title="0">}</span>
@@ -38260,7 +38301,7 @@ func (*QueryContext) IsQueryContext() {<span class="cov0" title="0">}</span>
 func NewQueryContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *QueryContext <span class="cov8" title="1">{
         var p = new(QueryContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_query
@@ -38350,43 +38391,31 @@ func (s *QueryContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <span 
 }
 
 func (p *SLQParser) Query() (localctx IQueryContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewQueryContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 2, SLQParserRULE_query)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(78)
                 p.Segment()
         }</span>
         <span class="cov8" title="1">p.SetState(83)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         for _la == SLQParserPIPE </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
                         p.SetState(79)
                         p.Match(SLQParserPIPE)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov8" title="1">{
                         p.SetState(80)
                         p.Segment()
@@ -38394,10 +38423,23 @@ func (p *SLQParser) Query() (localctx IQueryContext) <span class="cov8" title="1
 
                 <span class="cov8" title="1">p.SetState(85)
                 p.GetErrorHandler().Sync(p)
-                _la = p.GetTokenStream().LA(1)</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)</span>
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // ISegmentContext is an interface to support dynamic dispatch.
@@ -38418,15 +38460,20 @@ type ISegmentContext interface {
 }
 
 type SegmentContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptySegmentContext() *SegmentContext <span class="cov0" title="0">{
         var p = new(SegmentContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_segment
         return p
+}</span>
+
+func InitEmptySegmentContext(p *SegmentContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_segment
 }</span>
 
 func (*SegmentContext) IsSegmentContext() {<span class="cov0" title="0">}</span>
@@ -38434,7 +38481,7 @@ func (*SegmentContext) IsSegmentContext() {<span class="cov0" title="0">}</span>
 func NewSegmentContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *SegmentContext <span class="cov8" title="1">{
         var p = new(SegmentContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_segment
@@ -38524,30 +38571,11 @@ func (s *SegmentContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <spa
 }
 
 func (p *SLQParser) Segment() (localctx ISegmentContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewSegmentContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 4, SLQParserRULE_segment)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(86)
                 p.Element()
@@ -38555,13 +38583,20 @@ func (p *SLQParser) Segment() (localctx ISegmentContext) <span class="cov8" titl
 
         <span class="cov8" title="1">p.SetState(91)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         for _la == SLQParserCOMMA </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
                         p.SetState(87)
                         p.Match(SLQParserCOMMA)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov8" title="1">{
                         p.SetState(88)
                         p.Element()
@@ -38569,10 +38604,23 @@ func (p *SLQParser) Segment() (localctx ISegmentContext) <span class="cov8" titl
 
                 <span class="cov8" title="1">p.SetState(93)
                 p.GetErrorHandler().Sync(p)
-                _la = p.GetTokenStream().LA(1)</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)</span>
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IElementContext is an interface to support dynamic dispatch.
@@ -38601,15 +38649,20 @@ type IElementContext interface {
 }
 
 type ElementContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyElementContext() *ElementContext <span class="cov0" title="0">{
         var p = new(ElementContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_element
         return p
+}</span>
+
+func InitEmptyElementContext(p *ElementContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_element
 }</span>
 
 func (*ElementContext) IsElementContext() {<span class="cov0" title="0">}</span>
@@ -38617,7 +38670,7 @@ func (*ElementContext) IsElementContext() {<span class="cov0" title="0">}</span>
 func NewElementContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *ElementContext <span class="cov8" title="1">{
         var p = new(ElementContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_element
@@ -38850,31 +38903,15 @@ func (s *ElementContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <spa
 }
 
 func (p *SLQParser) Element() (localctx IElementContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewElementContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 6, SLQParserRULE_element)
-
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.SetState(106)
+        p.SetState(106)
         p.GetErrorHandler().Sync(p)
-        switch p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 6, p.GetParserRuleContext()) </span>{
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+
+        <span class="cov8" title="1">switch p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 6, p.GetParserRuleContext()) </span>{
         case 1:<span class="cov8" title="1">
                 p.EnterOuterAlt(localctx, 1)
                 </span><span class="cov8" title="1">{
@@ -38959,9 +38996,21 @@ func (p *SLQParser) Element() (localctx IElementContext) <span class="cov8" titl
                         p.ExprElement()
                 }</span>
 
+        case antlr.ATNInvalidAltNumber:<span class="cov0" title="0">
+                goto errorExit</span>
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IFuncElementContext is an interface to support dynamic dispatch.
@@ -38980,15 +39029,20 @@ type IFuncElementContext interface {
 }
 
 type FuncElementContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyFuncElementContext() *FuncElementContext <span class="cov0" title="0">{
         var p = new(FuncElementContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_funcElement
         return p
+}</span>
+
+func InitEmptyFuncElementContext(p *FuncElementContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_funcElement
 }</span>
 
 func (*FuncElementContext) IsFuncElementContext() {<span class="cov0" title="0">}</span>
@@ -38996,7 +39050,7 @@ func (*FuncElementContext) IsFuncElementContext() {<span class="cov0" title="0">
 func NewFuncElementContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *FuncElementContext <span class="cov0" title="0">{
         var p = new(FuncElementContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_funcElement
@@ -39069,37 +39123,21 @@ func (s *FuncElementContext) Accept(visitor antlr.ParseTreeVisitor) interface{} 
 }
 
 func (p *SLQParser) FuncElement() (localctx IFuncElementContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewFuncElementContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 8, SLQParserRULE_funcElement)
         var _la int
 
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov0" title="0">{
                 p.SetState(108)
                 p.Func_()
         }</span>
         <span class="cov0" title="0">p.SetState(110)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)
 
         if _la == SLQParserALIAS_RESERVED || _la == SLQParserCOLON </span><span class="cov0" title="0">{
                 </span><span class="cov0" title="0">{
@@ -39109,7 +39147,17 @@ func (p *SLQParser) FuncElement() (localctx IFuncElementContext) <span class="co
 
         }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IFuncContext is an interface to support dynamic dispatch.
@@ -39133,15 +39181,20 @@ type IFuncContext interface {
 }
 
 type FuncContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyFuncContext() *FuncContext <span class="cov0" title="0">{
         var p = new(FuncContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_func
         return p
+}</span>
+
+func InitEmptyFuncContext(p *FuncContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_func
 }</span>
 
 func (*FuncContext) IsFuncContext() {<span class="cov0" title="0">}</span>
@@ -39149,7 +39202,7 @@ func (*FuncContext) IsFuncContext() {<span class="cov0" title="0">}</span>
 func NewFuncContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *FuncContext <span class="cov0" title="0">{
         var p = new(FuncContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_func
@@ -39263,30 +39316,11 @@ func (s *FuncContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <span c
 }
 
 func (p *SLQParser) Func_() (localctx IFuncContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewFuncContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 10, SLQParserRULE_func)
         var _la int
 
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov0" title="0">{
                 p.SetState(112)
                 p.FuncName()
@@ -39294,11 +39328,17 @@ func (p *SLQParser) Func_() (localctx IFuncContext) <span class="cov0" title="0"
         <span class="cov0" title="0">{
                 p.SetState(113)
                 p.Match(SLQParserLPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov0" title="0">p.SetState(123)
         p.GetErrorHandler().Sync(p)
-
-        switch p.GetTokenStream().LA(1) </span>{
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov0" title="0">switch p.GetTokenStream().LA(1) </span>{
         case SLQParserT__2, SLQParserT__3, SLQParserT__4, SLQParserT__5, SLQParserT__16, SLQParserT__17, SLQParserPROPRIETARY_FUNC_NAME, SLQParserORDER_ASC, SLQParserORDER_DESC, SLQParserARG, SLQParserNULL, SLQParserLPAR, SLQParserNN, SLQParserNUMBER, SLQParserNAME, SLQParserSTRING:<span class="cov0" title="0">
                 </span><span class="cov0" title="0">{
                         p.SetState(114)
@@ -39306,13 +39346,20 @@ func (p *SLQParser) Func_() (localctx IFuncContext) <span class="cov0" title="0"
                 }</span>
                 <span class="cov0" title="0">p.SetState(119)
                 p.GetErrorHandler().Sync(p)
-                _la = p.GetTokenStream().LA(1)
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)
 
                 for _la == SLQParserCOMMA </span><span class="cov0" title="0">{
                         </span><span class="cov0" title="0">{
                                 p.SetState(115)
                                 p.Match(SLQParserCOMMA)
-                        }</span>
+                                if p.HasError() </span><span class="cov0" title="0">{
+                                        // Recognition error - abort rule
+                                        goto errorExit</span>
+                                }
+                        }
                         <span class="cov0" title="0">{
                                 p.SetState(116)
                                 p.expr(0)
@@ -39320,14 +39367,21 @@ func (p *SLQParser) Func_() (localctx IFuncContext) <span class="cov0" title="0"
 
                         <span class="cov0" title="0">p.SetState(121)
                         p.GetErrorHandler().Sync(p)
-                        _la = p.GetTokenStream().LA(1)</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                goto errorExit</span>
+                        }
+                        <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)</span>
                 }
 
         case SLQParserT__1:<span class="cov0" title="0">
                 </span><span class="cov0" title="0">{
                         p.SetState(122)
                         p.Match(SLQParserT__1)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
         case SLQParserRPAR:<span class="cov0" title="0"></span>
 
@@ -39336,9 +39390,23 @@ func (p *SLQParser) Func_() (localctx IFuncContext) <span class="cov0" title="0"
         <span class="cov0" title="0">{
                 p.SetState(125)
                 p.Match(SLQParserRPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IFuncNameContext is an interface to support dynamic dispatch.
@@ -39356,15 +39424,20 @@ type IFuncNameContext interface {
 }
 
 type FuncNameContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyFuncNameContext() *FuncNameContext <span class="cov0" title="0">{
         var p = new(FuncNameContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_funcName
         return p
+}</span>
+
+func InitEmptyFuncNameContext(p *FuncNameContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_funcName
 }</span>
 
 func (*FuncNameContext) IsFuncNameContext() {<span class="cov0" title="0">}</span>
@@ -39372,7 +39445,7 @@ func (*FuncNameContext) IsFuncNameContext() {<span class="cov0" title="0">}</spa
 func NewFuncNameContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *FuncNameContext <span class="cov0" title="0">{
         var p = new(FuncNameContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_funcName
@@ -39417,30 +39490,11 @@ func (s *FuncNameContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <sp
 }
 
 func (p *SLQParser) FuncName() (localctx IFuncNameContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewFuncNameContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 12, SLQParserRULE_funcName)
         var _la int
 
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov0" title="0">{
                 p.SetState(127)
                 _la = p.GetTokenStream().LA(1)
@@ -39453,7 +39507,17 @@ func (p *SLQParser) FuncName() (localctx IFuncNameContext) <span class="cov0" ti
                 }</span>
         }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IJoinContext is an interface to support dynamic dispatch.
@@ -39476,15 +39540,20 @@ type IJoinContext interface {
 }
 
 type JoinContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyJoinContext() *JoinContext <span class="cov0" title="0">{
         var p = new(JoinContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_join
         return p
+}</span>
+
+func InitEmptyJoinContext(p *JoinContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_join
 }</span>
 
 func (*JoinContext) IsJoinContext() {<span class="cov0" title="0">}</span>
@@ -39492,7 +39561,7 @@ func (*JoinContext) IsJoinContext() {<span class="cov0" title="0">}</span>
 func NewJoinContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *JoinContext <span class="cov8" title="1">{
         var p = new(JoinContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_join
@@ -39581,51 +39650,47 @@ func (s *JoinContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <span c
 }
 
 func (p *SLQParser) Join() (localctx IJoinContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewJoinContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 14, SLQParserRULE_join)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(129)
                 p.Match(SLQParserJOIN_TYPE)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov8" title="1">{
                 p.SetState(130)
                 p.Match(SLQParserLPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov8" title="1">{
                 p.SetState(131)
                 p.JoinTable()
         }</span>
         <span class="cov8" title="1">p.SetState(134)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         if _la == SLQParserCOMMA </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
                         p.SetState(132)
                         p.Match(SLQParserCOMMA)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov8" title="1">{
                         p.SetState(133)
                         p.expr(0)
@@ -39635,9 +39700,23 @@ func (p *SLQParser) Join() (localctx IJoinContext) <span class="cov8" title="1">
         <span class="cov8" title="1">{
                 p.SetState(136)
                 p.Match(SLQParserRPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IJoinTableContext is an interface to support dynamic dispatch.
@@ -39657,15 +39736,20 @@ type IJoinTableContext interface {
 }
 
 type JoinTableContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyJoinTableContext() *JoinTableContext <span class="cov0" title="0">{
         var p = new(JoinTableContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_joinTable
         return p
+}</span>
+
+func InitEmptyJoinTableContext(p *JoinTableContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_joinTable
 }</span>
 
 func (*JoinTableContext) IsJoinTableContext() {<span class="cov0" title="0">}</span>
@@ -39673,7 +39757,7 @@ func (*JoinTableContext) IsJoinTableContext() {<span class="cov0" title="0">}</s
 func NewJoinTableContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *JoinTableContext <span class="cov8" title="1">{
         var p = new(JoinTableContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_joinTable
@@ -39738,48 +39822,43 @@ func (s *JoinTableContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <s
 }
 
 func (p *SLQParser) JoinTable() (localctx IJoinTableContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewJoinTableContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 16, SLQParserRULE_joinTable)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         p.SetState(139)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         if _la == SLQParserHANDLE </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
                         p.SetState(138)
                         p.Match(SLQParserHANDLE)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
         }
         <span class="cov8" title="1">{
                 p.SetState(141)
                 p.Match(SLQParserNAME)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov8" title="1">p.SetState(143)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         if _la == SLQParserALIAS_RESERVED || _la == SLQParserCOLON </span><span class="cov0" title="0">{
                 </span><span class="cov0" title="0">{
@@ -39789,7 +39868,17 @@ func (p *SLQParser) JoinTable() (localctx IJoinTableContext) <span class="cov8" 
 
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IUniqueFuncContext is an interface to support dynamic dispatch.
@@ -39803,15 +39892,20 @@ type IUniqueFuncContext interface {
 }
 
 type UniqueFuncContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyUniqueFuncContext() *UniqueFuncContext <span class="cov0" title="0">{
         var p = new(UniqueFuncContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_uniqueFunc
         return p
+}</span>
+
+func InitEmptyUniqueFuncContext(p *UniqueFuncContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_uniqueFunc
 }</span>
 
 func (*UniqueFuncContext) IsUniqueFuncContext() {<span class="cov0" title="0">}</span>
@@ -39819,7 +39913,7 @@ func (*UniqueFuncContext) IsUniqueFuncContext() {<span class="cov0" title="0">}<
 func NewUniqueFuncContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *UniqueFuncContext <span class="cov0" title="0">{
         var p = new(UniqueFuncContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_uniqueFunc
@@ -39859,35 +39953,29 @@ func (s *UniqueFuncContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <
 }
 
 func (p *SLQParser) UniqueFunc() (localctx IUniqueFuncContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewUniqueFuncContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 18, SLQParserRULE_uniqueFunc)
-
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov0" title="0">{
                 p.SetState(145)
                 p.Match(SLQParserT__6)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // ICountFuncContext is an interface to support dynamic dispatch.
@@ -39908,15 +39996,20 @@ type ICountFuncContext interface {
 }
 
 type CountFuncContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyCountFuncContext() *CountFuncContext <span class="cov0" title="0">{
         var p = new(CountFuncContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_countFunc
         return p
+}</span>
+
+func InitEmptyCountFuncContext(p *CountFuncContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_countFunc
 }</span>
 
 func (*CountFuncContext) IsCountFuncContext() {<span class="cov0" title="0">}</span>
@@ -39924,7 +40017,7 @@ func (*CountFuncContext) IsCountFuncContext() {<span class="cov0" title="0">}</s
 func NewCountFuncContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *CountFuncContext <span class="cov8" title="1">{
         var p = new(CountFuncContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_countFunc
@@ -40005,46 +40098,41 @@ func (s *CountFuncContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <s
 }
 
 func (p *SLQParser) CountFunc() (localctx ICountFuncContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewCountFuncContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 20, SLQParserRULE_countFunc)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(147)
                 p.Match(SLQParserT__7)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov8" title="1">p.SetState(153)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         if _la == SLQParserLPAR </span><span class="cov0" title="0">{
                 </span><span class="cov0" title="0">{
                         p.SetState(148)
                         p.Match(SLQParserLPAR)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov0" title="0">p.SetState(150)
                 p.GetErrorHandler().Sync(p)
-                _la = p.GetTokenStream().LA(1)
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)
 
                 if _la == SLQParserNAME </span><span class="cov0" title="0">{
                         </span><span class="cov0" title="0">{
@@ -40056,12 +40144,19 @@ func (p *SLQParser) CountFunc() (localctx ICountFuncContext) <span class="cov8" 
                 <span class="cov0" title="0">{
                         p.SetState(152)
                         p.Match(SLQParserRPAR)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
         }
         <span class="cov8" title="1">p.SetState(156)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         if _la == SLQParserALIAS_RESERVED || _la == SLQParserCOLON </span><span class="cov0" title="0">{
                 </span><span class="cov0" title="0">{
@@ -40071,7 +40166,17 @@ func (p *SLQParser) CountFunc() (localctx ICountFuncContext) <span class="cov8" 
 
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IWhereContext is an interface to support dynamic dispatch.
@@ -40092,15 +40197,20 @@ type IWhereContext interface {
 }
 
 type WhereContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyWhereContext() *WhereContext <span class="cov0" title="0">{
         var p = new(WhereContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_where
         return p
+}</span>
+
+func InitEmptyWhereContext(p *WhereContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_where
 }</span>
 
 func (*WhereContext) IsWhereContext() {<span class="cov0" title="0">}</span>
@@ -40108,7 +40218,7 @@ func (*WhereContext) IsWhereContext() {<span class="cov0" title="0">}</span>
 func NewWhereContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *WhereContext <span class="cov8" title="1">{
         var p = new(WhereContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_where
@@ -40177,41 +40287,33 @@ func (s *WhereContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <span 
 }
 
 func (p *SLQParser) Where() (localctx IWhereContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewWhereContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 22, SLQParserRULE_where)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(158)
                 p.Match(SLQParserWHERE)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov8" title="1">{
                 p.SetState(159)
                 p.Match(SLQParserLPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov8" title="1">p.SetState(161)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         if (int64(_la) &amp; ^0x3f) == 0 &amp;&amp; ((int64(1)&lt;&lt;_la)&amp;352670930829432) != 0 </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
@@ -40223,9 +40325,23 @@ func (p *SLQParser) Where() (localctx IWhereContext) <span class="cov8" title="1
         <span class="cov8" title="1">{
                 p.SetState(163)
                 p.Match(SLQParserRPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IGroupByTermContext is an interface to support dynamic dispatch.
@@ -40244,15 +40360,20 @@ type IGroupByTermContext interface {
 }
 
 type GroupByTermContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyGroupByTermContext() *GroupByTermContext <span class="cov0" title="0">{
         var p = new(GroupByTermContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_groupByTerm
         return p
+}</span>
+
+func InitEmptyGroupByTermContext(p *GroupByTermContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_groupByTerm
 }</span>
 
 func (*GroupByTermContext) IsGroupByTermContext() {<span class="cov0" title="0">}</span>
@@ -40260,7 +40381,7 @@ func (*GroupByTermContext) IsGroupByTermContext() {<span class="cov0" title="0">
 func NewGroupByTermContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *GroupByTermContext <span class="cov0" title="0">{
         var p = new(GroupByTermContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_groupByTerm
@@ -40333,32 +40454,15 @@ func (s *GroupByTermContext) Accept(visitor antlr.ParseTreeVisitor) interface{} 
 }
 
 func (p *SLQParser) GroupByTerm() (localctx IGroupByTermContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewGroupByTermContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 24, SLQParserRULE_groupByTerm)
-
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.SetState(167)
+        p.SetState(167)
         p.GetErrorHandler().Sync(p)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
 
-        switch p.GetTokenStream().LA(1) </span>{
+        <span class="cov0" title="0">switch p.GetTokenStream().LA(1) </span>{
         case SLQParserNAME:<span class="cov0" title="0">
                 p.EnterOuterAlt(localctx, 1)
                 </span><span class="cov0" title="0">{
@@ -40374,10 +40478,21 @@ func (p *SLQParser) GroupByTerm() (localctx IGroupByTermContext) <span class="co
                 }</span>
 
         default:<span class="cov0" title="0">
-                panic(antlr.NewNoViableAltException(p, nil, nil, nil, nil, nil))</span>
+                p.SetError(antlr.NewNoViableAltException(p, nil, nil, nil, nil, nil))
+                goto errorExit</span>
         }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IGroupByContext is an interface to support dynamic dispatch.
@@ -40401,15 +40516,20 @@ type IGroupByContext interface {
 }
 
 type GroupByContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyGroupByContext() *GroupByContext <span class="cov0" title="0">{
         var p = new(GroupByContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_groupBy
         return p
+}</span>
+
+func InitEmptyGroupByContext(p *GroupByContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_groupBy
 }</span>
 
 func (*GroupByContext) IsGroupByContext() {<span class="cov0" title="0">}</span>
@@ -40417,7 +40537,7 @@ func (*GroupByContext) IsGroupByContext() {<span class="cov0" title="0">}</span>
 func NewGroupByContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *GroupByContext <span class="cov0" title="0">{
         var p = new(GroupByContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_groupBy
@@ -40519,51 +40639,47 @@ func (s *GroupByContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <spa
 }
 
 func (p *SLQParser) GroupBy() (localctx IGroupByContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewGroupByContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 26, SLQParserRULE_groupBy)
         var _la int
 
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov0" title="0">{
                 p.SetState(169)
                 p.Match(SLQParserGROUP_BY)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov0" title="0">{
                 p.SetState(170)
                 p.Match(SLQParserLPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov0" title="0">{
                 p.SetState(171)
                 p.GroupByTerm()
         }</span>
         <span class="cov0" title="0">p.SetState(176)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)
 
         for _la == SLQParserCOMMA </span><span class="cov0" title="0">{
                 </span><span class="cov0" title="0">{
                         p.SetState(172)
                         p.Match(SLQParserCOMMA)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov0" title="0">{
                         p.SetState(173)
                         p.GroupByTerm()
@@ -40571,14 +40687,31 @@ func (p *SLQParser) GroupBy() (localctx IGroupByContext) <span class="cov0" titl
 
                 <span class="cov0" title="0">p.SetState(178)
                 p.GetErrorHandler().Sync(p)
-                _la = p.GetTokenStream().LA(1)</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)</span>
         }
         <span class="cov0" title="0">{
                 p.SetState(179)
                 p.Match(SLQParserRPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IOrderByTermContext is an interface to support dynamic dispatch.
@@ -40598,15 +40731,20 @@ type IOrderByTermContext interface {
 }
 
 type OrderByTermContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyOrderByTermContext() *OrderByTermContext <span class="cov0" title="0">{
         var p = new(OrderByTermContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_orderByTerm
         return p
+}</span>
+
+func InitEmptyOrderByTermContext(p *OrderByTermContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_orderByTerm
 }</span>
 
 func (*OrderByTermContext) IsOrderByTermContext() {<span class="cov0" title="0">}</span>
@@ -40614,7 +40752,7 @@ func (*OrderByTermContext) IsOrderByTermContext() {<span class="cov0" title="0">
 func NewOrderByTermContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *OrderByTermContext <span class="cov0" title="0">{
         var p = new(OrderByTermContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_orderByTerm
@@ -40679,37 +40817,21 @@ func (s *OrderByTermContext) Accept(visitor antlr.ParseTreeVisitor) interface{} 
 }
 
 func (p *SLQParser) OrderByTerm() (localctx IOrderByTermContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewOrderByTermContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 28, SLQParserRULE_orderByTerm)
         var _la int
 
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov0" title="0">{
                 p.SetState(181)
                 p.Selector()
         }</span>
         <span class="cov0" title="0">p.SetState(183)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)
 
         if _la == SLQParserORDER_ASC || _la == SLQParserORDER_DESC </span><span class="cov0" title="0">{
                 </span><span class="cov0" title="0">{
@@ -40726,7 +40848,17 @@ func (p *SLQParser) OrderByTerm() (localctx IOrderByTermContext) <span class="co
 
         }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IOrderByContext is an interface to support dynamic dispatch.
@@ -40750,15 +40882,20 @@ type IOrderByContext interface {
 }
 
 type OrderByContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyOrderByContext() *OrderByContext <span class="cov0" title="0">{
         var p = new(OrderByContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_orderBy
         return p
+}</span>
+
+func InitEmptyOrderByContext(p *OrderByContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_orderBy
 }</span>
 
 func (*OrderByContext) IsOrderByContext() {<span class="cov0" title="0">}</span>
@@ -40766,7 +40903,7 @@ func (*OrderByContext) IsOrderByContext() {<span class="cov0" title="0">}</span>
 func NewOrderByContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *OrderByContext <span class="cov0" title="0">{
         var p = new(OrderByContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_orderBy
@@ -40868,51 +41005,47 @@ func (s *OrderByContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <spa
 }
 
 func (p *SLQParser) OrderBy() (localctx IOrderByContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewOrderByContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 30, SLQParserRULE_orderBy)
         var _la int
 
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov0" title="0">{
                 p.SetState(185)
                 p.Match(SLQParserORDER_BY)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov0" title="0">{
                 p.SetState(186)
                 p.Match(SLQParserLPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov0" title="0">{
                 p.SetState(187)
                 p.OrderByTerm()
         }</span>
         <span class="cov0" title="0">p.SetState(192)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)
 
         for _la == SLQParserCOMMA </span><span class="cov0" title="0">{
                 </span><span class="cov0" title="0">{
                         p.SetState(188)
                         p.Match(SLQParserCOMMA)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov0" title="0">{
                         p.SetState(189)
                         p.OrderByTerm()
@@ -40920,14 +41053,31 @@ func (p *SLQParser) OrderBy() (localctx IOrderByContext) <span class="cov0" titl
 
                 <span class="cov0" title="0">p.SetState(194)
                 p.GetErrorHandler().Sync(p)
-                _la = p.GetTokenStream().LA(1)</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov0" title="0">_la = p.GetTokenStream().LA(1)</span>
         }
         <span class="cov0" title="0">{
                 p.SetState(195)
                 p.Match(SLQParserRPAR)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // ISelectorContext is an interface to support dynamic dispatch.
@@ -40946,15 +41096,20 @@ type ISelectorContext interface {
 }
 
 type SelectorContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptySelectorContext() *SelectorContext <span class="cov0" title="0">{
         var p = new(SelectorContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_selector
         return p
+}</span>
+
+func InitEmptySelectorContext(p *SelectorContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_selector
 }</span>
 
 func (*SelectorContext) IsSelectorContext() {<span class="cov0" title="0">}</span>
@@ -40962,7 +41117,7 @@ func (*SelectorContext) IsSelectorContext() {<span class="cov0" title="0">}</spa
 func NewSelectorContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *SelectorContext <span class="cov8" title="1">{
         var p = new(SelectorContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_selector
@@ -41011,45 +41166,45 @@ func (s *SelectorContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <sp
 }
 
 func (p *SLQParser) Selector() (localctx ISelectorContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewSelectorContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 32, SLQParserRULE_selector)
-
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(197)
                 p.Match(SLQParserNAME)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov8" title="1">p.SetState(199)
         p.GetErrorHandler().Sync(p)
 
-        if p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 21, p.GetParserRuleContext()) == 1 </span><span class="cov8" title="1">{
+        if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 21, p.GetParserRuleContext()) == 1 </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
                         p.SetState(198)
                         p.Match(SLQParserNAME)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
+        } else<span class="cov8" title="1"> if p.HasError() </span><span class="cov0" title="0">{ // JIM
+                goto errorExit</span>
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // ISelectorElementContext is an interface to support dynamic dispatch.
@@ -41068,15 +41223,20 @@ type ISelectorElementContext interface {
 }
 
 type SelectorElementContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptySelectorElementContext() *SelectorElementContext <span class="cov0" title="0">{
         var p = new(SelectorElementContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_selectorElement
         return p
+}</span>
+
+func InitEmptySelectorElementContext(p *SelectorElementContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_selectorElement
 }</span>
 
 func (*SelectorElementContext) IsSelectorElementContext() {<span class="cov0" title="0">}</span>
@@ -41084,7 +41244,7 @@ func (*SelectorElementContext) IsSelectorElementContext() {<span class="cov0" ti
 func NewSelectorElementContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *SelectorElementContext <span class="cov8" title="1">{
         var p = new(SelectorElementContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_selectorElement
@@ -41157,30 +41317,11 @@ func (s *SelectorElementContext) Accept(visitor antlr.ParseTreeVisitor) interfac
 }
 
 func (p *SLQParser) SelectorElement() (localctx ISelectorElementContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewSelectorElementContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 34, SLQParserRULE_selectorElement)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(201)
                 p.Selector()
@@ -41188,7 +41329,10 @@ func (p *SLQParser) SelectorElement() (localctx ISelectorElementContext) <span c
 
         <span class="cov8" title="1">p.SetState(203)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         if _la == SLQParserALIAS_RESERVED || _la == SLQParserCOLON </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
@@ -41198,7 +41342,17 @@ func (p *SLQParser) SelectorElement() (localctx ISelectorElementContext) <span c
 
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IAliasContext is an interface to support dynamic dispatch.
@@ -41220,15 +41374,20 @@ type IAliasContext interface {
 }
 
 type AliasContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyAliasContext() *AliasContext <span class="cov0" title="0">{
         var p = new(AliasContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_alias
         return p
+}</span>
+
+func InitEmptyAliasContext(p *AliasContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_alias
 }</span>
 
 func (*AliasContext) IsAliasContext() {<span class="cov0" title="0">}</span>
@@ -41236,7 +41395,7 @@ func (*AliasContext) IsAliasContext() {<span class="cov0" title="0">}</span>
 func NewAliasContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *AliasContext <span class="cov8" title="1">{
         var p = new(AliasContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_alias
@@ -41297,46 +41456,38 @@ func (s *AliasContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <span 
 }
 
 func (p *SLQParser) Alias() (localctx IAliasContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewAliasContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 36, SLQParserRULE_alias)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.SetState(208)
+        p.SetState(208)
         p.GetErrorHandler().Sync(p)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
 
-        switch p.GetTokenStream().LA(1) </span>{
+        <span class="cov8" title="1">switch p.GetTokenStream().LA(1) </span>{
         case SLQParserALIAS_RESERVED:<span class="cov0" title="0">
                 p.EnterOuterAlt(localctx, 1)
                 </span><span class="cov0" title="0">{
                         p.SetState(205)
                         p.Match(SLQParserALIAS_RESERVED)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
         case SLQParserCOLON:<span class="cov8" title="1">
                 p.EnterOuterAlt(localctx, 2)
                 </span><span class="cov8" title="1">{
                         p.SetState(206)
                         p.Match(SLQParserCOLON)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov8" title="1">{
                         p.SetState(207)
                         _la = p.GetTokenStream().LA(1)
@@ -41350,10 +41501,21 @@ func (p *SLQParser) Alias() (localctx IAliasContext) <span class="cov8" title="1
                 }
 
         default:<span class="cov0" title="0">
-                panic(antlr.NewNoViableAltException(p, nil, nil, nil, nil, nil))</span>
+                p.SetError(antlr.NewNoViableAltException(p, nil, nil, nil, nil, nil))
+                goto errorExit</span>
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IArgContext is an interface to support dynamic dispatch.
@@ -41371,15 +41533,20 @@ type IArgContext interface {
 }
 
 type ArgContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyArgContext() *ArgContext <span class="cov0" title="0">{
         var p = new(ArgContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_arg
         return p
+}</span>
+
+func InitEmptyArgContext(p *ArgContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_arg
 }</span>
 
 func (*ArgContext) IsArgContext() {<span class="cov0" title="0">}</span>
@@ -41387,7 +41554,7 @@ func (*ArgContext) IsArgContext() {<span class="cov0" title="0">}</span>
 func NewArgContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *ArgContext <span class="cov0" title="0">{
         var p = new(ArgContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_arg
@@ -41432,35 +41599,29 @@ func (s *ArgContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <span cl
 }
 
 func (p *SLQParser) Arg() (localctx IArgContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewArgContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 38, SLQParserRULE_arg)
-
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov0" title="0">{
                 p.SetState(210)
                 p.Match(SLQParserARG)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IHandleTableContext is an interface to support dynamic dispatch.
@@ -41479,15 +41640,20 @@ type IHandleTableContext interface {
 }
 
 type HandleTableContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyHandleTableContext() *HandleTableContext <span class="cov0" title="0">{
         var p = new(HandleTableContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_handleTable
         return p
+}</span>
+
+func InitEmptyHandleTableContext(p *HandleTableContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_handleTable
 }</span>
 
 func (*HandleTableContext) IsHandleTableContext() {<span class="cov0" title="0">}</span>
@@ -41495,7 +41661,7 @@ func (*HandleTableContext) IsHandleTableContext() {<span class="cov0" title="0">
 func NewHandleTableContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *HandleTableContext <span class="cov8" title="1">{
         var p = new(HandleTableContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_handleTable
@@ -41544,39 +41710,37 @@ func (s *HandleTableContext) Accept(visitor antlr.ParseTreeVisitor) interface{} 
 }
 
 func (p *SLQParser) HandleTable() (localctx IHandleTableContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewHandleTableContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 40, SLQParserRULE_handleTable)
-
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(212)
                 p.Match(SLQParserHANDLE)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov8" title="1">{
                 p.SetState(213)
                 p.Match(SLQParserNAME)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IHandleContext is an interface to support dynamic dispatch.
@@ -41594,15 +41758,20 @@ type IHandleContext interface {
 }
 
 type HandleContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyHandleContext() *HandleContext <span class="cov0" title="0">{
         var p = new(HandleContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_handle
         return p
+}</span>
+
+func InitEmptyHandleContext(p *HandleContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_handle
 }</span>
 
 func (*HandleContext) IsHandleContext() {<span class="cov0" title="0">}</span>
@@ -41610,7 +41779,7 @@ func (*HandleContext) IsHandleContext() {<span class="cov0" title="0">}</span>
 func NewHandleContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *HandleContext <span class="cov8" title="1">{
         var p = new(HandleContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_handle
@@ -41655,35 +41824,29 @@ func (s *HandleContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <span
 }
 
 func (p *SLQParser) Handle() (localctx IHandleContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewHandleContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 42, SLQParserRULE_handle)
-
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(215)
                 p.Match(SLQParserHANDLE)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IRowRangeContext is an interface to support dynamic dispatch.
@@ -41704,15 +41867,20 @@ type IRowRangeContext interface {
 }
 
 type RowRangeContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyRowRangeContext() *RowRangeContext <span class="cov0" title="0">{
         var p = new(RowRangeContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_rowRange
         return p
+}</span>
+
+func InitEmptyRowRangeContext(p *RowRangeContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_rowRange
 }</span>
 
 func (*RowRangeContext) IsRowRangeContext() {<span class="cov0" title="0">}</span>
@@ -41720,7 +41888,7 @@ func (*RowRangeContext) IsRowRangeContext() {<span class="cov0" title="0">}</spa
 func NewRowRangeContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *RowRangeContext <span class="cov8" title="1">{
         var p = new(RowRangeContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_rowRange
@@ -41777,83 +41945,121 @@ func (s *RowRangeContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <sp
 }
 
 func (p *SLQParser) RowRange() (localctx IRowRangeContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewRowRangeContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 44, SLQParserRULE_rowRange)
-
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(217)
                 p.Match(SLQParserT__8)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
         <span class="cov8" title="1">p.SetState(226)
         p.GetErrorHandler().Sync(p)
 
-        if p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 24, p.GetParserRuleContext()) == 1 </span><span class="cov8" title="1">{
+        if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 24, p.GetParserRuleContext()) == 1 </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
                         p.SetState(218)
                         p.Match(SLQParserNN)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov8" title="1">{
                         p.SetState(219)
                         p.Match(SLQParserCOLON)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov8" title="1">{
                         p.SetState(220)
                         p.Match(SLQParserNN)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
-        } else<span class="cov8" title="1"> if p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 24, p.GetParserRuleContext()) == 2 </span><span class="cov8" title="1">{
+        } else<span class="cov8" title="1"> if p.HasError() </span><span class="cov0" title="0">{ // JIM
+                goto errorExit</span>
+        } else<span class="cov8" title="1"> if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 24, p.GetParserRuleContext()) == 2 </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
                         p.SetState(221)
                         p.Match(SLQParserNN)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov8" title="1">{
                         p.SetState(222)
                         p.Match(SLQParserCOLON)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
-        } else<span class="cov8" title="1"> if p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 24, p.GetParserRuleContext()) == 3 </span><span class="cov8" title="1">{
+        } else<span class="cov8" title="1"> if p.HasError() </span><span class="cov0" title="0">{ // JIM
+                goto errorExit</span>
+        } else<span class="cov8" title="1"> if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 24, p.GetParserRuleContext()) == 3 </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
                         p.SetState(223)
                         p.Match(SLQParserCOLON)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov8" title="1">{
                         p.SetState(224)
                         p.Match(SLQParserNN)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
-        } else<span class="cov8" title="1"> if p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 24, p.GetParserRuleContext()) == 4 </span><span class="cov8" title="1">{
+        } else<span class="cov8" title="1"> if p.HasError() </span><span class="cov0" title="0">{ // JIM
+                goto errorExit</span>
+        } else<span class="cov8" title="1"> if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 24, p.GetParserRuleContext()) == 4 </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
                         p.SetState(225)
                         p.Match(SLQParserNN)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
+        } else<span class="cov8" title="1"> if p.HasError() </span><span class="cov0" title="0">{ // JIM
+                goto errorExit</span>
         }
         <span class="cov8" title="1">{
                 p.SetState(228)
                 p.Match(SLQParserRBRA)
-        }</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        // Recognition error - abort rule
+                        goto errorExit</span>
+                }
+        }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IExprElementContext is an interface to support dynamic dispatch.
@@ -41872,15 +42078,20 @@ type IExprElementContext interface {
 }
 
 type ExprElementContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyExprElementContext() *ExprElementContext <span class="cov0" title="0">{
         var p = new(ExprElementContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_exprElement
         return p
+}</span>
+
+func InitEmptyExprElementContext(p *ExprElementContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_exprElement
 }</span>
 
 func (*ExprElementContext) IsExprElementContext() {<span class="cov0" title="0">}</span>
@@ -41888,7 +42099,7 @@ func (*ExprElementContext) IsExprElementContext() {<span class="cov0" title="0">
 func NewExprElementContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *ExprElementContext <span class="cov8" title="1">{
         var p = new(ExprElementContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_exprElement
@@ -41961,37 +42172,21 @@ func (s *ExprElementContext) Accept(visitor antlr.ParseTreeVisitor) interface{} 
 }
 
 func (p *SLQParser) ExprElement() (localctx IExprElementContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewExprElementContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 46, SLQParserRULE_exprElement)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(230)
                 p.expr(0)
         }</span>
         <span class="cov8" title="1">p.SetState(232)
         p.GetErrorHandler().Sync(p)
-        _la = p.GetTokenStream().LA(1)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_la = p.GetTokenStream().LA(1)
 
         if _la == SLQParserALIAS_RESERVED || _la == SLQParserCOLON </span><span class="cov8" title="1">{
                 </span><span class="cov8" title="1">{
@@ -42001,7 +42196,17 @@ func (p *SLQParser) ExprElement() (localctx IExprElementContext) <span class="co
 
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IExprContext is an interface to support dynamic dispatch.
@@ -42035,15 +42240,20 @@ type IExprContext interface {
 }
 
 type ExprContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyExprContext() *ExprContext <span class="cov0" title="0">{
         var p = new(ExprContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_expr
         return p
+}</span>
+
+func InitEmptyExprContext(p *ExprContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_expr
 }</span>
 
 func (*ExprContext) IsExprContext() {<span class="cov0" title="0">}</span>
@@ -42051,7 +42261,7 @@ func (*ExprContext) IsExprContext() {<span class="cov0" title="0">}</span>
 func NewExprContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *ExprContext <span class="cov8" title="1">{
         var p = new(ExprContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_expr
@@ -42257,10 +42467,8 @@ func (p *SLQParser) Expr() (localctx IExprContext) <span class="cov0" title="0">
 }</span>
 
 func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         var _parentctx antlr.ParserRuleContext = p.GetParserRuleContext()
+
         _parentState := p.GetState()
         localctx = NewExprContext(p, p.GetParserRuleContext(), _parentState)
         var _prevctx IExprContext = localctx
@@ -42269,34 +42477,25 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
         p.EnterRecursionRule(localctx, 48, SLQParserRULE_expr, _p)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.UnrollRecursionContexts(_parentctx)
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">var _alt int
+        var _alt int
 
         p.EnterOuterAlt(localctx, 1)
         p.SetState(246)
         p.GetErrorHandler().Sync(p)
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
 
-        switch p.GetTokenStream().LA(1) </span>{
+        <span class="cov8" title="1">switch p.GetTokenStream().LA(1) </span>{
         case SLQParserLPAR:<span class="cov8" title="1">
                 </span><span class="cov8" title="1">{
                         p.SetState(235)
                         p.Match(SLQParserLPAR)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
                 <span class="cov8" title="1">{
                         p.SetState(236)
                         p.expr(0)
@@ -42304,7 +42503,11 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                 <span class="cov8" title="1">{
                         p.SetState(237)
                         p.Match(SLQParserRPAR)
-                }</span>
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                // Recognition error - abort rule
+                                goto errorExit</span>
+                        }
+                }
 
         case SLQParserNAME:<span class="cov8" title="1">
                 </span><span class="cov8" title="1">{
@@ -42341,14 +42544,20 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                 }</span>
 
         default:<span class="cov0" title="0">
-                panic(antlr.NewNoViableAltException(p, nil, nil, nil, nil, nil))</span>
+                p.SetError(antlr.NewNoViableAltException(p, nil, nil, nil, nil, nil))
+                goto errorExit</span>
         }
         <span class="cov8" title="1">p.GetParserRuleContext().SetStop(p.GetTokenStream().LT(-1))
         p.SetState(275)
         p.GetErrorHandler().Sync(p)
-        _alt = p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 29, p.GetParserRuleContext())
-
-        for _alt != 2 &amp;&amp; _alt != antlr.ATNInvalidAltNumber </span><span class="cov8" title="1">{
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">_alt = p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 29, p.GetParserRuleContext())
+        if p.HasError() </span><span class="cov0" title="0">{
+                goto errorExit</span>
+        }
+        <span class="cov8" title="1">for _alt != 2 &amp;&amp; _alt != antlr.ATNInvalidAltNumber </span><span class="cov8" title="1">{
                 if _alt == 1 </span><span class="cov8" title="1">{
                         if p.GetParseListeners() != nil </span><span class="cov8" title="1">{
                                 p.TriggerExitRuleEvent()
@@ -42356,19 +42565,28 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                         <span class="cov8" title="1">_prevctx = localctx
                         p.SetState(273)
                         p.GetErrorHandler().Sync(p)
-                        switch p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 28, p.GetParserRuleContext()) </span>{
+                        if p.HasError() </span><span class="cov0" title="0">{
+                                goto errorExit</span>
+                        }
+
+                        <span class="cov8" title="1">switch p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 28, p.GetParserRuleContext()) </span>{
                         case 1:<span class="cov0" title="0">
                                 localctx = NewExprContext(p, _parentctx, _parentState)
                                 p.PushNewRecursionContext(localctx, _startState, SLQParserRULE_expr)
                                 p.SetState(248)
 
                                 if !(p.Precpred(p.GetParserRuleContext(), 8)) </span><span class="cov0" title="0">{
-                                        panic(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 8)", ""))</span>
+                                        p.SetError(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 8)", ""))
+                                        goto errorExit</span>
                                 }
                                 <span class="cov0" title="0">{
                                         p.SetState(249)
                                         p.Match(SLQParserT__9)
-                                }</span>
+                                        if p.HasError() </span><span class="cov0" title="0">{
+                                                // Recognition error - abort rule
+                                                goto errorExit</span>
+                                        }
+                                }
                                 <span class="cov0" title="0">{
                                         p.SetState(250)
                                         p.expr(9)
@@ -42380,7 +42598,8 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                                 p.SetState(251)
 
                                 if !(p.Precpred(p.GetParserRuleContext(), 7)) </span><span class="cov0" title="0">{
-                                        panic(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 7)", ""))</span>
+                                        p.SetError(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 7)", ""))
+                                        goto errorExit</span>
                                 }
                                 <span class="cov8" title="1">{
                                         p.SetState(252)
@@ -42404,7 +42623,8 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                                 p.SetState(254)
 
                                 if !(p.Precpred(p.GetParserRuleContext(), 6)) </span><span class="cov0" title="0">{
-                                        panic(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 6)", ""))</span>
+                                        p.SetError(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 6)", ""))
+                                        goto errorExit</span>
                                 }
                                 <span class="cov8" title="1">{
                                         p.SetState(255)
@@ -42428,7 +42648,8 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                                 p.SetState(257)
 
                                 if !(p.Precpred(p.GetParserRuleContext(), 5)) </span><span class="cov0" title="0">{
-                                        panic(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 5)", ""))</span>
+                                        p.SetError(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 5)", ""))
+                                        goto errorExit</span>
                                 }
                                 <span class="cov0" title="0">{
                                         p.SetState(258)
@@ -42452,7 +42673,8 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                                 p.SetState(260)
 
                                 if !(p.Precpred(p.GetParserRuleContext(), 4)) </span><span class="cov0" title="0">{
-                                        panic(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 4)", ""))</span>
+                                        p.SetError(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 4)", ""))
+                                        goto errorExit</span>
                                 }
                                 <span class="cov8" title="1">{
                                         p.SetState(261)
@@ -42476,28 +42698,41 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                                 p.SetState(263)
 
                                 if !(p.Precpred(p.GetParserRuleContext(), 3)) </span><span class="cov0" title="0">{
-                                        panic(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 3)", ""))</span>
+                                        p.SetError(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 3)", ""))
+                                        goto errorExit</span>
                                 }
                                 <span class="cov8" title="1">p.SetState(267)
                                 p.GetErrorHandler().Sync(p)
+                                if p.HasError() </span><span class="cov0" title="0">{
+                                        goto errorExit</span>
+                                }
 
-                                switch p.GetTokenStream().LA(1) </span>{
+                                <span class="cov8" title="1">switch p.GetTokenStream().LA(1) </span>{
                                 case SLQParserEQ:<span class="cov8" title="1">
                                         </span><span class="cov8" title="1">{
                                                 p.SetState(264)
                                                 p.Match(SLQParserEQ)
-                                        }</span>
+                                                if p.HasError() </span><span class="cov0" title="0">{
+                                                        // Recognition error - abort rule
+                                                        goto errorExit</span>
+                                                }
+                                        }
 
                                 case SLQParserNEQ:<span class="cov0" title="0">
                                         </span><span class="cov0" title="0">{
                                                 p.SetState(265)
                                                 p.Match(SLQParserNEQ)
-                                        }</span>
+                                                if p.HasError() </span><span class="cov0" title="0">{
+                                                        // Recognition error - abort rule
+                                                        goto errorExit</span>
+                                                }
+                                        }
 
                                 case SLQParserT__2, SLQParserT__3, SLQParserT__4, SLQParserT__5, SLQParserT__16, SLQParserT__17, SLQParserPROPRIETARY_FUNC_NAME, SLQParserORDER_ASC, SLQParserORDER_DESC, SLQParserARG, SLQParserNULL, SLQParserLPAR, SLQParserNN, SLQParserNUMBER, SLQParserNAME, SLQParserSTRING:<span class="cov0" title="0"></span>
 
                                 default:<span class="cov0" title="0">
-                                        panic(antlr.NewNoViableAltException(p, nil, nil, nil, nil, nil))</span>
+                                        p.SetError(antlr.NewNoViableAltException(p, nil, nil, nil, nil, nil))
+                                        goto errorExit</span>
                                 }
                                 <span class="cov8" title="1">{
                                         p.SetState(269)
@@ -42510,26 +42745,49 @@ func (p *SLQParser) expr(_p int) (localctx IExprContext) <span class="cov8" titl
                                 p.SetState(270)
 
                                 if !(p.Precpred(p.GetParserRuleContext(), 2)) </span><span class="cov0" title="0">{
-                                        panic(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 2)", ""))</span>
+                                        p.SetError(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 2)", ""))
+                                        goto errorExit</span>
                                 }
                                 <span class="cov0" title="0">{
                                         p.SetState(271)
                                         p.Match(SLQParserT__15)
-                                }</span>
+                                        if p.HasError() </span><span class="cov0" title="0">{
+                                                // Recognition error - abort rule
+                                                goto errorExit</span>
+                                        }
+                                }
                                 <span class="cov0" title="0">{
                                         p.SetState(272)
                                         p.expr(3)
                                 }</span>
 
+                        case antlr.ATNInvalidAltNumber:<span class="cov0" title="0">
+                                goto errorExit</span>
                         }
 
                 }
                 <span class="cov8" title="1">p.SetState(277)
                 p.GetErrorHandler().Sync(p)
-                _alt = p.GetInterpreter().AdaptivePredict(p.GetTokenStream(), 29, p.GetParserRuleContext())</span>
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
+                <span class="cov8" title="1">_alt = p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 29, p.GetParserRuleContext())
+                if p.HasError() </span><span class="cov0" title="0">{
+                        goto errorExit</span>
+                }
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.UnrollRecursionContexts(_parentctx)
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // ILiteralContext is an interface to support dynamic dispatch.
@@ -42550,15 +42808,20 @@ type ILiteralContext interface {
 }
 
 type LiteralContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyLiteralContext() *LiteralContext <span class="cov0" title="0">{
         var p = new(LiteralContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_literal
         return p
+}</span>
+
+func InitEmptyLiteralContext(p *LiteralContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_literal
 }</span>
 
 func (*LiteralContext) IsLiteralContext() {<span class="cov0" title="0">}</span>
@@ -42566,7 +42829,7 @@ func (*LiteralContext) IsLiteralContext() {<span class="cov0" title="0">}</span>
 func NewLiteralContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *LiteralContext <span class="cov8" title="1">{
         var p = new(LiteralContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_literal
@@ -42623,30 +42886,11 @@ func (s *LiteralContext) Accept(visitor antlr.ParseTreeVisitor) interface{} <spa
 }
 
 func (p *SLQParser) Literal() (localctx ILiteralContext) <span class="cov8" title="1">{
-        this := p
-        _ = this
-
         localctx = NewLiteralContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 50, SLQParserRULE_literal)
         var _la int
 
-        defer func() </span><span class="cov8" title="1">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov8" title="1">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov8" title="1">{
                 p.SetState(278)
                 _la = p.GetTokenStream().LA(1)
@@ -42659,7 +42903,17 @@ func (p *SLQParser) Literal() (localctx ILiteralContext) <span class="cov8" titl
                 }</span>
         }
 
-        <span class="cov8" title="1">return localctx</span>
+errorExit:
+        <span class="cov8" title="1">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov8" title="1">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 // IUnaryOperatorContext is an interface to support dynamic dispatch.
@@ -42678,15 +42932,20 @@ type IUnaryOperatorContext interface {
 }
 
 type UnaryOperatorContext struct {
-        *antlr.BaseParserRuleContext
+        antlr.BaseParserRuleContext
         parser antlr.Parser
 }
 
 func NewEmptyUnaryOperatorContext() *UnaryOperatorContext <span class="cov0" title="0">{
         var p = new(UnaryOperatorContext)
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(nil, -1)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
         p.RuleIndex = SLQParserRULE_unaryOperator
         return p
+}</span>
+
+func InitEmptyUnaryOperatorContext(p *UnaryOperatorContext) <span class="cov0" title="0">{
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, nil, -1)
+        p.RuleIndex = SLQParserRULE_unaryOperator
 }</span>
 
 func (*UnaryOperatorContext) IsUnaryOperatorContext() {<span class="cov0" title="0">}</span>
@@ -42694,7 +42953,7 @@ func (*UnaryOperatorContext) IsUnaryOperatorContext() {<span class="cov0" title=
 func NewUnaryOperatorContext(parser antlr.Parser, parent antlr.ParserRuleContext, invokingState int) *UnaryOperatorContext <span class="cov0" title="0">{
         var p = new(UnaryOperatorContext)
 
-        p.BaseParserRuleContext = antlr.NewBaseParserRuleContext(parent, invokingState)
+        antlr.InitBaseParserRuleContext(&amp;p.BaseParserRuleContext, parent, invokingState)
 
         p.parser = parser
         p.RuleIndex = SLQParserRULE_unaryOperator
@@ -42743,30 +43002,11 @@ func (s *UnaryOperatorContext) Accept(visitor antlr.ParseTreeVisitor) interface{
 }
 
 func (p *SLQParser) UnaryOperator() (localctx IUnaryOperatorContext) <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         localctx = NewUnaryOperatorContext(p, p.GetParserRuleContext(), p.GetState())
         p.EnterRule(localctx, 52, SLQParserRULE_unaryOperator)
         var _la int
 
-        defer func() </span><span class="cov0" title="0">{
-                p.ExitRule()
-        }</span>()
-
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
-                if err := recover(); err != nil </span><span class="cov0" title="0">{
-                        if v, ok := err.(antlr.RecognitionException); ok </span><span class="cov0" title="0">{
-                                localctx.SetException(v)
-                                p.GetErrorHandler().ReportError(p, v)
-                                p.GetErrorHandler().Recover(p, v)
-                        }</span> else<span class="cov0" title="0"> {
-                                panic(err)</span>
-                        }
-                }
-        }()
-
-        <span class="cov0" title="0">p.EnterOuterAlt(localctx, 1)
+        p.EnterOuterAlt(localctx, 1)
         </span><span class="cov0" title="0">{
                 p.SetState(280)
                 _la = p.GetTokenStream().LA(1)
@@ -42779,7 +43019,17 @@ func (p *SLQParser) UnaryOperator() (localctx IUnaryOperatorContext) <span class
                 }</span>
         }
 
-        <span class="cov0" title="0">return localctx</span>
+errorExit:
+        <span class="cov0" title="0">if p.HasError() </span><span class="cov0" title="0">{
+                v := p.GetError()
+                localctx.SetException(v)
+                p.GetErrorHandler().ReportError(p, v)
+                p.GetErrorHandler().Recover(p, v)
+                p.SetError(nil)
+        }</span>
+        <span class="cov0" title="0">p.ExitRule()
+        return localctx
+        goto errorExit</span> // Trick to prevent compiler error if the label is not used
 }
 
 func (p *SLQParser) Sempred(localctx antlr.RuleContext, ruleIndex, predIndex int) bool <span class="cov0" title="0">{
@@ -42797,9 +43047,6 @@ func (p *SLQParser) Sempred(localctx antlr.RuleContext, ruleIndex, predIndex int
 }
 
 func (p *SLQParser) Expr_Sempred(localctx antlr.RuleContext, predIndex int) bool <span class="cov0" title="0">{
-        this := p
-        _ = this
-
         switch predIndex </span>{
         case 0:<span class="cov0" title="0">
                 return p.Precpred(p.GetParserRuleContext(), 8)</span>
@@ -42838,7 +43085,7 @@ import (
         "github.com/neilotoole/sq/libsq/ast/internal/slq"
         "github.com/neilotoole/sq/libsq/core/errz"
 
-        "github.com/antlr/antlr4/runtime/Go/antlr/v4"
+        "github.com/antlr4-go/antlr/v4"
 )
 
 // VisitJoin implements slq.SLQVisitor.
@@ -43156,7 +43403,7 @@ import (
         "reflect"
         "strings"
 
-        "github.com/antlr/antlr4/runtime/Go/antlr/v4"
+        "github.com/antlr4-go/antlr/v4"
 )
 
 // Node is an AST node.
@@ -43695,7 +43942,7 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg/lga"
         "github.com/neilotoole/sq/libsq/core/stringz"
 
-        "github.com/antlr/antlr4/runtime/Go/antlr/v4"
+        "github.com/antlr4-go/antlr/v4"
         "github.com/neilotoole/sq/libsq/ast/internal/slq"
 )
 
@@ -43724,6 +43971,8 @@ func parseSLQ(log *slog.Logger, input string) (*slq.QueryContext, error) <span c
         <span class="cov8" title="1">return qCtx.(*slq.QueryContext), nil</span>
 }
 
+var _ antlr.ErrorListener = (*antlrErrorListener)(nil)
+
 type antlrErrorListener struct {
         log      *slog.Logger
         name     string
@@ -43731,6 +43980,48 @@ type antlrErrorListener struct {
         warnings []string
         err      error
 }
+
+// SyntaxError implements antlr.ErrorListener.
+//
+//nolint:revive
+func (el *antlrErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol interface{},
+        line, column int, msg string, e antlr.RecognitionException,
+) <span class="cov0" title="0">{
+        text := fmt.Sprintf("%s: syntax error: [%d:%d] %s", el.name, line, column, msg)
+        el.errs = append(el.errs, text)
+}</span>
+
+// ReportAmbiguity implements antlr.ErrorListener.
+//
+//nolint:revive
+func (el *antlrErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA,
+        startIndex, stopIndex int, exact bool, ambigAlts *antlr.BitSet, configs *antlr.ATNConfigSet,
+) <span class="cov8" title="1">{
+        tok := recognizer.GetCurrentToken()
+        text := fmt.Sprintf("%s: syntax ambiguity: [%d:%d]", el.name, startIndex, stopIndex)
+        text = text + "  &gt;&gt;" + tok.GetText() + "&lt;&lt;"
+        el.warnings = append(el.warnings, text)
+}</span>
+
+// ReportAttemptingFullContext implements antlr.ErrorListener.
+//
+//nolint:revive
+func (el *antlrErrorListener) ReportAttemptingFullContext(recognizer antlr.Parser, dfa *antlr.DFA,
+        startIndex, stopIndex int, conflictingAlts *antlr.BitSet, configs *antlr.ATNConfigSet,
+) <span class="cov8" title="1">{
+        text := fmt.Sprintf("%s: attempting full context: [%d:%d]", el.name, startIndex, stopIndex)
+        el.warnings = append(el.warnings, text)
+}</span>
+
+// ReportContextSensitivity implements antlr.ErrorListener.
+//
+//nolint:revive
+func (el *antlrErrorListener) ReportContextSensitivity(recognizer antlr.Parser, dfa *antlr.DFA,
+        startIndex, stopIndex, prediction int, configs *antlr.ATNConfigSet,
+) <span class="cov8" title="1">{
+        text := fmt.Sprintf("%s: context sensitivity: [%d:%d]", el.name, startIndex, stopIndex)
+        el.warnings = append(el.warnings, text)
+}</span>
 
 func (el *antlrErrorListener) error() error <span class="cov8" title="1">{
         if el.err == nil &amp;&amp; len(el.errs) &gt; 0 </span><span class="cov0" title="0">{
@@ -43752,52 +44043,11 @@ func (el *antlrErrorListener) String() string <span class="cov0" title="0">{
         return strings.Join(strs, "\n")</span>
 }
 
-// SyntaxError implements antlr.ErrorListener.
-//
-//nolint:revive
-func (el *antlrErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol any,
-        line, column int, msg string, e antlr.RecognitionException,
-) <span class="cov0" title="0">{
-        text := fmt.Sprintf("%s: syntax error: [%d:%d] %s", el.name, line, column, msg)
-        el.errs = append(el.errs, text)
-}</span>
-
-// ReportAmbiguity implements antlr.ErrorListener.
-//
-//nolint:revive
-func (el *antlrErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA,
-        startIndex, stopIndex int, exact bool, ambigAlts *antlr.BitSet, configs antlr.ATNConfigSet,
-) <span class="cov8" title="1">{
-        tok := recognizer.GetCurrentToken()
-        text := fmt.Sprintf("%s: syntax ambiguity: [%d:%d]", el.name, startIndex, stopIndex)
-        text = text + "  &gt;&gt;" + tok.GetText() + "&lt;&lt;"
-        el.warnings = append(el.warnings, text)
-}</span>
-
-// ReportAttemptingFullContext implements antlr.ErrorListener.
-//
-//nolint:revive
-func (el *antlrErrorListener) ReportAttemptingFullContext(recognizer antlr.Parser, dfa *antlr.DFA,
-        startIndex, stopIndex int, conflictingAlts *antlr.BitSet, configs antlr.ATNConfigSet,
-) <span class="cov8" title="1">{
-        text := fmt.Sprintf("%s: attempting full context: [%d:%d]", el.name, startIndex, stopIndex)
-        el.warnings = append(el.warnings, text)
-}</span>
-
-// ReportContextSensitivity implements antlr.ErrorListener.
-//
-//nolint:revive
-func (el *antlrErrorListener) ReportContextSensitivity(recognizer antlr.Parser,
-        dfa *antlr.DFA, startIndex, stopIndex, prediction int, configs antlr.ATNConfigSet,
-) <span class="cov8" title="1">{
-        text := fmt.Sprintf("%s: context sensitivity: [%d:%d]", el.name, startIndex, stopIndex)
-        el.warnings = append(el.warnings, text)
-}</span>
-
 // parseError represents an error in lexing/parsing input.
 type parseError struct {
         msg string
-        // TODO: parse error should include more detail, such as the offending token, position, etc.
+        // TODO: parse error should include more detail, such as
+        // the offending token, position, etc.
 }
 
 // Error implements error.
@@ -45045,7 +45295,7 @@ import (
         "reflect"
         "strings"
 
-        "github.com/antlr/antlr4/runtime/Go/antlr/v4"
+        "github.com/antlr4-go/antlr/v4"
         "github.com/neilotoole/sq/libsq/ast/internal/slq"
 )
 
@@ -45241,7 +45491,7 @@ import (
 
         "github.com/neilotoole/sq/libsq/core/stringz"
 
-        "github.com/antlr/antlr4/runtime/Go/antlr/v4"
+        "github.com/antlr4-go/antlr/v4"
 
         "github.com/neilotoole/sq/libsq/ast/internal/slq"
 )
