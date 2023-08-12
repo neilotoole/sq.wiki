@@ -22121,7 +22121,7 @@ type table struct {
         tblImpl *internal.Table
 }
 
-func (t *table) renderResultCell(knd kind.Kind, val any) string <span class="cov8" title="1">{ //nolint:funlen,cyclop,gocognit,gocyclo
+func (t *table) renderResultCell(knd kind.Kind, val any) string <span class="cov8" title="1">{ //nolint:funlen,cyclop,gocyclo
         switch val := val.(type) </span>{
         case nil:<span class="cov0" title="0">
                 return t.sprintNull()</span>
@@ -35506,7 +35506,6 @@ func syncColNamesKinds(colNames []string, colKinds []kind.Kind) (names []string,
 func rowToRecord(log *slog.Logger, destColKinds []kind.Kind, row *xlsx.Row, sheetName string, rowIndex int) []any <span class="cov8" title="1">{
         vals := make([]any, len(destColKinds))
         for j, cell := range row.Cells </span><span class="cov8" title="1">{
-
                 log = log.With("sheet", sheetName, "cell", fmt.Sprintf("%d:%d", rowIndex, j))
 
                 if j &gt;= len(vals) </span><span class="cov0" title="0">{
