@@ -2924,6 +2924,7 @@ func execGenerateMan(cmd *cobra.Command, _ []string) error <span class="cov0" ti
 		<pre class="file" id="file16" style="display: none">package cli
 
 import (
+        "slices"
         "strings"
 
         "github.com/neilotoole/sq/cli/run"
@@ -2931,8 +2932,6 @@ import (
         "github.com/neilotoole/sq/cli/flag"
 
         "github.com/neilotoole/sq/libsq/core/stringz"
-
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/source"
@@ -3720,6 +3719,7 @@ func execScratch(cmd *cobra.Command, args []string) error <span class="cov0" tit
 import (
         "context"
         "fmt"
+        "slices"
         "strings"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
@@ -3730,7 +3730,6 @@ import (
 
         "github.com/neilotoole/sq/cli/flag"
         "github.com/neilotoole/sq/drivers/csv"
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/libsq/core/lg/lgm"
 
@@ -5109,6 +5108,7 @@ func MarshalDirective(directive cobra.ShellCompDirective) []string <span class="
 
 import (
         "context"
+        "slices"
         "strings"
         "time"
 
@@ -5125,8 +5125,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/options"
 
         "github.com/neilotoole/sq/libsq/core/lg/lga"
-
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/libsq/core/lg"
 
@@ -5691,6 +5689,7 @@ import (
         "net/url"
         "os"
         "path/filepath"
+        "slices"
         "strconv"
         "strings"
 
@@ -5703,7 +5702,6 @@ import (
         "github.com/neilotoole/sq/cli/run"
         "github.com/neilotoole/sq/libsq/core/lg"
         "github.com/neilotoole/sq/libsq/driver"
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/drivers/mysql"
         "github.com/neilotoole/sq/drivers/postgres"
@@ -7540,6 +7538,7 @@ import (
         "bytes"
         "context"
         "fmt"
+        "slices"
         "time"
 
         "github.com/neilotoole/sq/libsq/core/options"
@@ -7550,7 +7549,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/lg"
 
         "github.com/samber/lo"
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/cli/diff/internal/go-udiff"
         "github.com/neilotoole/sq/cli/diff/internal/go-udiff/myers"
@@ -10242,10 +10240,9 @@ func renderDBProperties2YAML(props map[string]any) (string, error) <span class="
 import (
         "context"
         "fmt"
+        "slices"
 
         "github.com/samber/lo"
-
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/cli/diff/internal/go-udiff"
         "github.com/neilotoole/sq/cli/diff/internal/go-udiff/myers"
@@ -10428,12 +10425,6 @@ func buildDBPropsDiff(cfg *Config, sd1, sd2 *sourceData) (*dbPropsDiff, error) <
                 header: fmt.Sprintf("sq diff --dbprops %s %s", sd1.handle, sd2.handle),
                 diff:   unified,
         }, nil</span>
-}
-
-func sortTables(tbls []*source.TableMetadata) <span class="cov0" title="0">{ //nolint:unused
-        slices.SortFunc(tbls, func(a, b *source.TableMetadata) bool </span><span class="cov0" title="0">{
-                return a.FQName &lt; b.FQName
-        }</span>)
 }
 
 func fetchSourceMeta(ctx context.Context, ru *run.Run, handle string) (*source.Source, *source.Metadata, error) <span class="cov0" title="0">{
@@ -19514,8 +19505,7 @@ func newJSONArrayTemplate(recMeta record.Meta, pr *output.Printing) ([][]byte, e
 
 import (
         "io"
-
-        "golang.org/x/exp/slices"
+        "slices"
 
         "github.com/neilotoole/sq/cli/output"
         "github.com/neilotoole/sq/libsq/source"
@@ -21279,8 +21269,10 @@ func getLines(s string) []string <span class="cov8" title="1">{
 		<pre class="file" id="file93" style="display: none">package tablew
 
 import (
+        "cmp"
         "fmt"
         "io"
+        "slices"
         "strconv"
         "strings"
 
@@ -21289,7 +21281,6 @@ import (
         "github.com/neilotoole/sq/libsq/core/kind"
 
         "github.com/samber/lo"
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/cli/output"
         "github.com/neilotoole/sq/libsq/core/stringz"
@@ -21553,12 +21544,12 @@ func (w *mdWriter) doSourceMetaFull(md *source.Metadata) error <span class="cov8
         w.tbl.reset()
 
         // Sort by type (view/table) and name
-        slices.SortFunc(md.Tables, func(a, b *source.TableMetadata) bool </span><span class="cov8" title="1">{
+        slices.SortFunc(md.Tables, func(a, b *source.TableMetadata) int </span><span class="cov8" title="1">{
                 if a.TableType == b.TableType </span><span class="cov8" title="1">{
-                        return a.Name &lt; b.Name
+                        return cmp.Compare(a.Name, b.Name)
                 }</span>
 
-                <span class="cov8" title="1">return a.TableType &lt; b.TableType</span>
+                <span class="cov8" title="1">return cmp.Compare(a.TableType, b.TableType)</span>
         })
 
         <span class="cov8" title="1">if w.tbl.pr.Verbose </span><span class="cov0" title="0">{
@@ -23093,10 +23084,9 @@ func (w *recordWriter) renderTime(fieldMeta *record.FieldMeta, val any) (string,
 
 import (
         "io"
+        "slices"
 
         "github.com/goccy/go-yaml/printer"
-
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/cli/output"
         "github.com/neilotoole/sq/libsq/source"
@@ -35122,10 +35112,9 @@ import (
         "database/sql"
         "fmt"
         "log/slog"
+        "slices"
         "strings"
         "time"
-
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/libsq/core/options"
 
@@ -47874,10 +47863,9 @@ func HarmonizeSliceLengths[T any](a, b []T, defaultVal T) ([]T, []T) <span class
 
 import (
         "fmt"
+        "slices"
         "strconv"
         "time"
-
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/stringz"
@@ -48479,11 +48467,11 @@ import (
         "context"
         "fmt"
         "log/slog"
+        "slices"
         "sync"
         "time"
 
         "github.com/samber/lo"
-        "golang.org/x/exp/slices"
 )
 
 type contextKey struct{}
@@ -53470,12 +53458,13 @@ func buildQueryModel(qc *QueryContext, a *ast.AST) (*queryModel, error) <span cl
 		<pre class="file" id="file223" style="display: none">package source
 
 import (
+        "cmp"
         "encoding/json"
+        "slices"
         "strings"
         "sync"
 
         "github.com/samber/lo"
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/libsq/core/errz"
         "github.com/neilotoole/sq/libsq/core/stringz"
@@ -54520,32 +54509,32 @@ func VerifyIntegrity(coll *Collection) (repaired bool, err error) <span class="c
 
 // Sort sorts a slice of sources by handle.
 func Sort(srcs []*Source) <span class="cov8" title="1">{
-        slices.SortFunc(srcs, func(a, b *Source) bool </span><span class="cov8" title="1">{
+        slices.SortFunc(srcs, func(a, b *Source) int </span><span class="cov8" title="1">{
                 switch </span>{
                 case a == nil &amp;&amp; b == nil:<span class="cov0" title="0">
-                        return false</span>
+                        return 0</span>
                 case a == nil:<span class="cov0" title="0">
-                        return true</span>
+                        return -1</span>
                 case b == nil:<span class="cov0" title="0">
-                        return false</span>
+                        return 1</span>
                 default:<span class="cov8" title="1">
-                        return a.Handle &lt; b.Handle</span>
+                        return cmp.Compare(a.Handle, b.Handle)</span>
                 }
         })
 }
 
 // SortGroups sorts a slice of groups by name.
 func SortGroups(groups []*Group) <span class="cov0" title="0">{
-        slices.SortFunc(groups, func(a, b *Group) bool </span><span class="cov0" title="0">{
+        slices.SortFunc(groups, func(a, b *Group) int </span><span class="cov0" title="0">{
                 switch </span>{
                 case a == nil &amp;&amp; b == nil:<span class="cov0" title="0">
-                        return false</span>
+                        return 0</span>
                 case a == nil:<span class="cov0" title="0">
-                        return true</span>
+                        return -1</span>
                 case b == nil:<span class="cov0" title="0">
-                        return false</span>
+                        return 1</span>
                 default:<span class="cov0" title="0">
-                        return a.Name &lt; b.Name</span>
+                        return cmp.Compare(a.Name, b.Name)</span>
                 }
         })
 }
@@ -55214,11 +55203,10 @@ func TempDirFile(filename string) (dir, file string, err error) <span class="cov
 import (
         "fmt"
         "regexp"
+        "slices"
         "strconv"
         "strings"
         "unicode"
-
-        "golang.org/x/exp/slices"
 
         "github.com/neilotoole/sq/libsq/core/stringz"
 
