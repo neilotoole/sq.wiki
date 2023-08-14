@@ -347,7 +347,7 @@
 				
 				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/detect.go (75.6%)</option>
 				
-				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (69.3%)</option>
+				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (66.8%)</option>
 				
 				<option value="file147">github.com/neilotoole/sq/drivers/xlsx/iter.go (76.7%)</option>
 				
@@ -35686,10 +35686,24 @@ func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns [
                 <span class="cov8" title="1">typ := cellTypes[coli]
                 switch typ </span>{
                 case excelize.CellTypeBool:<span class="cov0" title="0">
-                        if b, err := stringz.ParseBool(str); err == nil </span><span class="cov0" title="0">{
+                        if str == "" </span><span class="cov0" title="0">{
+                                vals[coli] = nil
+                                continue</span>
+                        }
+
+                        <span class="cov0" title="0">b, err := stringz.ParseBool(str)
+                        if err == nil </span><span class="cov0" title="0">{
                                 vals[coli] = b
                                 continue</span>
                         }
+
+                        <span class="cov0" title="0">log.Warn("Failed to parse allegedly bool cell; using string value",
+                                laSheet, sheetName,
+                                "cell", fmt.Sprintf("%d:%d", rowi, coli),
+                                lga.Val, str,
+                        )
+
+                        vals[coli] = str</span>
 
                 case excelize.CellTypeNumber:<span class="cov0" title="0">
                         if cells[coli] == "" </span><span class="cov0" title="0">{
@@ -35710,14 +35724,13 @@ func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns [
 
                         // it's not an int, it's not a float, it's not empty string;
                         // just give up and make it a string.
-                        <span class="cov0" title="0">log.Warn("Failed to determine type of numeric cell",
+                        <span class="cov0" title="0">log.Warn("Failed to determine type of numeric cell; using string val",
                                 laSheet, sheetName,
                                 "cell", fmt.Sprintf("%d:%d", rowi, coli),
                                 lga.Val, str,
                         )
 
                         vals[coli] = str</span>
-                        // FIXME: prob should return an error here?
                 case excelize.CellTypeFormula, excelize.CellTypeError:<span class="cov0" title="0">
                         if str == "" </span><span class="cov0" title="0">{
                                 if destColKinds[coli] != kind.Text </span><span class="cov0" title="0">{
@@ -35725,7 +35738,6 @@ func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns [
                                         continue</span>
                                 }
                         }
-
                         <span class="cov0" title="0">vals[coli] = str</span>
                 case excelize.CellTypeDate:<span class="cov0" title="0">
                         // It seems that the excelize library doesn't really return
@@ -35733,8 +35745,11 @@ func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns [
                         // supposed to work). The cell type seems to usually be
                         // excelize.CellTypeUnset, even when we're expecting a date
                         // from the sheet.
-                        vals[coli] = str</span>
-
+                        if str == "" </span><span class="cov0" title="0">{
+                                vals[coli] = nil
+                                continue</span>
+                        }
+                        <span class="cov0" title="0">vals[coli] = str</span>
                 case excelize.CellTypeUnset, excelize.CellTypeSharedString, excelize.CellTypeInlineString:<span class="cov8" title="1">
                         if str == "" </span><span class="cov8" title="1">{
                                 vals[coli] = nil
