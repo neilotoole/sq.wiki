@@ -347,7 +347,7 @@
 				
 				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/detect.go (75.6%)</option>
 				
-				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (70.5%)</option>
+				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (69.3%)</option>
 				
 				<option value="file147">github.com/neilotoole/sq/drivers/xlsx/iter.go (76.7%)</option>
 				
@@ -455,7 +455,7 @@
 				
 				<option value="file199">github.com/neilotoole/sq/libsq/core/lg/userlogdir/userlogdir.go (40.0%)</option>
 				
-				<option value="file200">github.com/neilotoole/sq/libsq/core/loz/loz.go (97.9%)</option>
+				<option value="file200">github.com/neilotoole/sq/libsq/core/loz/loz.go (98.0%)</option>
 				
 				<option value="file201">github.com/neilotoole/sq/libsq/core/options/opt.go (78.5%)</option>
 				
@@ -35718,16 +35718,15 @@ func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns [
 
                         vals[coli] = str</span>
                         // FIXME: prob should return an error here?
-                case excelize.CellTypeInlineString, excelize.CellTypeSharedString,
-                        excelize.CellTypeFormula, excelize.CellTypeError:<span class="cov8" title="1">
-                        if str == "" </span><span class="cov8" title="1">{
+                case excelize.CellTypeFormula, excelize.CellTypeError:<span class="cov0" title="0">
+                        if str == "" </span><span class="cov0" title="0">{
                                 if destColKinds[coli] != kind.Text </span><span class="cov0" title="0">{
                                         vals[coli] = nil
                                         continue</span>
                                 }
                         }
 
-                        <span class="cov8" title="1">vals[coli] = str</span>
+                        <span class="cov0" title="0">vals[coli] = str</span>
                 case excelize.CellTypeDate:<span class="cov0" title="0">
                         // It seems that the excelize library doesn't really return
                         // the cell type as expected (or maybe we don't grok how it's
@@ -35736,7 +35735,7 @@ func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns [
                         // from the sheet.
                         vals[coli] = str</span>
 
-                case excelize.CellTypeUnset:<span class="cov8" title="1">
+                case excelize.CellTypeUnset, excelize.CellTypeSharedString, excelize.CellTypeInlineString:<span class="cov8" title="1">
                         if str == "" </span><span class="cov8" title="1">{
                                 vals[coli] = nil
                                 continue</span>
@@ -47577,8 +47576,11 @@ func detectKindDate(s string) (ok bool, format string) <span class="cov8" title=
                 "01-02-06",
                 "01-02-2006",
                 "02-Jan-2006",
+                "2-Jan-2006",
                 "Jan _2, 2006",
                 timez.ExcelLongDate,
+                "January 2, 2006",
+                "_2/Jan/06",
         }
         var err error
 
@@ -48289,6 +48291,16 @@ func AlignMatrixWidth[T any](a [][]T, defaultVal T) <span class="cov8" title="1"
                 }</span>
                 <span class="cov8" title="1">a[i] = row</span>
         }
+}
+
+// Make works like the runtime make func, but it also fills
+// the slice with val.
+func Make[T any](count int, val T) []T <span class="cov8" title="1">{
+        a := make([]T, count)
+        for i := range a </span><span class="cov8" title="1">{
+                a[i] = val
+        }</span>
+        <span class="cov8" title="1">return a</span>
 }
 </pre>
 		
