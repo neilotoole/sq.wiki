@@ -345,9 +345,9 @@
 				
 				<option value="file144">github.com/neilotoole/sq/drivers/xlsx/database.go (79.6%)</option>
 				
-				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/detect.go (75.6%)</option>
+				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/detect.go (73.3%)</option>
 				
-				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (76.8%)</option>
+				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (73.9%)</option>
 				
 				<option value="file147">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (75.0%)</option>
 				
@@ -433,7 +433,7 @@
 				
 				<option value="file188">github.com/neilotoole/sq/libsq/core/errz/errz.go (86.4%)</option>
 				
-				<option value="file189">github.com/neilotoole/sq/libsq/core/errz/errz_types.go (87.5%)</option>
+				<option value="file189">github.com/neilotoole/sq/libsq/core/errz/errz_types.go (82.4%)</option>
 				
 				<option value="file190">github.com/neilotoole/sq/libsq/core/errz/stack.go (28.8%)</option>
 				
@@ -523,7 +523,7 @@
 				
 				<option value="file233">github.com/neilotoole/sq/testh/sakila/sakila.go (88.9%)</option>
 				
-				<option value="file234">github.com/neilotoole/sq/testh/testh.go (90.3%)</option>
+				<option value="file234">github.com/neilotoole/sq/testh/testh.go (87.6%)</option>
 				
 				<option value="file235">github.com/neilotoole/sq/testh/tutil/tutil.go (76.0%)</option>
 				
@@ -35104,7 +35104,7 @@ func DetectXLSX(ctx context.Context, openFn source.FileOpenFunc) (detected sourc
 }
 
 func detectHeaderRow(ctx context.Context, sheet *xSheet) (hasHeader bool, err error) <span class="cov8" title="1">{
-        if len(sheet.sampleRows) &lt; 2 </span><span class="cov8" title="1">{
+        if len(sheet.sampleRows) &lt; 2 </span><span class="cov0" title="0">{
                 // If zero records, obviously no header row.
                 // If one record... well, is there any way of determining if
                 // it's a header row or not? Probably best to treat it as a data row.
@@ -35186,6 +35186,8 @@ import (
         "strings"
         "time"
 
+        "github.com/samber/lo"
+
         "github.com/neilotoole/sq/libsq/core/loz"
 
         "github.com/xuri/excelize/v2"
@@ -35230,8 +35232,8 @@ type xSheet struct {
         file       *excelize.File
         name       string
         sampleRows [][]string
-        // maxCols is the width (in cells) of the widest row
-        maxCols int
+        // sampleRowsMaxWidth is the width of the widest row in sampleRows.
+        sampleRowsMaxWidth int
 }
 
 func (xs *xSheet) loadSampleRows(ctx context.Context, sampleSize int) error <span class="cov8" title="1">{
@@ -35253,8 +35255,8 @@ func (xs *xSheet) loadSampleRows(ctx context.Context, sampleSize int) error <spa
                 }</span>
 
                 <span class="cov8" title="1">xs.sampleRows = append(xs.sampleRows, cells)
-                if len(cells) &gt; xs.maxCols </span><span class="cov8" title="1">{
-                        xs.maxCols = len(cells)
+                if len(cells) &gt; xs.sampleRowsMaxWidth </span><span class="cov8" title="1">{
+                        xs.sampleRowsMaxWidth = len(cells)
                 }</span>
 
                 <span class="cov8" title="1">count++</span>
@@ -35299,7 +35301,7 @@ func ingestXLSX(ctx context.Context, src *source.Source, scratchDB driver.Databa
         }</span>
 
         <span class="cov8" title="1">for _, sheetTbl := range sheetTbls </span><span class="cov8" title="1">{
-                if sheetTbl == nil </span><span class="cov8" title="1">{
+                if sheetTbl == nil </span><span class="cov0" title="0">{
                         // tblDef can be nil if its sheet is empty (has no data).
                         continue</span>
                 }
@@ -35321,7 +35323,7 @@ func ingestXLSX(ctx context.Context, src *source.Source, scratchDB driver.Databa
 
         var imported, skipped int
         for i := range sheetTbls </span><span class="cov8" title="1">{
-                if sheetTbls[i] == nil </span><span class="cov8" title="1">{
+                if sheetTbls[i] == nil </span><span class="cov0" title="0">{
                         // tblDef can be nil if its sheet is empty (has no data).
                         skipped++
                         continue</span>
@@ -35462,8 +35464,15 @@ func buildSheetTables(ctx context.Context, srcIngestHeader *bool, sheets []*xShe
 
                         <span class="cov8" title="1">sheetTbl, err := buildSheetTable(gCtx, srcIngestHeader, sheets[i])
                         if err != nil </span><span class="cov0" title="0">{
-                                return err
-                        }</span>
+                                if errz.IsErrNoData(err) </span><span class="cov0" title="0">{
+                                        // If the sheet has no data, we log it and skip it.
+                                        lg.FromContext(ctx).Warn("Excel sheet has no data",
+                                                laSheet, sheets[i].name,
+                                                lga.Err, err)
+                                        return nil
+                                }</span>
+                                <span class="cov0" title="0">return err</span>
+                        }
                         <span class="cov8" title="1">sheetTbls[i] = sheetTbl
                         return nil</span>
                 })
@@ -35473,7 +35482,10 @@ func buildSheetTables(ctx context.Context, srcIngestHeader *bool, sheets []*xShe
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">return sheetTbls, nil</span>
+        // Remove any nil sheets (which can happen if the sheet is empty).
+        <span class="cov8" title="1">sheetTbls = lo.Compact(sheetTbls)
+
+        return sheetTbls, nil</span>
 }
 
 // getSrcIngestHeader returns nil if driver.OptIngestHeader is not set,
@@ -35491,12 +35503,21 @@ func getSrcIngestHeader(o options.Options) *bool <span class="cov8" title="1">{
 // a model of the table, or an error. If the sheet is empty, (nil,nil)
 // is returned. If srcIngestHeader is nil, the function attempts
 // to detect if the sheet has a header row.
+// If the sheet has no data, errz.NoDataError is returned.
 func buildSheetTable(ctx context.Context, srcIngestHeader *bool, sheet *xSheet) (*sheetTable, error) <span class="cov8" title="1">{
         log := lg.FromContext(ctx)
 
         sampleSize := driver.OptIngestSampleSize.Get(options.FromContext(ctx))
         if err := sheet.loadSampleRows(ctx, sampleSize); err != nil </span><span class="cov0" title="0">{
                 return nil, err
+        }</span>
+
+        <span class="cov8" title="1">if len(sheet.sampleRows) == 0 </span><span class="cov0" title="0">{
+                return nil, errz.NoDataf("excel: sheet {%s} has no row data", sheet.name)
+        }</span>
+
+        <span class="cov8" title="1">if sheet.sampleRowsMaxWidth == 0 </span><span class="cov0" title="0">{
+                return nil, errz.NoDataf("excel: sheet {%s} has no column data", sheet.name)
         }</span>
 
         <span class="cov8" title="1">var hasHeader bool
@@ -35511,8 +35532,8 @@ func buildSheetTable(ctx context.Context, srcIngestHeader *bool, sheet *xSheet) 
                 <span class="cov8" title="1">log.Debug("Detect header row for sheet", laSheet, sheet.name, lga.Val, hasHeader)</span>
         }
 
-        <span class="cov8" title="1">maxCols := sheet.maxCols
-        if maxCols == 0 </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">maxCols := sheet.sampleRowsMaxWidth
+        if maxCols == 0 </span><span class="cov0" title="0">{
                 log.Warn("sheet is empty: skipping", laSheet, sheet.name)
                 return nil, nil //nolint:nilnil
         }</span>
@@ -35522,43 +35543,33 @@ func buildSheetTable(ctx context.Context, srcIngestHeader *bool, sheet *xSheet) 
         colIngestMungeFns := make([]kind.MungeFunc, maxCols)
 
         firstDataRow := 0
-        if len(sheet.sampleRows) == 0 </span><span class="cov0" title="0">{
-                // TODO: is this even reachable? That is, if sheet.Rows is empty,
-                //  then sheet.cols (checked for above) will also be empty?
 
-                // sheet has no rows
-                for i := 0; i &lt; maxCols; i++ </span><span class="cov0" title="0">{
-                        colKinds[i] = kind.Text
+        // sheet is non-empty
+
+        // Set up the column names
+        if hasHeader </span><span class="cov8" title="1">{
+                firstDataRow = 1
+                copy(colNames, sheet.sampleRows[0])
+        }</span> else<span class="cov8" title="1"> {
+                for i := 0; i &lt; maxCols; i++ </span><span class="cov8" title="1">{
                         colNames[i] = stringz.GenerateAlphaColName(i, false)
                 }</span>
+        }
+
+        // Set up the column types
+        <span class="cov8" title="1">if firstDataRow &gt;= len(sheet.sampleRows) </span><span class="cov0" title="0">{
+                // the sheet contains only one row (the header row). Let's
+                // explicitly set the column type nonetheless
+                for i := 0; i &lt; maxCols; i++ </span><span class="cov0" title="0">{
+                        colKinds[i] = kind.Text
+                }</span>
         } else<span class="cov8" title="1"> {
-                // sheet is non-empty
-
-                // Set up the column names
-                if hasHeader </span><span class="cov8" title="1">{
-                        firstDataRow = 1
-                        copy(colNames, sheet.sampleRows[0])
-                }</span> else<span class="cov8" title="1"> {
-                        for i := 0; i &lt; maxCols; i++ </span><span class="cov8" title="1">{
-                                colNames[i] = stringz.GenerateAlphaColName(i, false)
-                        }</span>
-                }
-
-                // Set up the column types
-                <span class="cov8" title="1">if firstDataRow &gt;= len(sheet.sampleRows) </span><span class="cov0" title="0">{
-                        // the sheet contains only one row (the header row). Let's
-                        // explicitly set the column type nonetheless
-                        for i := 0; i &lt; maxCols; i++ </span><span class="cov0" title="0">{
-                                colKinds[i] = kind.Text
-                        }</span>
-                } else<span class="cov8" title="1"> {
-                        // we have at least one data row, let's get the column types
-                        var err error
-                        colKinds, colIngestMungeFns, err = detectSheetColumnKinds(sheet, firstDataRow)
-                        if err != nil </span><span class="cov0" title="0">{
-                                return nil, err
-                        }</span>
-                }
+                // we have at least one data row, let's get the column types
+                var err error
+                colKinds, colIngestMungeFns, err = detectSheetColumnKinds(sheet, firstDataRow)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
         }
 
         <span class="cov8" title="1">colNames, colKinds = syncColNamesKinds(colNames, colKinds)
@@ -46201,7 +46212,7 @@ func New(message string) error <span class="cov8" title="1">{
 // Errorf formats according to a format specifier and returns the string
 // as a value that satisfies error.
 // Errorf also records the stack trace at the point it was called.
-func Errorf(format string, args ...interface{}) error <span class="cov8" title="1">{
+func Errorf(format string, args ...any) error <span class="cov8" title="1">{
         return &amp;fundamental{
                 msg:   fmt.Sprintf(format, args...),
                 stack: callers(),
@@ -46288,7 +46299,7 @@ func Wrap(err error, message string) error <span class="cov8" title="1">{
 // Wrapf returns an error annotating err with a stack trace
 // at the point Wrapf is called, and the format specifier.
 // If err is nil, Wrapf returns nil.
-func Wrapf(err error, format string, args ...interface{}) error <span class="cov8" title="1">{
+func Wrapf(err error, format string, args ...any) error <span class="cov8" title="1">{
         if err == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
@@ -46316,7 +46327,7 @@ func WithMessage(err error, message string) error <span class="cov0" title="0">{
 
 // WithMessagef annotates err with the format specifier.
 // If err is nil, WithMessagef returns nil.
-func WithMessagef(err error, format string, args ...interface{}) error <span class="cov0" title="0">{
+func WithMessagef(err error, format string, args ...any) error <span class="cov0" title="0">{
         if err == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -46501,6 +46512,39 @@ func IsErrNotExist(err error) bool <span class="cov8" title="1">{
                 return false
         }</span>
         <span class="cov8" title="1">var e *NotExistError
+        return errors.As(err, &amp;e)</span>
+}
+
+// NoDataError indicates that there's no data, e.g. an empty document.
+// This is subtly different to NotExistError, which would indicate that
+// the document doesn't exist.
+type NoDataError struct {
+        error
+}
+
+// Unwrap satisfies the stdlib errors.Unwrap function.
+func (e *NoDataError) Unwrap() error <span class="cov0" title="0">{ return e.error }</span>
+
+// NoData returns a NoDataError, or nil.
+func NoData(err error) error <span class="cov8" title="1">{
+        if err == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">return &amp;NoDataError{error: Err(err)}</span>
+}
+
+// NoDataf returns a NoDataError.
+func NoDataf(format string, args ...any) error <span class="cov8" title="1">{
+        return &amp;NoDataError{error: Errorf(format, args...)}
+}</span>
+
+// IsErrNoData returns true if err is non-nil and
+// err is or contains NoDataError.
+func IsErrNoData(err error) bool <span class="cov8" title="1">{
+        if err == nil </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">var e *NoDataError
         return errors.As(err, &amp;e)</span>
 }
 </pre>
@@ -57560,6 +57604,34 @@ func (h *Helper) Close() <span class="cov8" title="1">{
         h.cancelFn()
 }</span>
 
+// Add adds src to the helper's collection.
+func (h *Helper) Add(src *source.Source) *source.Source <span class="cov8" title="1">{
+        // This is a bit of a hack to ensure that internals are loaded: we
+        // load a known source. The loading mechanism should be refactored
+        // to not require this.
+        _ = h.Source(sakila.Pg)
+
+        h.mu.Lock()
+        defer h.mu.Unlock()
+
+        require.False(h.T, h.coll.IsExistingSource(src.Handle),
+                "source {%s} already exists", src.Handle)
+
+        require.NoError(h.T, h.coll.Add(src))
+
+        h.srcCache[src.Handle] = src
+
+        // envDiffDB is the name of the envar that controls whether the testing
+        // diffdb mechanism is executed automatically by Helper.Source.
+        const envDiffDB = "SQ_TEST_DIFFDB"
+
+        if proj.BoolEnvar(envDiffDB) </span><span class="cov0" title="0">{
+                h.DiffDB(src)
+        }</span>
+
+        <span class="cov0" title="0">return src</span>
+}
+
 // Source returns a test Source with the given handle. The source
 // is loaded from the sq config file at TestSourcesConfigPath. Variables
 // such as ${SQ_ROOT} in the config file are expanded. The same
@@ -58046,6 +58118,26 @@ func (h *Helper) Files() *source.Files <span class="cov8" title="1">{
         h.init()
         return h.files
 }</span>
+
+// SourceMetadata returns metadata for src.
+func (h *Helper) SourceMetadata(src *source.Source) (*source.Metadata, error) <span class="cov0" title="0">{
+        dbases, err := h.Databases().Open(h.Context, src)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return dbases.SourceMetadata(h.Context, false)</span>
+}
+
+// TableMetadata returns metadata for src's table.
+func (h *Helper) TableMetadata(src *source.Source, tbl string) (*source.TableMetadata, error) <span class="cov0" title="0">{
+        dbases, err := h.Databases().Open(h.Context, src)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return dbases.TableMetadata(h.Context, tbl)</span>
+}
 
 // DiffDB fails the test if src's metadata is substantially different
 // when t.Cleanup runs vs when DiffDB is invoked. Effectively DiffDB
