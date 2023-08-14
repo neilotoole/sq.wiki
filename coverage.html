@@ -169,7 +169,7 @@
 				
 				<option value="file56">github.com/neilotoole/sq/cli/options.go (83.0%)</option>
 				
-				<option value="file57">github.com/neilotoole/sq/cli/output.go (70.1%)</option>
+				<option value="file57">github.com/neilotoole/sq/cli/output.go (72.2%)</option>
 				
 				<option value="file58">github.com/neilotoole/sq/cli/output/adapter.go (72.6%)</option>
 				
@@ -191,7 +191,7 @@
 				
 				<option value="file67">github.com/neilotoole/sq/cli/output/jsonw/configwriter.go (3.4%)</option>
 				
-				<option value="file68">github.com/neilotoole/sq/cli/output/jsonw/encode.go (34.8%)</option>
+				<option value="file68">github.com/neilotoole/sq/cli/output/jsonw/encode.go (35.4%)</option>
 				
 				<option value="file69">github.com/neilotoole/sq/cli/output/jsonw/errorwriter.go (71.4%)</option>
 				
@@ -347,9 +347,9 @@
 				
 				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/detect.go (75.6%)</option>
 				
-				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (71.0%)</option>
+				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (70.5%)</option>
 				
-				<option value="file147">github.com/neilotoole/sq/drivers/xlsx/iter.go (80.0%)</option>
+				<option value="file147">github.com/neilotoole/sq/drivers/xlsx/iter.go (76.7%)</option>
 				
 				<option value="file148">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (77.8%)</option>
 				
@@ -11940,7 +11940,7 @@ func getRecordWriterFunc(f format.Format) output.NewRecordWriterFunc <span class
                 return jsonw.NewStdRecordWriter</span>
         case format.JSONA:<span class="cov0" title="0">
                 return jsonw.NewArrayRecordWriter</span>
-        case format.JSONL:<span class="cov0" title="0">
+        case format.JSONL:<span class="cov8" title="1">
                 return jsonw.NewObjectRecordWriter</span>
         case format.HTML:<span class="cov0" title="0">
                 return htmlw.NewRecordWriter</span>
@@ -12059,7 +12059,7 @@ func getFormat(cmd *cobra.Command, o options.Options) format.Format <span class=
                 fm = format.Markdown</span>
         case cmdFlagChanged(cmd, flag.Text):<span class="cov8" title="1">
                 fm = format.Text</span>
-        case cmdFlagChanged(cmd, flag.JSONL):<span class="cov0" title="0">
+        case cmdFlagChanged(cmd, flag.JSONL):<span class="cov8" title="1">
                 fm = format.JSONL</span>
         case cmdFlagChanged(cmd, flag.JSONA):<span class="cov0" title="0">
                 fm = format.JSONA</span>
@@ -13432,7 +13432,7 @@ func (e monoEncoder) doEncodeTime(b []byte, v any, fn func(time.Time) string, as
                 return append(b, "null"...), nil</span>
         case time.Time:<span class="cov8" title="1">
                 s := fn(v)
-                if asNumber </span><span class="cov0" title="0">{
+                if asNumber </span><span class="cov8" title="1">{
                         if i, err := strconv.ParseInt(s, 10, 64); err == nil </span><span class="cov0" title="0">{
                                 b = strconv.AppendInt(b, i, 10)
                                 return b, nil
@@ -35212,8 +35212,6 @@ import (
         "github.com/neilotoole/sq/libsq/driver"
 )
 
-const cellTypeString = excelize.CellTypeSharedString
-
 func errw(err error) error <span class="cov8" title="1">{
         return errz.Wrap(err, "excel")
 }</span>
@@ -35262,32 +35260,29 @@ type xSheet struct {
 }
 
 func (xs *xSheet) loadSampleRows(ctx context.Context, sampleSize int) error <span class="cov8" title="1">{
-        iter, err := newRowIter(xs.file, xs.name)
+        iter, err := xs.file.Rows(xs.name)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
         <span class="cov8" title="1">defer lg.WarnIfCloseError(lg.FromContext(ctx), msgCloseRowIter, iter)
 
+        var count int
         for iter.Next() </span><span class="cov8" title="1">{
-                if iter.Count() &gt;= sampleSize </span><span class="cov8" title="1">{
+                if count &gt;= sampleSize </span><span class="cov8" title="1">{
                         break</span>
                 }
                 <span class="cov8" title="1">var cells []string
-                var vals []string
-                var styles []int
-
-                if cells, vals, _, styles, err = iter.Row(); err != nil </span><span class="cov0" title="0">{
+                if cells, err = iter.Columns(); err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
 
-                <span class="cov8" title="1">_ = vals
-                _ = styles
-
-                xs.sampleRows = append(xs.sampleRows, cells)
+                <span class="cov8" title="1">xs.sampleRows = append(xs.sampleRows, cells)
                 if len(cells) &gt; xs.maxCols </span><span class="cov8" title="1">{
                         xs.maxCols = len(cells)
                 }</span>
+
+                <span class="cov8" title="1">count++</span>
         }
 
         <span class="cov8" title="1">loz.AlignMatrixWidth(xs.sampleRows, "")
@@ -35569,11 +35564,8 @@ func buildSheetTable(ctx context.Context, srcIngestHeader *bool, sheet *xSheet) 
                 // Set up the column names
                 if hasHeader </span><span class="cov8" title="1">{
                         firstDataRow = 1
-                        headerCells := sheet.sampleRows[0]
-                        for i := 0; i &lt; len(headerCells); i++ </span><span class="cov8" title="1">{
-                                colNames[i] = headerCells[i]
-                        }</span>
-                } else<span class="cov8" title="1"> {
+                        copy(colNames, sheet.sampleRows[0])
+                }</span> else<span class="cov8" title="1"> {
                         for i := 0; i &lt; maxCols; i++ </span><span class="cov8" title="1">{
                                 colNames[i] = stringz.GenerateAlphaColName(i, false)
                         }</span>
@@ -35671,6 +35663,8 @@ func syncColNamesKinds(colNames []string, colKinds []kind.Kind) (names []string,
         <span class="cov8" title="1">return colNames, colKinds</span>
 }
 
+// rowToRecord accepts a row (in arg cells), and converts it into an appropriate
+// format for insertion to the DB.
 func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns []kind.MungeFunc,
         sheetName string, rowi int, cells []string, cellTypes []excelize.CellType,
 ) []any <span class="cov8" title="1">{
@@ -35708,19 +35702,6 @@ func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns [
                                 vals[coli] = intVal
                                 continue</span>
                         }
-                        //if cell.IsTime() {
-                        //        t, err := cell.GetTime(false)
-                        //        if err != nil {
-                        //                log.Warn("Sheet %s[%d:%d]: failed to get Excel time: %v", sheetName, rowIndex, j, err)
-                        //                vals[j] = nil
-                        //                continue
-                        //        }
-                        //
-                        //        vals[j] = t
-                        //        continue
-                        //}
-
-                        // floatVal, err := cell.Float()
                         <span class="cov0" title="0">floatVal, err := strconv.ParseFloat(str, 64)
                         if err == nil </span><span class="cov0" title="0">{
                                 vals[coli] = floatVal
@@ -35748,7 +35729,11 @@ func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns [
 
                         <span class="cov8" title="1">vals[coli] = str</span>
                 case excelize.CellTypeDate:<span class="cov0" title="0">
-                        // TODO: parse into a time value here?
+                        // It seems that the excelize library doesn't really return
+                        // the cell type as expected (or maybe we don't grok how it's
+                        // supposed to work). The cell type seems to usually be
+                        // excelize.CellTypeUnset, even when we're expecting a date
+                        // from the sheet.
                         vals[coli] = str</span>
 
                 case excelize.CellTypeUnset:<span class="cov8" title="1">
@@ -35774,6 +35759,7 @@ func rowToRecord(ctx context.Context, destColKinds []kind.Kind, ingestMungeFns [
                                 <span class="cov8" title="1">continue</span>
                         }
 
+                        // No munge func, just set the string.
                         <span class="cov8" title="1">vals[coli] = str</span>
 
                 default:<span class="cov0" title="0">
@@ -35800,6 +35786,16 @@ const msgCloseRowIter = "Close Excel row iterator"
 // rowIter wraps excelize.Rows. Originally the iter had more functionality,
 // but has since been slimmed down. It's possible that we may get rid
 // of it entirely and use excelize.Rows directly.
+//
+// The main reason rowIter exists is because excelize.Rows returns only
+// the (string) cell values, but we're also interested in the "type" of
+// each cell. Our "Row" method looks up the cell style during iteration.
+// However, it doesn't get the style during the iteration process: it does
+// an out-of-band lookup using excelize.File.GetCellStyle. It seems likely
+// that this is inefficient and somewhat defeats the purpose of the
+// streaming iterator. Ideally excelize will be patched to add a new
+// iterator excelize.RowsInfo, where a []excelize.CellStyle will be returned
+// by that iterator's Row method.
 type rowIter struct {
         file *excelize.File
         name string
@@ -35835,7 +35831,7 @@ func (ri *rowIter) Next() bool <span class="cov8" title="1">{
 }
 
 // Count returns the row index of the iterator.
-func (ri *rowIter) Count() int <span class="cov8" title="1">{
+func (ri *rowIter) Count() int <span class="cov0" title="0">{
         return ri.rowi
 }</span>
 
@@ -35867,6 +35863,8 @@ func (ri *rowIter) Row() (cols, vals []string, types []excelize.CellType, styles
                         return nil, nil, nil, nil, errw(err)
                 }</span>
 
+                // See comment on rowIter type: this is an ugly way to get
+                // the cell type.
                 <span class="cov8" title="1">types[i], err = ri.file.GetCellType(ri.name, cell)
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, nil, nil, nil, errw(err)
@@ -35875,7 +35873,6 @@ func (ri *rowIter) Row() (cols, vals []string, types []excelize.CellType, styles
                 <span class="cov8" title="1">if styles[i], err = ri.file.GetCellStyle(ri.name, cell); err != nil </span><span class="cov0" title="0">{
                         return nil, nil, nil, nil, errw(err)
                 }</span>
-
         }
 
         <span class="cov8" title="1">return cols, vals, types, styles, nil</span>
@@ -50964,7 +50961,7 @@ const (
         // RFC3339Z is an RFC3339 format, in zulu time.
         RFC3339Z = "2006-01-02T15:04:05Z"
 
-        // ExcelLongDate = "Monday, 02-Jan-06 15:04:05 MST"
+        // ExcelLongDate is the "long date" used by Excel.
         ExcelLongDate = "Monday, January 2, 2006"
 )
 
