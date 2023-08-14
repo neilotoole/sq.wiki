@@ -527,7 +527,7 @@
 				
 				<option value="file235">github.com/neilotoole/sq/testh/testh.go (90.3%)</option>
 				
-				<option value="file236">github.com/neilotoole/sq/testh/tutil/tutil.go (70.9%)</option>
+				<option value="file236">github.com/neilotoole/sq/testh/tutil/tutil.go (76.0%)</option>
 				
 				</select>
 			</div>
@@ -58419,7 +58419,7 @@ func SliceFieldValues(fieldName string, slice any) []any <span class="cov8" titl
                 panic(fmt.Sprintf("arg slice expected to be a slice, but was {%T}", slice))</span>
         }
 
-        <span class="cov8" title="1">iSlice := InterfaceSlice(slice)
+        <span class="cov8" title="1">iSlice := AnySlice(slice)
         retVals := make([]any, len(iSlice))
 
         for i := range iSlice </span><span class="cov8" title="1">{
@@ -58455,7 +58455,7 @@ func SliceFieldKeyValues(keyFieldName, valFieldName string, slice any) map[any]a
                 panic(fmt.Sprintf("arg slice expected to be a slice, but was {%T}", slice))</span>
         }
 
-        <span class="cov8" title="1">iSlice := InterfaceSlice(slice)
+        <span class="cov8" title="1">iSlice := AnySlice(slice)
         m := make(map[any]any, len(iSlice))
 
         for i := range iSlice </span><span class="cov8" title="1">{
@@ -58468,14 +58468,14 @@ func SliceFieldKeyValues(keyFieldName, valFieldName string, slice any) map[any]a
         <span class="cov8" title="1">return m</span>
 }
 
-// InterfaceSlice converts a typed slice (such as []string) to []interface{}.
-// If slice is already of type []interface{}, it is returned unmodified.
-// Otherwise a new []interface{} is constructed. If slice is nil, nil is
+// AnySlice converts a typed slice (such as []string) to []any.
+// If slice is already of type []any, it is returned unmodified.
+// Otherwise a new []any is constructed. If slice is nil, nil is
 // returned. The function panics if slice is not a slice.
 //
 // Note that this function uses reflection, and may panic. It is only
 // to be used by test code.
-func InterfaceSlice(slice any) []any <span class="cov8" title="1">{
+func AnySlice(slice any) []any <span class="cov8" title="1">{
         if slice == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
@@ -58502,27 +58502,6 @@ func InterfaceSlice(slice any) []any <span class="cov8" title="1">{
         }</span>
 
         <span class="cov8" title="1">return ret</span>
-}
-
-// StringSlice accepts a slice of arbitrary type (e.g. []int64 or []interface{})
-// and returns a slice of string.
-func StringSlice(slice any) []string <span class="cov0" title="0">{
-        if slice == nil </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-
-        // If it's already []string, return directly
-        <span class="cov0" title="0">if sSlice, ok := slice.([]string); ok </span><span class="cov0" title="0">{
-                return sSlice
-        }</span>
-
-        <span class="cov0" title="0">iSlice := InterfaceSlice(slice)
-        sSlice := make([]string, len(iSlice))
-        for i := range iSlice </span><span class="cov0" title="0">{
-                sSlice[i] = fmt.Sprintf("%v", iSlice[i])
-        }</span>
-
-        <span class="cov0" title="0">return sSlice</span>
 }
 
 // Name is a convenience function for building a test name to
@@ -58562,7 +58541,7 @@ func Name(args ...any) string <span class="cov8" title="1">{
 }
 
 // SkipShort invokes t.Skip if testing.Short and arg skip are both true.
-func SkipShort(t *testing.T, skip bool) <span class="cov8" title="1">{
+func SkipShort(t testing.TB, skip bool) <span class="cov8" title="1">{
         if skip &amp;&amp; testing.Short() </span><span class="cov0" title="0">{
                 t.Skip("Skipping long-running test because -short is true.")
         }</span>
@@ -58581,7 +58560,7 @@ var (
 
 // DirCopy copies the contents of sourceDir to a temp dir.
 // If keep is false, temp dir will be cleaned up on test exit.
-func DirCopy(t *testing.T, sourceDir string, keep bool) (tmpDir string) <span class="cov8" title="1">{
+func DirCopy(t testing.TB, sourceDir string, keep bool) (tmpDir string) <span class="cov8" title="1">{
         var err error
         if keep </span><span class="cov8" title="1">{
                 tmpDir, err = os.MkdirTemp("", sanitizeTestName(t.Name())+"_*")
@@ -58648,7 +58627,7 @@ func (t *tWriter) Write(p []byte) (n int, err error) <span class="cov0" title="0
 // to a temp dir. On test end, the original working dir is restored,
 // and the temp dir deleted (if applicable). The absolute path
 // of the changed working dir is returned.
-func Chdir(t *testing.T, dir string) (absDir string) <span class="cov8" title="1">{
+func Chdir(t testing.TB, dir string) (absDir string) <span class="cov8" title="1">{
         origDir, err := os.Getwd()
         require.NoError(t, err)
 
@@ -58676,14 +58655,14 @@ func Chdir(t *testing.T, dir string) (absDir string) <span class="cov8" title="1
 }
 
 // SkipWindows skips t if running on Windows.
-func SkipWindows(t *testing.T, format string, args ...any) <span class="cov8" title="1">{
+func SkipWindows(t testing.TB, format string, args ...any) <span class="cov8" title="1">{
         if runtime.GOOS == "windows" </span><span class="cov0" title="0">{
                 t.Skipf(format, args...)
         }</span>
 }
 
 // SkipWindowsIf skips t if running on Windows and b is true.
-func SkipWindowsIf(t *testing.T, b bool, format string, args ...any) <span class="cov8" title="1">{
+func SkipWindowsIf(t testing.TB, b bool, format string, args ...any) <span class="cov8" title="1">{
         if runtime.GOOS == "windows" &amp;&amp; b </span><span class="cov0" title="0">{
                 t.Skipf(format, args...)
         }</span>
@@ -58692,7 +58671,7 @@ func SkipWindowsIf(t *testing.T, b bool, format string, args ...any) <span class
 // WriteTemp writes b to a temporary file. The pattern arg
 // is used to generate the file name, per os.CreateTemp.
 // If cleanup is true, the file is deleted on test cleanup.
-func WriteTemp(t *testing.T, pattern string, b []byte, cleanup bool) (fpath string) <span class="cov8" title="1">{
+func WriteTemp(t testing.TB, pattern string, b []byte, cleanup bool) (fpath string) <span class="cov8" title="1">{
         f, err := os.CreateTemp("", pattern)
         require.NoError(t, err)
 
