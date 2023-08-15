@@ -347,7 +347,7 @@
 				
 				<option value="file145">github.com/neilotoole/sq/drivers/xlsx/detect.go (73.3%)</option>
 				
-				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (73.9%)</option>
+				<option value="file146">github.com/neilotoole/sq/drivers/xlsx/ingest.go (74.0%)</option>
 				
 				<option value="file147">github.com/neilotoole/sq/drivers/xlsx/xlsx.go (75.0%)</option>
 				
@@ -441,7 +441,7 @@
 				
 				<option value="file192">github.com/neilotoole/sq/libsq/core/jointype/jointype.go (42.9%)</option>
 				
-				<option value="file193">github.com/neilotoole/sq/libsq/core/kind/detect.go (87.3%)</option>
+				<option value="file193">github.com/neilotoole/sq/libsq/core/kind/detect.go (87.4%)</option>
 				
 				<option value="file194">github.com/neilotoole/sq/libsq/core/kind/kind.go (97.8%)</option>
 				
@@ -35236,6 +35236,9 @@ type xSheet struct {
         sampleRowsMaxWidth int
 }
 
+// loadSampleRows loads up to sampleSize rows, storing them to xSheet.sampleRows.
+// Note that the row count may be less than sampleSize, if there aren't
+// that many rows, or some rows are empty.
 func (xs *xSheet) loadSampleRows(ctx context.Context, sampleSize int) error <span class="cov8" title="1">{
         iter, err := xs.file.Rows(xs.name)
         if err != nil </span><span class="cov0" title="0">{
@@ -35254,10 +35257,12 @@ func (xs *xSheet) loadSampleRows(ctx context.Context, sampleSize int) error <spa
                         return err
                 }</span>
 
-                <span class="cov8" title="1">xs.sampleRows = append(xs.sampleRows, cells)
-                if len(cells) &gt; xs.sampleRowsMaxWidth </span><span class="cov8" title="1">{
-                        xs.sampleRowsMaxWidth = len(cells)
-                }</span>
+                <span class="cov8" title="1">if !loz.IsSliceZeroed(cells) </span><span class="cov8" title="1">{
+                        xs.sampleRows = append(xs.sampleRows, cells)
+                        if len(cells) &gt; xs.sampleRowsMaxWidth </span><span class="cov8" title="1">{
+                                xs.sampleRowsMaxWidth = len(cells)
+                        }</span>
+                }
 
                 <span class="cov8" title="1">count++</span>
         }
@@ -35378,7 +35383,6 @@ func ingestSheetToTable(ctx context.Context, scratchDB driver.Database, sheetTbl
         }</span>
 
         <span class="cov8" title="1">iter, err := sheetTbl.sheet.file.Rows(sheetTbl.sheet.name)
-        // iter, err := newRowIter(sheetTbl.sheet.file, sheetTbl.sheet.name)
         if err != nil </span><span class="cov0" title="0">{
                 return errw(err)
         }</span>
@@ -35386,7 +35390,6 @@ func ingestSheetToTable(ctx context.Context, scratchDB driver.Database, sheetTbl
         <span class="cov8" title="1">defer lg.WarnIfCloseError(log, msgCloseRowIter, iter)
 
         var cells []string
-        // cellTypes []excelize.CellType
 
         i := -1
         for iter.Next() </span><span class="cov8" title="1">{
@@ -47040,6 +47043,7 @@ func AllValues() []string <span class="cov8" title="1">{
 import (
         stdj "encoding/json"
         "math/big"
+        "slices"
         "strconv"
         "strings"
         "time"
@@ -47279,7 +47283,9 @@ func (d *Detector) doSampleString(s string) <span class="cov8" title="1">{
                                         return nil, errz.Err(err)
                                 }</span>
 
-                                <span class="cov8" title="1">return t, nil</span>
+                                <span class="cov8" title="1">t.Location()
+
+                                return t, nil</span>
                         }
                 }
         }
@@ -47448,32 +47454,35 @@ func detectKindDate(s string) (ok bool, format string) <span class="cov8" title=
         <span class="cov8" title="1">return false, ""</span>
 }
 
+var datetimeFormats = []string{
+        timez.RFC3339NanoZ,
+        time.RFC3339Nano,
+        time.ANSIC,
+        time.UnixDate,
+        time.RubyDate,
+        time.RFC822,
+        time.RFC822Z,
+        time.RFC850,
+        time.RFC1123Z,
+        time.RFC1123,
+        time.StampNano,
+        time.StampMicro,
+        time.StampMilli,
+        time.Stamp,
+        timez.DateHourMinuteSecond,
+        timez.DateHourMinute,
+        timez.ExcelLongDate,
+        timez.ExcelDatetimeMDY,
+}
+
 func detectKindDatetime(s string) (ok bool, format string) <span class="cov8" title="1">{
         if s == "" </span><span class="cov0" title="0">{
                 return false, ""
         }</span>
 
-        <span class="cov8" title="1">formats := []string{
-                time.RFC3339,
-                timez.RFC3339Z,
-                timez.ISO8601,
-                time.RFC3339Nano,
-                time.ANSIC,
-                time.UnixDate,
-                time.RubyDate,
-                time.RFC822,
-                time.RFC822Z,
-                time.RFC850,
-                time.RFC1123,
-                time.RFC1123Z,
-                time.Stamp,
-                time.StampMilli,
-                time.StampMicro,
-                time.StampNano,
-                "2006-01-02 15:04:05",
-                "2006-01-02 15:04",
-        }
-        var err error
+        <span class="cov8" title="1">var err error
+
+        formats := slices.Clone(datetimeFormats)
 
         for _, f := range formats </span><span class="cov8" title="1">{
                 if _, err = time.Parse(f, s); err == nil </span><span class="cov8" title="1">{
@@ -50844,8 +50853,22 @@ const (
         // RFC3339Z is an RFC3339 format, in zulu time.
         RFC3339Z = "2006-01-02T15:04:05Z"
 
+        // RFC3339NanoZ is time.RFC3339Nano in zulu time.
+        RFC3339NanoZ = "2006-01-02T15:04:05.999999999Z"
+
         // ExcelLongDate is the "long date" used by Excel.
         ExcelLongDate = "Monday, January 2, 2006"
+
+        // ExcelDatetimeMDY is a datetime format used by Excel.
+        // The date part is MM/D/YY.
+        ExcelDatetimeMDY = "01/2/06 15:04"
+        // ExcelDatetimeMDY = "01/2/06 15:04:05"
+
+        // DateHourMinuteSecond has date followed by time, including seconds.
+        DateHourMinuteSecond = "2006-01-02 15:04:05"
+
+        // DateHourMinute has date followed by time, not including seconds.
+        DateHourMinute = "2006-01-02 15:04"
 )
 
 // TimestampUTC returns the ISO8601 representation of t in UTC.
