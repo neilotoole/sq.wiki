@@ -441,7 +441,7 @@
 				
 				<option value="file192">github.com/neilotoole/sq/libsq/core/jointype/jointype.go (42.9%)</option>
 				
-				<option value="file193">github.com/neilotoole/sq/libsq/core/kind/detect.go (87.4%)</option>
+				<option value="file193">github.com/neilotoole/sq/libsq/core/kind/detect.go (87.3%)</option>
 				
 				<option value="file194">github.com/neilotoole/sq/libsq/core/kind/kind.go (97.8%)</option>
 				
@@ -47283,9 +47283,7 @@ func (d *Detector) doSampleString(s string) <span class="cov8" title="1">{
                                         return nil, errz.Err(err)
                                 }</span>
 
-                                <span class="cov8" title="1">t.Location()
-
-                                return t, nil</span>
+                                <span class="cov8" title="1">return t, nil</span>
                         }
                 }
         }
@@ -47472,7 +47470,8 @@ var datetimeFormats = []string{
         timez.DateHourMinuteSecond,
         timez.DateHourMinute,
         timez.ExcelLongDate,
-        timez.ExcelDatetimeMDY,
+        timez.ExcelDatetimeMDYSeconds,
+        timez.ExcelDatetimeMDYNoSeconds,
 }
 
 func detectKindDatetime(s string) (ok bool, format string) <span class="cov8" title="1">{
@@ -47481,7 +47480,6 @@ func detectKindDatetime(s string) (ok bool, format string) <span class="cov8" ti
         }</span>
 
         <span class="cov8" title="1">var err error
-
         formats := slices.Clone(datetimeFormats)
 
         for _, f := range formats </span><span class="cov8" title="1">{
@@ -50859,10 +50857,13 @@ const (
         // ExcelLongDate is the "long date" used by Excel.
         ExcelLongDate = "Monday, January 2, 2006"
 
-        // ExcelDatetimeMDY is a datetime format used by Excel.
+        // ExcelDatetimeMDYNoSeconds is a datetime format used by Excel.
         // The date part is MM/D/YY.
-        ExcelDatetimeMDY = "01/2/06 15:04"
-        // ExcelDatetimeMDY = "01/2/06 15:04:05"
+        ExcelDatetimeMDYNoSeconds = "01/2/06 15:04"
+
+        // ExcelDatetimeMDYSeconds is similar to ExcelDatetimeMDYNoSeconds,
+        // but includes a seconds component in the time.
+        ExcelDatetimeMDYSeconds = "01/2/06 15:04:05"
 
         // DateHourMinuteSecond has date followed by time, including seconds.
         DateHourMinuteSecond = "2006-01-02 15:04:05"
@@ -57655,8 +57656,9 @@ func (h *Helper) Add(src *source.Source) *source.Source <span class="cov8" title
         <span class="cov0" title="0">return src</span>
 }
 
-// Source returns a test Source with the given handle. The source
-// is loaded from the sq config file at TestSourcesConfigPath. Variables
+// Source returns a test Source with the given handle. The standard test
+// source collection is loaded from the sq config file at TestSourcesConfigPath,
+// (but additional sources can be added via Helper.Add). Variables
 // such as ${SQ_ROOT} in the config file are expanded. The same
 // instance of *source.Source will be returned for multiple invocations
 // of this method on the same Helper instance.
