@@ -34970,14 +34970,14 @@ func (d *database) doIngest(ctx context.Context, includeSheetNames []string) err
         }</span>
         <span class="cov8" title="1">defer lg.WarnIfCloseError(d.log, lgm.CloseFileReader, r)
 
-        xlFile, err := excelize.OpenReader(r, excelize.Options{RawCellValue: false})
+        xfile, err := excelize.OpenReader(r, excelize.Options{RawCellValue: false})
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
-        <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, xlFile)
+        <span class="cov8" title="1">defer lg.WarnIfCloseError(log, lgm.CloseFileReader, xfile)
 
-        err = ingestXLSX(ctx, d.src, d.scratchDB, xlFile, includeSheetNames)
+        err = ingestXLSX(ctx, d.src, d.scratchDB, xfile, includeSheetNames)
         if err != nil </span><span class="cov0" title="0">{
                 lg.WarnIfError(d.log, lgm.CloseDB, d.clnup.Run())
                 return err
@@ -35215,8 +35215,8 @@ import (
 
 const msgCloseRowIter = "Close Excel row iterator"
 
-func hasSheet(xlFile *excelize.File, sheetName string) bool <span class="cov8" title="1">{
-        return slices.Contains(xlFile.GetSheetList(), sheetName)
+func hasSheet(xfile *excelize.File, sheetName string) bool <span class="cov8" title="1">{
+        return slices.Contains(xfile.GetSheetList(), sheetName)
 }</span>
 
 // sheetTable maps a sheet to a database table.
@@ -35272,10 +35272,10 @@ func (xs *xSheet) loadSampleRows(ctx context.Context, sampleSize int) error <spa
         return nil</span>
 }
 
-// ingestXLSX loads the data in xlFile into scratchDB.
+// ingestXLSX loads the data in xfile into scratchDB.
 // If includeSheetNames is non-empty, only the named sheets are ingested.
 func ingestXLSX(ctx context.Context, src *source.Source, scratchDB driver.Database,
-        xlFile *excelize.File, includeSheetNames []string,
+        xfile *excelize.File, includeSheetNames []string,
 ) error <span class="cov8" title="1">{
         log := lg.FromContext(ctx)
         start := time.Now()
@@ -35286,16 +35286,16 @@ func ingestXLSX(ctx context.Context, src *source.Source, scratchDB driver.Databa
         var sheets []*xSheet
         if len(includeSheetNames) &gt; 0 </span><span class="cov8" title="1">{
                 for _, sheetName := range includeSheetNames </span><span class="cov8" title="1">{
-                        if !hasSheet(xlFile, sheetName) </span><span class="cov0" title="0">{
+                        if !hasSheet(xfile, sheetName) </span><span class="cov0" title="0">{
                                 return errz.Errorf("sheet {%s} not found", sheetName)
                         }</span>
-                        <span class="cov8" title="1">sheets = append(sheets, &amp;xSheet{file: xlFile, name: sheetName})</span>
+                        <span class="cov8" title="1">sheets = append(sheets, &amp;xSheet{file: xfile, name: sheetName})</span>
                 }
         } else<span class="cov8" title="1"> {
-                sheetNames := xlFile.GetSheetList()
+                sheetNames := xfile.GetSheetList()
                 sheets = make([]*xSheet, len(sheetNames))
                 for i := range sheetNames </span><span class="cov8" title="1">{
-                        sheets[i] = &amp;xSheet{file: xlFile, name: sheetNames[i]}
+                        sheets[i] = &amp;xSheet{file: xfile, name: sheetNames[i]}
                 }</span>
         }
 
@@ -35724,7 +35724,7 @@ const (
         // Type is the sq source driver type for XLSX.
         Type = source.DriverType("xlsx")
 
-        // laSheet is a constant for the laSheet log attribute.
+        // laSheet is a constant for the "sheet" log attribute.
         laSheet = "sheet"
 )
 
