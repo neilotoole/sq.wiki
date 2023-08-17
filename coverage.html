@@ -285,7 +285,7 @@
 				
 				<option value="file114">github.com/neilotoole/sq/drivers/csv/detect_type.go (92.9%)</option>
 				
-				<option value="file115">github.com/neilotoole/sq/drivers/csv/ingest.go (76.5%)</option>
+				<option value="file115">github.com/neilotoole/sq/drivers/csv/ingest.go (71.2%)</option>
 				
 				<option value="file116">github.com/neilotoole/sq/drivers/csv/insert.go (67.8%)</option>
 				
@@ -441,7 +441,7 @@
 				
 				<option value="file192">github.com/neilotoole/sq/libsq/core/jointype/jointype.go (42.9%)</option>
 				
-				<option value="file193">github.com/neilotoole/sq/libsq/core/kind/detect.go (87.3%)</option>
+				<option value="file193">github.com/neilotoole/sq/libsq/core/kind/detect.go (88.4%)</option>
 				
 				<option value="file194">github.com/neilotoole/sq/libsq/core/kind/kind.go (97.8%)</option>
 				
@@ -24899,7 +24899,7 @@ func getDelimiter(src *source.Source) (rune, error) <span class="cov8" title="1"
                 return 0, err
         }</span>
 
-        <span class="cov8" title="1">if ok </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if ok </span><span class="cov0" title="0">{
                 return delim, nil
         }</span>
 
@@ -24919,21 +24919,24 @@ func getDelimFromOptions(opts options.Options) (r rune, ok bool, err error) <spa
                 return 0, false, nil
         }</span>
 
-        <span class="cov8" title="1">val := OptDelim.Get(opts)
+        <span class="cov8" title="1">if !OptDelim.IsSet(opts) </span><span class="cov8" title="1">{
+                return 0, false, nil
+        }</span>
 
+        <span class="cov0" title="0">val := OptDelim.Get(opts)
         if len(val) == 1 </span><span class="cov0" title="0">{
                 r, _ = utf8.DecodeRuneInString(val)
                 return r, true, nil
         }</span>
 
-        <span class="cov8" title="1">r, ok = namedDelimiters[val]
+        <span class="cov0" title="0">r, ok = namedDelimiters[val]
 
         if !ok </span><span class="cov0" title="0">{
                 err = errz.Errorf("unknown delimiter constant {%s}", val)
                 return 0, false, err
         }</span>
 
-        <span class="cov8" title="1">return r, true, nil</span>
+        <span class="cov0" title="0">return r, true, nil</span>
 }
 
 func newCSVReader(r io.Reader, delim rune) *csv.Reader <span class="cov8" title="1">{
@@ -47396,7 +47399,7 @@ func (d *Detector) has(kinds ...Kind) bool <span class="cov8" title="1">{
 }
 
 func detectKindTime(s string) (ok bool, format string) <span class="cov8" title="1">{
-        if s == "" </span><span class="cov0" title="0">{
+        if s == "" </span><span class="cov8" title="1">{
                 return false, ""
         }</span>
 
@@ -47423,7 +47426,7 @@ func detectKindTime(s string) (ok bool, format string) <span class="cov8" title=
 }
 
 func detectKindDate(s string) (ok bool, format string) <span class="cov8" title="1">{
-        if s == "" </span><span class="cov0" title="0">{
+        if s == "" </span><span class="cov8" title="1">{
                 return false, ""
         }</span>
 
@@ -47436,10 +47439,15 @@ func detectKindDate(s string) (ok bool, format string) <span class="cov8" title=
                 "01-02-2006",
                 "02-Jan-2006",
                 "2-Jan-2006",
+                "2-Jan-06",
                 "Jan _2, 2006",
+                "Jan 2, 2006",
                 timez.ExcelLongDate,
+                "Mon, January 2, 2006",
+                "Mon, Jan 2, 2006",
                 "January 2, 2006",
                 "_2/Jan/06",
+                "2/Jan/06",
         }
         var err error
 
