@@ -245,7 +245,7 @@
 				
 				<option value="file94">github.com/neilotoole/sq/cli/output/tablew/tablew.go (27.7%)</option>
 				
-				<option value="file95">github.com/neilotoole/sq/cli/output/tablew/versionwriter.go (84.6%)</option>
+				<option value="file95">github.com/neilotoole/sq/cli/output/tablew/versionwriter.go (85.2%)</option>
 				
 				<option value="file96">github.com/neilotoole/sq/cli/output/xlsxw/datetime.go (40.9%)</option>
 				
@@ -21897,9 +21897,11 @@ func (w *versionWriter) Version(bi buildinfo.BuildInfo, latestVersion string, hi
 
                 if newerAvailable </span><span class="cov8" title="1">{
                         fmt.Fprint(w.out, "    ")
-                        w.pr.Faint.Fprintln(w.out, "Update available: "+latestVersion)
+                        w.pr.Faint.Fprint(w.out, "Update available: "+latestVersion)
                 }</span>
-                <span class="cov8" title="1">return nil</span>
+
+                <span class="cov8" title="1">fmt.Fprintln(w.out)
+                return nil</span>
         }
 
         <span class="cov8" title="1">fmt.Fprintf(w.out, "sq %s\n", bi.Version)
