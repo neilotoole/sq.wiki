@@ -317,7 +317,7 @@
 				
 				<option value="file130">github.com/neilotoole/sq/drivers/sqlite3/errors.go (75.0%)</option>
 				
-				<option value="file131">github.com/neilotoole/sq/drivers/sqlite3/metadata.go (84.3%)</option>
+				<option value="file131">github.com/neilotoole/sq/drivers/sqlite3/metadata.go (83.7%)</option>
 				
 				<option value="file132">github.com/neilotoole/sq/drivers/sqlite3/pragma.go (79.0%)</option>
 				
@@ -30532,20 +30532,24 @@ func getTableMetadata(ctx context.Context, db sqlz.DB, tblName string) (*source.
         const tpl = `SELECT
 (SELECT COUNT(*) FROM %q),
 (SELECT type FROM sqlite_master WHERE name = %q LIMIT 1),
+(SELECT 1 FROM sqlite_master WHERE name = %q AND substr("sql",0,21) == 'CREATE VIRTUAL TABLE') AS is_virtual,
 (SELECT name FROM pragma_database_list ORDER BY seq LIMIT 1)`
+
         var schema string
-        query := fmt.Sprintf(tpl, tblMeta.Name, tblMeta.Name)
-        err := db.QueryRowContext(ctx, query).Scan(&amp;tblMeta.RowCount, &amp;tblMeta.DBTableType, &amp;schema)
+        var isVirtualTbl sql.NullBool
+        query := fmt.Sprintf(tpl, tblMeta.Name, tblMeta.Name, tblMeta.Name)
+        err := db.QueryRowContext(ctx, query).Scan(&amp;tblMeta.RowCount, &amp;tblMeta.DBTableType, &amp;isVirtualTbl, &amp;schema)
         if err != nil </span><span class="cov8" title="1">{
                 return nil, errw(err)
         }</span>
 
-        <span class="cov8" title="1">switch tblMeta.DBTableType </span>{
-        case "table":<span class="cov8" title="1">
-                tblMeta.TableType = sqlz.TableTypeTable</span>
-        case "view":<span class="cov0" title="0">
+        <span class="cov8" title="1">switch </span>{
+        case isVirtualTbl.Valid &amp;&amp; isVirtualTbl.Bool:<span class="cov0" title="0">
+                tblMeta.TableType = sqlz.TableTypeVirtual</span>
+        case tblMeta.DBTableType == sqlz.TableTypeView:<span class="cov0" title="0">
                 tblMeta.TableType = sqlz.TableTypeView</span>
-        default:<span class="cov0" title="0"></span>
+        default:<span class="cov8" title="1">
+                tblMeta.TableType = sqlz.TableTypeTable</span>
         }
 
         <span class="cov8" title="1">tblMeta.FQName = schema + "." + tblName
@@ -30589,8 +30593,9 @@ func getTableMetadata(ctx context.Context, db sqlz.DB, tblName string) (*source.
 }
 
 // getAllTblMeta gets metadata for each of the
-// non-system tables in db.
-func getAllTblMeta(ctx context.Context, db sqlz.DB) ([]*source.TableMetadata, error) <span class="cov8" title="1">{
+// non-system tables in db. The schemaName is used to
+// set source.TableMetadata.FQName.
+func getAllTblMeta(ctx context.Context, db sqlz.DB, schemaName string) ([]*source.TableMetadata, error) <span class="cov8" title="1">{
         log := lg.FromContext(ctx)
         // This query returns a row for each column of each table,
         // order by table name then col id (ordinal).
@@ -30609,7 +30614,8 @@ func getAllTblMeta(ctx context.Context, db sqlz.DB) ([]*source.TableMetadata, er
         // Note: dflt_value of col "address2" is the string "NULL", rather
         // that NULL value itself.
         const query = `
-SELECT m.name as table_name, m.type, p.cid, p.name, p.type, p.'notnull' as 'notnull', p.dflt_value, p.pk
+SELECT m.name as table_name, m.type, p.cid, p.name, p.type, p.'notnull' as 'notnull', p.dflt_value, p.pk,
+(substr(m.sql, 0, 21) == 'CREATE VIRTUAL TABLE') AS is_virtual
 FROM sqlite_master AS m JOIN pragma_table_info(m.name) AS p
 ORDER BY m.name, p.cid
 `
@@ -30618,6 +30624,7 @@ ORDER BY m.name, p.cid
         var tblNames []string
         var curTblName string
         var curTblType string
+        var curTblIsVirtual bool
         var curTblMeta *source.TableMetadata
 
         rows, err := db.QueryContext(ctx, query)
@@ -30638,7 +30645,17 @@ ORDER BY m.name, p.cid
                 colDefault := &amp;sql.NullString{}
                 pkValue := &amp;sql.NullInt64{}
 
-                err = rows.Scan(&amp;curTblName, &amp;curTblType, &amp;col.Position, &amp;col.Name, &amp;col.BaseType, &amp;notnull, colDefault, pkValue)
+                err = rows.Scan(
+                        &amp;curTblName,
+                        &amp;curTblType,
+                        &amp;col.Position,
+                        &amp;col.Name,
+                        &amp;col.BaseType,
+                        &amp;notnull,
+                        colDefault,
+                        pkValue,
+                        &amp;curTblIsVirtual,
+                )
                 if err != nil </span><span class="cov0" title="0">{
                         return nil, errw(err)
                 }</span>
@@ -30652,15 +30669,18 @@ ORDER BY m.name, p.cid
                         // On our first time encountering a new table name, we create a new TableMetadata
                         curTblMeta = &amp;source.TableMetadata{
                                 Name:        curTblName,
+                                FQName:      schemaName + "." + curTblName,
                                 Size:        nil, // No easy way of getting the storage size of a table
                                 DBTableType: curTblType,
                         }
 
-                        switch curTblMeta.DBTableType </span>{
-                        case "table":<span class="cov8" title="1">
-                                curTblMeta.TableType = sqlz.TableTypeTable</span>
-                        case "view":<span class="cov8" title="1">
+                        switch </span>{
+                        case curTblIsVirtual:<span class="cov0" title="0">
+                                curTblMeta.TableType = sqlz.TableTypeVirtual</span>
+                        case curTblMeta.DBTableType == sqlz.TableTypeView:<span class="cov8" title="1">
                                 curTblMeta.TableType = sqlz.TableTypeView</span>
+                        case curTblMeta.DBTableType == sqlz.TableTypeTable:<span class="cov8" title="1">
+                                curTblMeta.TableType = sqlz.TableTypeTable</span>
                         default:<span class="cov0" title="0"></span>
                         }
 
@@ -31923,7 +31943,7 @@ func (d *database) SourceMetadata(ctx context.Context, noSchema bool) (*source.M
                 return md, nil
         }</span>
 
-        <span class="cov8" title="1">md.Tables, err = getAllTblMeta(ctx, d.db)
+        <span class="cov8" title="1">md.Tables, err = getAllTblMeta(ctx, d.db, md.Schema)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -49996,10 +50016,11 @@ func ExecAffected(ctx context.Context, db Execer, query string, args ...any) (af
         <span class="cov8" title="1">return affected, nil</span>
 }
 
-// Canonical driver-independent names for "table" and "view".
+// Canonical driver-independent names for table types.
 const (
-        TableTypeTable = "table"
-        TableTypeView  = "view"
+        TableTypeTable   = "table"
+        TableTypeView    = "view"
+        TableTypeVirtual = "virtual"
 )
 </pre>
 		
@@ -58636,6 +58657,15 @@ func WriteTemp(t testing.TB, pattern string, b []byte, cleanup bool) (fpath stri
                 }</span>)
         }
         <span class="cov8" title="1">return fpath</span>
+}
+
+// MustAbsFilepath invokes filepath.Abs, and panics on error.
+func MustAbsFilepath(p string) string <span class="cov8" title="1">{
+        s, err := filepath.Abs(p)
+        if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+        <span class="cov8" title="1">return s</span>
 }
 </pre>
 		
