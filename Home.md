@@ -6,6 +6,7 @@ This wiki is for people seeking to contribute to `sq`.
 
 Key contributor principles:
 
+- Do all the usual Go things.
 - Use the [Makefile](https://github.com/neilotoole/sq/blob/master/Makefile) where possible; it encodes our standard practices.
 - Any release must update [CHANGELOG.md](https://github.com/neilotoole/sq/blob/master/CHANGELOG.md).
 - We are strict about [semver](https://semver.org).
