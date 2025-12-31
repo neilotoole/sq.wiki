@@ -8,5 +8,6 @@ Key contributor principles:
 
 - Use the [Makefile](https://github.com/neilotoole/sq/blob/master/Makefile) where possible; it encodes our standard practices.
 - Any release must update [CHANGELOG.md](https://github.com/neilotoole/sq/blob/master/CHANGELOG.md).
+- We are strict about [semver](https://semver.org).
 
 
